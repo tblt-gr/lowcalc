@@ -34,6 +34,7 @@ internal fun Project.configureAndroid() {
 }
 
 // Hilt reads Kotlin metadata with a library older than our Kotlin: give its processor the current one.
+// Remove once Hilt reads Kotlin 2.5 metadata: https://github.com/google/dagger/issues/5001
 private fun Project.supportKotlinMetadataInHilt() {
     pluginManager.withPlugin("com.google.dagger.hilt.android") {
         dependencies.add("ksp", libs.findLibrary("kotlin-metadata-jvm").get())
@@ -43,4 +44,6 @@ private fun Project.supportKotlinMetadataInHilt() {
 internal fun Lint.strict() {
     warningsAsErrors = true
     abortOnError = true
+    // Dependabot owns version updates: a newer release must not fail the build of unchanged code.
+    informational += listOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
 }
