@@ -9,6 +9,7 @@
 <h4 align="center">Calorie and nutrition tracking for Android, with the data kept on the phone.</h4>
 
 <p align="center">
+  <a href="https://github.com/tblt-gr/lowcalc/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/tblt-gr/lowcalc/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
   <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin"></a>
   <a href="https://developer.android.com/compose"><img src="https://img.shields.io/badge/Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white" alt="Jetpack Compose"></a>
   <a href="https://developer.android.com/about/versions/pie"><img src="https://img.shields.io/badge/Android-9%2B-3DDC84?logo=android&logoColor=white" alt="Android 9+"></a>
@@ -29,7 +30,7 @@ LowCalc shows at a glance whether the day fits the goal, and lets you adjust it 
 
 ## Status
 
-Early development, with no installable version and the checks and CI still being set up: see the [milestone `v0.1.0`](https://github.com/tblt-gr/lowcalc/milestone/1).
+Early development, with no installable version yet: see the [milestone `v0.1.0`](https://github.com/tblt-gr/lowcalc/milestone/1).
 
 ## Features
 
