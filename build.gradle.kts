@@ -9,4 +9,29 @@ plugins {
     alias(libs.plugins.hilt) apply false
     alias(libs.plugins.room3) apply false
     alias(libs.plugins.roborazzi) apply false
+    alias(libs.plugins.spotless)
+}
+
+val ktlintVersion = libs.versions.ktlint.get()
+val composeRules =
+    libs.ktlint.compose.rules
+        .get()
+        .toString()
+
+// Build output and the worktrees under .claude are not ours to format.
+fun sources(pattern: String) =
+    fileTree(rootDir) {
+        include(pattern)
+        exclude("**/build/**", "**/.gradle/**", "**/.claude/**")
+    }
+
+spotless {
+    kotlin {
+        target(sources("**/*.kt"))
+        ktlint(ktlintVersion).customRuleSets(listOf(composeRules))
+    }
+    kotlinGradle {
+        target(sources("**/*.gradle.kts"))
+        ktlint(ktlintVersion).customRuleSets(listOf(composeRules))
+    }
 }

@@ -29,7 +29,7 @@ ARC-001.
 - [ ] `design-values` accepts `LowCalcTheme.spacing.md`, values in the `theme/` folder of `core/designsystem`, `*Previews.kt` files and `src/test/`; it refuses `Color(0xFF93C4A5)`, `Color.Red`, `12.dp`, `14.sp`, `Text("Journée")` and `contentDescription = "Retour"`.
 - [ ] `file-sizes` accepts 250 lines with `@Composable` and 300 without; it refuses 251 and 301, and a stale or exceeded exception. The exception list starts empty and may only shrink.
 - [ ] `module-boundaries` accepts a feature depending on `core:domain` and `core:designsystem`; it refuses a feature depending on `core:data` or another feature, `core:domain` depending on any module, and `import android` in `core/domain`.
-- [ ] Spotless applies ktlint 1.8.0 with `io.nlopez.compose.rules:ktlint:0.7.0` to Kotlin and `*.gradle.kts` files.
+- [ ] Spotless applies ktlint 1.8.0 with `io.nlopez.compose.rules:ktlint:0.6.10` to Kotlin and `*.gradle.kts` files.
 - [ ] `git config core.hooksPath .githooks` enables the hooks and is documented. `commit-msg` runs `commit-message.sh`; `pre-commit` runs the other three checks without Gradle; `pre-push` refuses `refs/heads/main`.
 - [ ] `printf 'refs/heads/x a refs/heads/main b\n' | sh .githooks/pre-push origin url` prints a refusal and exits 1.
 - [ ] `AGENTS.md` and `CONTRIBUTING.md` no longer mark the delivered commands as future.
