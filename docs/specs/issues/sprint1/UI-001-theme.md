@@ -51,7 +51,7 @@ QLT-002, for the checks and the CI gate.
 - [ ] Spacing 4, 8, 12, 16, 20, 24, 32. Radii: `surface` 8, `control` 6, `sheet` 10, `bar` 1. Sizes: `touchTarget` 48, `headerHeight` 60, `rowMinHeight` 60, `navHeight` 64, `icon` 20, `iconSmall` 16, `indicator` 2 (all in dp).
 - [ ] Motion: 160, 200 and 240 ms with `cubic-bezier(.2, .8, .2, 1)`, zero when system animations are off.
 - [ ] `LowCalcTheme` also provides a `MaterialTheme` derived from these colours, without dynamic colour.
-- [ ] The typeface comes from the Google Fonts repository with its OFL licence in `core/designsystem/licenses/`.
+- [ ] The typeface comes from the Google Fonts repository with its OFL licence in `core/designsystem/src/main/assets/licenses/`.
 - [ ] Lucide icons `calendar-days`, `utensils`, `apple`, `sliders-horizontal`, `monitor-smartphone`, `sun`, `moon` are vector drawables with a 1.6 stroke and round caps, with the Lucide licence.
 - [ ] Adaptive app icon: background `#151616`, dark logo without its background as foreground, monochrome layer for themed icons. Nothing is cut by the round or rounded-square masks. The default icon is removed.
 - [ ] `docs/design.md` links to the theme code.

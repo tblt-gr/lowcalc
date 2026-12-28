@@ -6,6 +6,8 @@ import androidx.compose.material3.Typography
 
 // Material components read their own theme. Every role is set from ours, so that none of the
 // Material defaults shows. The constructor, unlike lightColorScheme(), has no default to fall back on.
+// contentColorFor() finds the content colour of a fill by its value: roles that share a fill colour
+// must share their content colour too, or the first one Material looks at wins for all of them.
 internal fun materialColorScheme(
     colors: LowCalcColors,
     inverse: LowCalcColors,
@@ -35,8 +37,8 @@ internal fun materialColorScheme(
     inverseOnSurface = colors.background,
     error = colors.destructive,
     onError = colors.surface,
-    errorContainer = colors.surface,
-    onErrorContainer = colors.destructive,
+    errorContainer = colors.destructive,
+    onErrorContainer = colors.surface,
     outline = colors.textMuted,
     outlineVariant = colors.hairline,
     // Components dim what is behind them with this colour: the near-black of the dark theme.
@@ -81,11 +83,17 @@ internal fun materialTypography(typography: LowCalcTypography) =
         labelSmall = typography.caption,
     )
 
-internal fun materialShapes(shapes: LowCalcShapes) =
-    Shapes(
+internal fun materialShapes(shapes: LowCalcShapes): Shapes {
+    // A dialog floats, so unlike a sheet it is rounded at the bottom too. Sheets cut those corners off.
+    val floating = shapes.sheet.copy(bottomEnd = shapes.sheet.topEnd, bottomStart = shapes.sheet.topStart)
+    return Shapes(
         extraSmall = shapes.control,
         small = shapes.control,
         medium = shapes.surface,
         large = shapes.surface,
-        extraLarge = shapes.sheet,
+        extraLarge = floating,
+        largeIncreased = shapes.surface,
+        extraLargeIncreased = floating,
+        extraExtraLarge = floating,
     )
+}

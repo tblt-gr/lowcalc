@@ -2,11 +2,9 @@ package io.github.tbltgr.lowcalc.core.designsystem.theme
 
 import android.provider.Settings
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -14,7 +12,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -70,24 +67,6 @@ class LowCalcThemeTest {
         val motion = readInTheme(dark = true) { LowCalcTheme.motion }
 
         assertEquals(listOf(0, 0, 0), motion.durations())
-    }
-
-    private fun <T : Any> readInTheme(
-        dark: Boolean,
-        read: @Composable () -> T,
-    ): T {
-        var value: T? = null
-        compose { LowCalcTheme(dark) { value = read() } }
-        return checkNotNull(value)
-    }
-
-    // A real activity, so that the window recomposer reads the system settings as it does in the app.
-    private fun compose(content: @Composable () -> Unit) {
-        Robolectric.buildActivity(ComponentActivity::class.java).use { controller ->
-            val activity = controller.setup().get()
-            activity.setContent(content = content)
-            shadowOf(activity.mainLooper).idle()
-        }
     }
 
     private fun LowCalcMotion.durations() = listOf(shortMillis, mediumMillis, longMillis)
