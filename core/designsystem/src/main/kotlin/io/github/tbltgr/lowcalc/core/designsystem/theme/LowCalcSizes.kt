@@ -15,6 +15,8 @@ data class LowCalcSizes(
     val iconSmall: Dp,
     /** Thickness of the line under the active tab. */
     val indicator: Dp,
+    /** Thickness of the line that separates surfaces. */
+    val hairline: Dp,
 )
 
 internal val Sizes =
@@ -26,4 +28,5 @@ internal val Sizes =
         icon = 20.dp,
         iconSmall = 16.dp,
         indicator = 2.dp,
+        hairline = 1.dp,
     )

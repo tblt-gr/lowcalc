@@ -76,6 +76,17 @@ What each module holds and may depend on is in [architecture](docs/architecture.
 - `file-sizes.sh` exceptions are listed in `scripts/file-size-allowlist.txt`, which may only shrink.
 - Spotless applies ktlint and the [Compose rules](https://mrmans0n.github.io/compose-rules/); `./gradlew spotlessApply` fixes what can be fixed. The Compose rules version must be one built for the ktlint version in the catalog.
 
+### Screenshot tests
+
+The reference images are in `src/test/screenshots/` of the module. `check` compares them with what the code renders now, and fails when any pixel differs. They are recorded and verified on Linux x86_64; another system may render them differently.
+
+| Command | What it does |
+|---|---|
+| `./gradlew verifyRoborazziDebug` | Compare. Differences are drawn in `build/outputs/roborazzi/` of the module |
+| `./gradlew recordRoborazziDebug` | Record the images again. Open each one before committing it |
+
+A module gets screenshot tests by applying `lowcalc.android.screenshot` after its Compose convention. A test captures with `captureScreenshot`, and runs on Robolectric with native graphics, `SCREENSHOT_SDK` and `SCREENSHOT_QUALIFIERS`. When the `check` job fails, the differences are in its `roborazzi-differences` artifact.
+
 ## CI
 
 [`ci.yml`](.github/workflows/ci.yml) runs on pull requests and on pushes to `main`. `main` requires one status, `CI gate`, which is green only if the jobs it needs are.

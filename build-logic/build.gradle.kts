@@ -15,4 +15,5 @@ dependencies {
     implementation(libs.android.gradlePlugin)
     implementation(libs.compose.compiler.gradlePlugin)
     implementation(libs.kotlin.gradlePlugin)
+    implementation(libs.roborazzi.gradlePlugin)
 }
