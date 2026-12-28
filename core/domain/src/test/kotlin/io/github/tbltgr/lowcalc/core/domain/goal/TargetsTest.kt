@@ -74,6 +74,14 @@ class TargetsTest {
     }
 
     @Test
+    fun `the adjustment applies to the unrounded maintenance energy`() {
+        // 2426.48 x 0.85 = 2062.508 gives 2075. From 2426 kcal it would be 2062.1, hence 2050.
+        val targets = GoalSettings(-0.15, 2.0, 1.0).targetsFor(metrics(64.0, 2426.48))
+
+        assertEquals(2075, targets.energyKcal)
+    }
+
+    @Test
     fun `fibre follows the rounded energy target and rounds halves up`() {
         val targets = GoalSettings(0.0, 2.0, 1.0).targetsFor(metrics(64.0, 2240.0))
 
