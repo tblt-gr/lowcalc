@@ -13,7 +13,7 @@ The app needs JDK 21 and the Android SDK. Gradle comes with the wrapper (`./grad
 
    ```sh
    export ANDROID_HOME="$HOME/Android/Sdk"
-   "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms/android-37.0" "build-tools/36.0.0"
+   "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms/android-37.1" "build-tools/36.0.0"
    ```
 
    Package names use slashes. `sdkmanager` is deprecated in favour of the [Android CLI](https://developer.android.com/tools/agents/android-cli) and still forwards to it. `sdkmanager --licenses` is no longer needed.
