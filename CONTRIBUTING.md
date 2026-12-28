@@ -63,7 +63,7 @@ What each module holds and may depend on is in [architecture](docs/architecture.
 | Format, build, lint and tests | `./gradlew spotlessCheck check` | now |
 | CI gate on pull requests | `CI gate` status | added by QLT-002 |
 
-`check.sh` runs every script of `scripts/checks/` and `scripts/tests/`, then Gradle. It needs the Android SDK.
+`check.sh` runs every script of `scripts/checks/` except `commit-message.sh`, which needs a message, and every script of `scripts/tests/`, then Gradle. It needs the Android SDK.
 
 | Script in `scripts/checks/` | Refuses |
 |---|---|
@@ -72,7 +72,7 @@ What each module holds and may depend on is in [architecture](docs/architecture.
 | `module-boundaries.sh` | A module dependency outside [the architecture](docs/architecture.md#modules), an Android import in `core/domain` |
 | `commit-message.sh` | A message outside the [commit rules](#commits) |
 
-- `design-values.sh` leaves out the `theme/` folder of `core/designsystem`, `*Previews.kt` files and test sources. Put preview sample text in a `*Previews.kt` file. `0.dp`, `Color.Transparent` and `Color.Unspecified` are accepted. Text passed to other parameters, such as a title, is not detected: review it.
+- `design-values.sh` leaves out the `theme/` folder of `core/designsystem`, `*Previews.kt` files and test sources. Put preview sample text in a `*Previews.kt` file. `0.dp`, `Color.Transparent` and `Color.Unspecified` are accepted. Not detected, so review it: text passed to other parameters, such as a title, and text inside a nested call, a `when` or `buildString` in `Text(...)`. XML resources are not scanned.
 - `file-sizes.sh` exceptions are listed in `scripts/file-size-allowlist.txt`, which may only shrink.
 - Spotless applies ktlint and the [Compose rules](https://mrmans0n.github.io/compose-rules/); `./gradlew spotlessApply` fixes what can be fixed. The Compose rules version must be one built for the ktlint version in the catalog.
 
@@ -94,7 +94,7 @@ One ticket, one branch, one pull request. Name the branch `feat/`, `fix/`, `docs
 
 ## Commits
 
-- [Conventional Commits](https://www.conventionalcommits.org): `type(scope): subject`, scope optional. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+- [Conventional Commits](https://www.conventionalcommits.org): `type(scope): subject`, scope optional and in lower case. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 - Subject starts in lower case, has no final period, and the whole first line stays within 72 characters.
 - No attribution trailers such as `Co-Authored-By`.
 - The ` (#12)` suffix added by a squash merge does not count in the 72 characters.

@@ -157,6 +157,15 @@ semantics {
     contentDescription = label
     testTag = "back"
 }
+semantics {
+    contentDescription = describe(total)
+    testTag = "day-total"
+}
+val contentDescription = stringResource(R.string.back)
+val tag = "back-button"
+Text("×")
+Text("÷")
+Text("$a × $b")
 fun Text(value: String = "x") = Unit
 EOF
 file core/designsystem/src/main/kotlin/demo/theme/Values.kt \
@@ -200,6 +209,8 @@ done << 'EOF'
 1|text|Modifier.semantics { contentDescription = "Retour" }
 1|text|Icon(icon, contentDescription = if (open) "Fermer" else null)
 3|text|Icon(\n    contentDescription =\n        "Retour",\n)
+3|text "Fermer"|semantics {\n    contentDescription = if (isOpen(menu))\n        "Fermer"\n    else label\n}
+4|text "Ouvrir"|semantics {\n    contentDescription = if (open) label\n    else\n        "Ouvrir"\n}
 EOF
 
 new_root

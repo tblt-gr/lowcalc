@@ -33,12 +33,23 @@ while IFS= read -r path; do
             if (kind[i] != "s") return 0
             value = text[i]
             gsub(/%[-0-9.,+#(]*[A-Za-z]/, "", value)
-            return value ~ /[A-Za-z]|\303[\200-\277]/
+            # \303 starts the accented letters, and also the signs × (\227) and ÷ (\267).
+            return value ~ /[A-Za-z]|\303[\200-\226\230-\266\270-\277]/
+        }
+
+        # Whether token i closes the condition of an if.
+        function closes_condition(i,    depth) {
+            if (!punct(i, ")")) return 0
+            for (; i > 0; i--) {
+                if (punct(i, ")")) depth++
+                else if (punct(i, "(") && !--depth) return text[i - 1] == "if"
+            }
+            return 0
         }
 
         # Whether an expression can go on past the line break after token i.
         function continues(i) {
-            return text[i] ~ /^(=|else|\+|\?:|\))$/ || text[i + 1] ~ /^(else|\+|\?:)$/
+            return text[i] ~ /^(=|else|\+|\?:)$/ || text[i + 1] ~ /^(else|\+|\?:)$/ || closes_condition(i)
         }
 
         # Reads the expression at token j and returns the index of its end. When

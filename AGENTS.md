@@ -67,6 +67,7 @@ Details: [docs/workflow.md](docs/workflow.md).
 - Versions live in `gradle/libs.versions.toml`, the Gradle version in the wrapper. A plugin new to the build is also declared, with `apply false`, in the root `build.gradle.kts`.
 - Kotlin and Lint warnings fail the build. Fix them rather than silence them.
 - Room 3 lives in `androidx.room3`, and its test helper differs from Room 2. Read the Room 3 documentation, not remembered Room 2 code.
+- After editing `.editorconfig`, run `./gradlew --stop`: the daemon keeps the old one.
 - `publish-sprint.sh` creates public issues. Run it with `--dry` first and publish only when asked.
 - A check that refuses correct code is fixed, with a test, not bypassed. What each one accepts: [checks](CONTRIBUTING.md#checks).
 - `CLAUDE.md` is a symlink to this file. Edit `AGENTS.md`.
