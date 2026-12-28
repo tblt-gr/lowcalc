@@ -1,0 +1,17 @@
+#!/bin/sh
+# Runs the tree checks on what is staged, not on the working tree. No Gradle, to
+# stay fast: scripts/check.sh runs everything.
+set -eu
+
+CDPATH='' cd -- "$(dirname -- "$0")/.."
+
+staged=$(mktemp -d)
+trap 'rm -rf "$staged"' EXIT
+trap 'exit 1' INT TERM
+git checkout-index --all --prefix="$staged/"
+
+status=0
+for check in design-values file-sizes module-boundaries; do
+    sh "scripts/checks/$check.sh" "$staged" || status=1
+done
+exit "$status"

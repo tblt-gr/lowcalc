@@ -9,6 +9,10 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    ignore:
+      # From 0.7.0 the Compose rules need ktlint 2: ignore them until ktlint 2 is released.
+      - dependency-name: "io.nlopez.compose.rules:ktlint"
+        versions: [">= 0.7.0"]
     groups:
       # Kotlin, KSP and the Compose compiler move together.
       kotlin:

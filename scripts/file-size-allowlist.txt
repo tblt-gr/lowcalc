@@ -1,0 +1,2 @@
+# Kotlin files allowed over their size limit, one per line: <lines> <path>.
+# This list may only shrink: split the file rather than add it here.

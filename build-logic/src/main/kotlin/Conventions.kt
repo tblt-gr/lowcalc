@@ -22,9 +22,10 @@ internal fun Project.configureKotlin() {
 internal fun Project.configureAndroid() {
     extensions.configure<CommonExtension> {
         compileSdk {
-            version = release(libs.number("android-compileSdk")) {
-                minorApiLevel = libs.number("android-compileSdkMinor")
-            }
+            version =
+                release(libs.number("android-compileSdk")) {
+                    minorApiLevel = libs.number("android-compileSdkMinor")
+                }
         }
         defaultConfig.minSdk = libs.number("android-minSdk")
         lint.strict()
@@ -34,7 +35,7 @@ internal fun Project.configureAndroid() {
 }
 
 // Hilt reads Kotlin metadata with a library older than our Kotlin: give its processor the current one.
-// Remove once Hilt reads Kotlin 2.5 metadata: https://github.com/google/dagger/issues/5001
+// Workaround from https://github.com/google/dagger/issues/5001. Remove once Hilt reads Kotlin 2.5 metadata.
 private fun Project.supportKotlinMetadataInHilt() {
     pluginManager.withPlugin("com.google.dagger.hilt.android") {
         dependencies.add("ksp", libs.findLibrary("kotlin-metadata-jvm").get())

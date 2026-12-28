@@ -14,7 +14,7 @@ There is no Android project yet. This ticket creates the Gradle build, the modul
 
 Files: `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/libs.versions.toml`, the Gradle wrapper, `build-logic/`, `config/debug.keystore`, one `build.gradle.kts` per module, the manifest, `LowCalcApplication` and `MainActivity`, plus commands and traps in `AGENTS.md`, SDK setup and layout in `CONTRIBUTING.md`.
 
-Versions, all declared in the catalog: Gradle 9.9.4, Android Gradle Plugin 9.5.3, Kotlin 2.5.0, KSP 2.3.16, Compose BOM 2026.12.00, activity 1.13.1, lifecycle 2.11.1, Hilt 2.61, `androidx.hilt` 1.4.0, Room 3 3.0.3, `androidx.sqlite` 2.7.1, coroutines 1.11.0, Spotless 8.12.0, ktlint 1.8.0, Compose ktlint rules 0.7.0, Robolectric 4.18.1, Roborazzi 1.84.0, Turbine 1.2.1, JUnit 4.13.2.
+Versions, all declared in the catalog: Gradle 9.9.4, Android Gradle Plugin 9.5.3, Kotlin 2.5.0, KSP 2.3.16, Compose BOM 2026.12.00, activity 1.13.1, lifecycle 2.11.1, Hilt 2.61, `androidx.hilt` 1.4.0, Room 3 3.0.3, `androidx.sqlite` 2.7.1, coroutines 1.11.0, Spotless 8.12.0, ktlint 1.8.0, Compose ktlint rules 0.6.10, Robolectric 4.18.1, Roborazzi 1.84.0, Turbine 1.2.1, JUnit 4.13.2.
 
 ## Dependencies
 
