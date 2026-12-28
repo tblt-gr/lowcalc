@@ -38,10 +38,10 @@ An Android Studio install with those three packages works too.
 ## Repository layout
 
 ```text
-.github/        ownership, templates, Definition of Done, Dependabot
+.github/        CI, ruleset of main, ownership, templates, Definition of Done, Dependabot
 docs/           architecture, design, calculations, workflow, review, decisions
 docs/specs/     tickets
-scripts/        checks, issue script and their tests
+scripts/        checks, CI gate, issue script and their tests
 .githooks/      git hooks
 app/            application module
 core/           domain, data and design system modules
@@ -61,7 +61,7 @@ What each module holds and may depend on is in [architecture](docs/architecture.
 | Tests of the checks and hooks | `sh scripts/tests/checks-test.sh` | now |
 | Issue script | `sh scripts/tests/issues-test.sh` | now |
 | Format, build, lint and tests | `./gradlew spotlessCheck check` | now |
-| CI gate on pull requests | `CI gate` status | added by QLT-002 |
+| CI gate on pull requests | `CI gate` status | now |
 
 `check.sh` runs every script of `scripts/checks/` except `commit-message.sh`, which needs a message, and every script of `scripts/tests/`, then Gradle. It needs the Android SDK.
 
@@ -75,6 +75,24 @@ What each module holds and may depend on is in [architecture](docs/architecture.
 - `design-values.sh` leaves out the `theme/` folder of `core/designsystem`, `*Previews.kt` files and test sources. Put preview sample text in a `*Previews.kt` file. `0.dp`, `Color.Transparent` and `Color.Unspecified` are accepted. Not detected, so review it: text passed to other parameters, such as a title, and text inside a nested call, a `when` or `buildString` in `Text(...)`. XML resources are not scanned.
 - `file-sizes.sh` exceptions are listed in `scripts/file-size-allowlist.txt`, which may only shrink.
 - Spotless applies ktlint and the [Compose rules](https://mrmans0n.github.io/compose-rules/); `./gradlew spotlessApply` fixes what can be fixed. The Compose rules version must be one built for the ktlint version in the catalog.
+
+## CI
+
+[`ci.yml`](.github/workflows/ci.yml) runs on pull requests and on pushes to `main`. `main` requires one status, `CI gate`, which is green only if the jobs it needs are.
+
+| Failed job | What to do |
+|---|---|
+| `pr-title` | Edit the title so that it follows the [commit rules](#commits); the run starts again |
+| `check` | Run `sh scripts/check.sh`, fix and push |
+| `build` | Run `./gradlew :app:assembleDebug`, fix and push |
+| `secrets` | Revoke the secret first, then remove it from the history of the branch |
+| `dependencies` | Move to a version without the reported vulnerability |
+| `dependency-submission` | On `main` only: read the log, then re-run the job |
+| `CI gate` | Fix the job it names |
+
+A failure that the change cannot explain, such as a download error, is handled with "Re-run failed jobs".
+
+To try the app of a pull request, download `lowcalc-debug-apk` from the summary of its last CI run, or with `gh run download <run id> -n lowcalc-debug-apk`. It is kept 14 days.
 
 ## Kotlin and Compose
 
@@ -96,6 +114,7 @@ One ticket, one branch, one pull request. Name the branch `feat/`, `fix/`, `docs
 
 - [Conventional Commits](https://www.conventionalcommits.org): `type(scope): subject`, scope optional and in lower case. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 - Subject starts in lower case, has no final period, and the whole first line stays within 72 characters.
+- The message is the subject line only: details go in the pull request.
 - No attribution trailers such as `Co-Authored-By`.
 - The ` (#12)` suffix added by a squash merge does not count in the 72 characters.
 - Messages written by git pass: merges, reverts, `fixup!`, `squash!` and `amend!`. So do long `chore(deps): bump ...` titles from Dependabot.
