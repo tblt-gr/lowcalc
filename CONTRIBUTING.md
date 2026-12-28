@@ -4,7 +4,22 @@
 
 You need git, a POSIX shell, [jq](https://jqlang.org) for the script tests and, to publish issues, the [GitHub CLI](https://cli.github.com).
 
-The app will need JDK 21 and the Android SDK. The installation steps are added by ARC-001. Git hooks are added by QLT-001.
+The app needs JDK 21 and the Android SDK. Gradle comes with the wrapper (`./gradlew`). Git hooks are added by QLT-001.
+
+### Android SDK
+
+1. Download the "command line tools only" package from [Android Studio downloads](https://developer.android.com/studio#command-line-tools-only) and unpack it so that the tools are in `<sdk>/cmdline-tools/latest/`, for example `~/Android/Sdk/cmdline-tools/latest/`.
+2. Install the packages. Installing them means accepting the [SDK terms](https://developer.android.com/studio/terms), so read those first:
+
+   ```sh
+   export ANDROID_HOME="$HOME/Android/Sdk"
+   "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms/android-37.0" "build-tools/36.0.0"
+   ```
+
+   Package names use slashes. `sdkmanager` is deprecated in favour of the [Android CLI](https://developer.android.com/tools/agents/android-cli) and still forwards to it. `sdkmanager --licenses` is no longer needed.
+3. Keep `ANDROID_HOME` exported, or write `sdk.dir=<sdk>` in `local.properties`, which Git ignores.
+
+An Android Studio install with those three packages works too.
 
 ## Repository layout
 
@@ -13,16 +28,22 @@ The app will need JDK 21 and the Android SDK. The installation steps are added b
 docs/           architecture, design, calculations, workflow, review, decisions
 docs/specs/     tickets
 scripts/        issue script and its test
+app/            application module
+core/           domain, data and design system modules
+feature/        one module per tab
+build-logic/    Gradle convention plugins
+config/         shared debug key
+gradle/         version catalog and wrapper
 ```
 
-Added by ARC-001: the Gradle modules described in [architecture](docs/architecture.md#modules), and `build-logic/`.
+What each module holds and may depend on is in [architecture](docs/architecture.md#modules).
 
 ## Checks
 
 | Check | Command | Available |
 |---|---|---|
 | Issue script | `sh scripts/tests/issues-test.sh` | now |
-| Build, lint and tests | `./gradlew check` | added by ARC-001 |
+| Build, lint and tests | `./gradlew check` | now |
 | All checks, as CI runs them | `sh scripts/check.sh` | added by QLT-001 |
 | CI gate on pull requests | `CI gate` status | added by QLT-002 |
 

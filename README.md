@@ -51,6 +51,8 @@ The interface is in French. LowCalc does not give medical advice.
 - **No account**: no server, synchronisation or advertising.
 - **Backup file**: it is not encrypted, so keep it somewhere safe.
 
+Details in [architecture](docs/architecture.md#network-and-privacy).
+
 ## Stack
 
 | Part | Choice |
