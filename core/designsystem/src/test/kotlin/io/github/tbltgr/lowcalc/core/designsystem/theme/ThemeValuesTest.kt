@@ -1,0 +1,65 @@
+package io.github.tbltgr.lowcalc.core.designsystem.theme
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/** The values the design was approved with. */
+class ThemeValuesTest {
+    @Test
+    fun darkColours() {
+        assertEquals(
+            "151616 1f2120 edece8 a9aaa6 8e908c 343736 93c4a5 0f1c14 b98270 e58a72 93c4a5 558a6a 345442 c4c9c4",
+            DarkColors.opaqueHex(),
+        )
+        assertEquals(Color(0xFFEDECE8).copy(alpha = 0.09f), DarkColors.hairline)
+    }
+
+    @Test
+    fun lightColours() {
+        assertEquals(
+            "f1f1ef ffffff 1c1d1c 5a5d59 686b66 e3e4e0 2a6447 ffffff c08a78 b23f2c 1f4b35 6aa283 bfdccb 8a918c",
+            LightColors.opaqueHex(),
+        )
+        assertEquals(Color(0xFF1C1D1C).copy(alpha = 0.10f), LightColors.hairline)
+    }
+
+    @Test
+    fun typeScale() {
+        val styles = with(Typography) { listOf(figure, title, body, bodyRegular, label, caption) }
+
+        assertEquals(
+            listOf("30/600", "18/600", "15/500", "15/400", "13/400", "11/400"),
+            styles.map { "${it.fontSize.value.toInt()}/${it.fontWeight?.weight}" },
+        )
+        assertEquals(List(styles.size) { "tnum" }, styles.map { it.fontFeatureSettings })
+    }
+
+    @Test
+    fun dimensions() {
+        val spacing = with(Spacing) { listOf(xxs, xs, sm, md, lg, xl, xxl) }
+        val sizes =
+            with(Sizes) { listOf(touchTarget, headerHeight, rowMinHeight, navHeight, icon, iconSmall, indicator) }
+
+        assertEquals(listOf(4, 8, 12, 16, 20, 24, 32), spacing.map { it.value.toInt() })
+        assertEquals(listOf(48, 60, 60, 64, 20, 16, 2), sizes.map { it.value.toInt() })
+    }
+
+    private fun LowCalcColors.opaqueHex(): String {
+        val colours =
+            listOf(
+                background,
+                surface,
+                textPrimary,
+                textSecondary,
+                textMuted,
+                track,
+                accent,
+                onAccent,
+                surplus,
+                destructive,
+            ) + meals
+        return colours.joinToString(" ") { "%06x".format(it.toArgb() and 0xFFFFFF) }
+    }
+}

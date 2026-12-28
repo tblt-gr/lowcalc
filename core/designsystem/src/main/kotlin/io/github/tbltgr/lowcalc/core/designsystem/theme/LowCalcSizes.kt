@@ -1,0 +1,29 @@
+package io.github.tbltgr.lowcalc.core.designsystem.theme
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/** Fixed dimensions of elements, as opposed to the gaps between them. */
+@Immutable
+data class LowCalcSizes(
+    val touchTarget: Dp,
+    val headerHeight: Dp,
+    val rowMinHeight: Dp,
+    val navHeight: Dp,
+    val icon: Dp,
+    val iconSmall: Dp,
+    /** Thickness of the line under the active tab. */
+    val indicator: Dp,
+)
+
+internal val Sizes =
+    LowCalcSizes(
+        touchTarget = 48.dp,
+        headerHeight = 60.dp,
+        rowMinHeight = 60.dp,
+        navHeight = 64.dp,
+        icon = 20.dp,
+        iconSmall = 16.dp,
+        indicator = 2.dp,
+    )

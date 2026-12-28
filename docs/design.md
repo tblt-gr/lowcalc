@@ -1,6 +1,6 @@
 # Design
 
-Rules only. Values (colours, type scale, spacing, radii, sizes, durations) live in the theme code under `core/designsystem`.
+Rules only. Values (colours, type scale, spacing, radii, sizes, durations) live in the [theme code](../core/designsystem/src/main/kotlin/io/github/tbltgr/lowcalc/core/designsystem/theme). Screens read them through `LowCalcTheme`.
 
 ## Direction
 
