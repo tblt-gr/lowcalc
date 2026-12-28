@@ -8,7 +8,8 @@ Personal Android calorie and nutrition tracker: Kotlin, Jetpack Compose, Room. D
 |---|---|
 | `sh scripts/tests/issues-test.sh` | Test the publishing script, without touching GitHub |
 | `sh scripts/issues/publish-sprint.sh <N> [--dry]` | Publish a sprint's tickets as issues (writes to a public repository unless `--dry`) |
-| `./gradlew check` | Build checks and tests. Added by ARC-001 |
+| `./gradlew check` | Compile, Lint and unit tests of every module |
+| `./gradlew :app:assembleDebug` | Debug APK, in `app/build/outputs/apk/debug/` |
 | `sh scripts/check.sh` | Every check, same as CI. Added by QLT-001 |
 
 ## Where the knowledge lives
@@ -58,8 +59,10 @@ Details: [docs/workflow.md](docs/workflow.md).
 
 ## Traps
 
-- The Android project does not exist until ARC-001 is merged: there is no `gradlew` yet.
 - Android Gradle Plugin 9 includes Kotlin support. Do not apply `org.jetbrains.kotlin.android`.
+- SDK levels, JDK and strictness settings come from the `lowcalc.*` convention plugins in `build-logic/`. Module build files do not repeat them.
+- Versions live in `gradle/libs.versions.toml`, the Gradle version in the wrapper. A plugin new to the build is also declared, with `apply false`, in the root `build.gradle.kts`.
+- Kotlin and Lint warnings fail the build. Fix them rather than silence them.
 - Room 3 lives in `androidx.room3`, and its test helper differs from Room 2. Read the Room 3 documentation, not remembered Room 2 code.
 - `publish-sprint.sh` creates public issues. Run it with `--dry` first and publish only when asked.
 - `CLAUDE.md` is a symlink to this file. Edit `AGENTS.md`.

@@ -22,7 +22,7 @@ DOC-001.
 
 ## Acceptance criteria
 
-- [ ] The SDK is installed with `platform-tools`, `platforms;android-37.0` and `build-tools;36.0.0` (`sdkmanager --list_installed`). The person installing accepts the licences themselves. `CONTRIBUTING.md` gives the steps.
+- [ ] The SDK is installed with `platform-tools`, `platforms/android-37.1` and `build-tools/36.0.0` (`sdkmanager --list_installed`). Installing them means accepting the [SDK terms](https://developer.android.com/studio/terms), so the person installing reads them first. `CONTRIBUTING.md` gives the steps.
 - [ ] Modules `:app`, `:core:domain`, `:core:data`, `:core:designsystem`, `:feature:day`, `:feature:meals`, `:feature:foods`, `:feature:settings` exist.
 - [ ] Convention plugins `lowcalc.android.application`, `lowcalc.android.library`, `lowcalc.android.compose`, `lowcalc.android.feature` and `lowcalc.jvm.library` exist; `lowcalc.android.feature` adds `:core:domain` and `:core:designsystem`.
 - [ ] The conventions set the SDK levels and JDK 21, `allWarningsAsErrors`, and Lint with `warningsAsErrors` and `abortOnError`.
