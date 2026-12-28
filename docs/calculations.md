@@ -16,13 +16,13 @@ carbs         = (energy_target − 4 × protein − 9 × fat) / 4
 fibre_minimum = 14 × energy_target / 1000
 ```
 
-`round(x, step)` is the nearest multiple of `step`, halves rounded up. Protein, carbs and fat targets are rounded to 5 g after all of the above, fibre to 1 g.
+`round(x, step)` is the nearest multiple of `step`, halves rounded up: `floor(x / step + 0.5) * step`. Protein, carbs and fat targets are rounded to 5 g after all of the above, fibre to 1 g.
 
 If `carbs` is negative (judged before rounding), the carbs target is 0, the screen explains why and the goal cannot be followed.
 
 ## Input bounds
 
-A value outside these bounds is rejected.
+A value outside these bounds is rejected. The bounds themselves are accepted; a value that is not a finite number is rejected.
 
 | Input | Minimum | Maximum |
 |---|---|---|
@@ -68,13 +68,18 @@ The domain returns a state, not just a signed number. The same French text is us
 | No adjustment | "320 restantes", below −5 % | "Dans la cible", from −5 to +5 % | "180 de trop", above +5 % |
 | Positive adjustment | "encore 320" | "Cible atteinte" | "Cible atteinte, +150" |
 
+The energy eaten is rounded to the kcal before comparison, and must be finite and not negative. Remaining and excess energy are counted from the target.
+
+With no adjustment, the target is reached when the rounded energy eaten differs from it by at most 5 % of the target; this limit is not rounded. For a target of 2000 kcal that is 1900 to 2100 kcal. For 2025 kcal, where 5 % is 101.25, it is 1924 to 2126 kcal.
+
 ## Quantities, unknown values and totals
 
 - A quantity must be greater than zero, otherwise it is rejected.
+- A quantity or a nutrient value that is not a finite number is rejected, and so is a negative nutrient value.
 - An ingredient is worth `base_value × quantity / 100` for a food given per 100 g or 100 ml, and `base_value × quantity` for a food given per piece.
 - An unknown value does not count in a total and is never shown as 0.
 - Each total carries the number of foods whose value is unknown. The day view shows no mark; the nutrient's detail sheet says, for example, "Total partiel : 3 aliments sans valeur". The composer marks "inconnu" on the expanded ingredient.
-- If every food is unknown for a nutrient, the total shows "–", not 0.
+- If every food is unknown for a nutrient, the total shows "–", not 0. With no food at all, the total is 0.
 
 ## Food form checks
 
