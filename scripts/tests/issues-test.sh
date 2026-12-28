@@ -21,7 +21,7 @@ command -v jq > /dev/null || {
 mkdir "$work/bin"
 cat > "$work/bin/gh" <<'FAKE'
 #!/bin/sh
-# Behaves like gh on the calls the scripts make: state filters, 30 results by
+# Behaves like gh on the calls the script makes: state filters, 30 results by
 # default, one page without --paginate, and --jq applied to each page.
 # State lives in $FAKE_STATE: calls, {issues,labels,milestones}.json, bodies/.
 set -eu
@@ -252,6 +252,19 @@ closed_milestone_stops_before_any_write() {
     publish 1
 }
 
+closed_milestone_stops_when_only_the_last_ticket_is_left() {
+    new_fixture
+    add milestones '. + [{title: "v0.1.0", state: "closed"}]'
+    order=0
+    for code in $codes; do
+        order=$((order + 1))
+        [ "$code" = QLT-003 ] || add_issue "$order" "$code - Sample $code" area:sample closed
+    done
+    if publish 1 2> "$fixture/errors"; then return 1; fi
+    grep -q '^milestone v0.1.0 is closed' "$fixture/errors"
+    only_read_calls
+}
+
 body_has_no_frontmatter() {
     new_fixture
     publish 1
@@ -341,6 +354,7 @@ run other_issues_do_not_block_publishing
 run publishing_twice_creates_nothing_the_second_time
 run existing_labels_and_milestone_are_reused
 run closed_milestone_stops_before_any_write
+run closed_milestone_stops_when_only_the_last_ticket_is_left
 run body_has_no_frontmatter
 run invalid_tickets_stop_before_any_call
 run failed_issue_listing_creates_nothing

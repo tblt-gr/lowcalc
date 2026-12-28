@@ -10,7 +10,10 @@ Personal Android calorie and nutrition tracker: Kotlin, Jetpack Compose, Room. D
 | `sh scripts/issues/publish-sprint.sh <N> [--dry]` | Publish a sprint's tickets as issues (writes to a public repository unless `--dry`) |
 | `./gradlew check` | Compile, Lint and unit tests of every module |
 | `./gradlew :app:assembleDebug` | Debug APK, in `app/build/outputs/apk/debug/` |
-| `sh scripts/check.sh` | Every check, same as CI. Added by QLT-001 |
+| `sh scripts/check.sh` | Every check, same as CI. Run it before a pull request |
+| `sh scripts/tests/checks-test.sh` | Test the repository checks and git hooks |
+| `./gradlew spotlessApply` | Format the Kotlin code |
+| `git config core.hooksPath .githooks` | Enable the git hooks, once per clone |
 
 ## Where the knowledge lives
 
@@ -65,4 +68,5 @@ Details: [docs/workflow.md](docs/workflow.md).
 - Kotlin and Lint warnings fail the build. Fix them rather than silence them.
 - Room 3 lives in `androidx.room3`, and its test helper differs from Room 2. Read the Room 3 documentation, not remembered Room 2 code.
 - `publish-sprint.sh` creates public issues. Run it with `--dry` first and publish only when asked.
+- A check that refuses correct code is fixed, with a test, not bypassed. What each one accepts: [checks](CONTRIBUTING.md#checks).
 - `CLAUDE.md` is a symlink to this file. Edit `AGENTS.md`.

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Git passes the file that holds the message.
+set -eu
+
+exec sh "$(dirname -- "$0")/../scripts/checks/commit-message.sh" < "$1"
