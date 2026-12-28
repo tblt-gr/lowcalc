@@ -3,5 +3,8 @@ plugins {
 }
 
 dependencies {
+    // Repository contracts expose flows.
+    api(libs.coroutines.core)
+
     testImplementation(libs.junit)
 }

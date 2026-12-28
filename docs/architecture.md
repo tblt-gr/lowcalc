@@ -37,7 +37,9 @@ No server, account or synchronisation. The only network access is the lookup of 
 
 ## Data
 
-Everything is stored in one Room database, profile and preferences included, so that a backup holds everything. A table is added, with a migration, by the feature that needs it.
+Everything is stored in one Room database, profile and preferences included, so that a backup holds everything. A table or a column is added, with a migration, by the feature that needs it: the followed goal is not in `profile` yet.
+
+The database is `lowcalc.db`, opened with the SQLite of the phone (`AndroidSQLiteDriver`). Its schemas are exported to `core/data/schemas`. The build rewrites the file of the current version when an entity changes, so `SchemaTest` pins the identity of each version.
 
 | Table | Content |
 |---|---|
