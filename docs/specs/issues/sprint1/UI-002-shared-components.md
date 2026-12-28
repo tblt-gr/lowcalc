@@ -3,9 +3,8 @@ id: UI-002
 title: Shared components and screenshot tests
 sprint: 1
 release: v0.1.0
-order: 6
+order: 7
 area: ui
-status: todo
 depends_on: [UI-001]
 ---
 
@@ -13,7 +12,7 @@ depends_on: [UI-001]
 
 The screens of sprint 1 need common building blocks and a way to catch visual regressions. Only the components shown in this sprint are built.
 
-Files: `core/designsystem` (`component/`, its tests and `src/test/screenshots/`), `build-logic` (Roborazzi), `docs/design.md`.
+Files: `core/designsystem` (`component/`, its tests and `src/test/screenshots/`), `build-logic` (Roborazzi), `docs/design.md`, and `CONTRIBUTING.md` if reference images must be recorded from CI.
 
 Interface:
 
@@ -39,6 +38,8 @@ UI-001.
 - [ ] `verifyRoborazziDebug` is part of `check`; `recordRoborazziDebug` records.
 - [ ] Changing `accent` by one shade makes `./gradlew :core:designsystem:verifyRoborazziDebug` fail; reverting makes it pass.
 - [ ] The images were reviewed against `docs/design.md`; no text is cut at 200 %.
+- [ ] CI renders the same images, or the references are recorded from CI and `CONTRIBUTING.md` says so.
+- [ ] `sh scripts/check.sh` passes.
 
 ## Business invariants
 

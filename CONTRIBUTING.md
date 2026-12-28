@@ -2,7 +2,7 @@
 
 ## Setup
 
-You need git, a POSIX shell, [jq](https://jqlang.org) for the script tests and, to publish or track issues, the [GitHub CLI](https://cli.github.com).
+You need git, a POSIX shell, [jq](https://jqlang.org) for the script tests and, to publish issues, the [GitHub CLI](https://cli.github.com).
 
 The app will need JDK 21 and the Android SDK. The installation steps are added by ARC-001. Git hooks are added by QLT-001.
 
@@ -11,8 +11,8 @@ The app will need JDK 21 and the Android SDK. The installation steps are added b
 ```text
 .github/        ownership, templates, Definition of Done, Dependabot
 docs/           architecture, design, calculations, workflow, review, decisions
-docs/specs/     tickets and roadmap
-scripts/        issue scripts and their tests
+docs/specs/     tickets
+scripts/        issue script and its test
 ```
 
 Added by ARC-001: the Gradle modules described in [architecture](docs/architecture.md#modules), and `build-logic/`.
@@ -21,7 +21,7 @@ Added by ARC-001: the Gradle modules described in [architecture](docs/architectu
 
 | Check | Command | Available |
 |---|---|---|
-| Issue scripts | `sh scripts/tests/issues-test.sh` | now |
+| Issue script | `sh scripts/tests/issues-test.sh` | now |
 | Build, lint and tests | `./gradlew check` | added by ARC-001 |
 | All checks, as CI runs them | `sh scripts/check.sh` | added by QLT-001 |
 | CI gate on pull requests | `CI gate` status | added by QLT-002 |

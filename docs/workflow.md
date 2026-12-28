@@ -2,7 +2,7 @@
 
 ## Tickets
 
-Ticket format, codes and states are described in [docs/specs/issues](specs/issues/README.md). At the start of a sprint, the validated tickets are committed to its folder and published as issues. Only the current sprint has issues.
+Ticket format, codes and states are described in [docs/specs/issues](specs/issues/README.md). At the start of a sprint, the validated tickets are committed to its folder and published as issues. Only the current sprint has issues. Progress is read from the milestone of the sprint.
 
 ## Life of a ticket
 
@@ -13,8 +13,8 @@ Ticket format, codes and states are described in [docs/specs/issues](specs/issue
 5. **Code** what the ticket asks, nothing more.
 6. **Check** with the commands in [CONTRIBUTING.md](../CONTRIBUTING.md#checks).
 7. **Review** the diff with [the review grid](review.md) and fix what it finds.
-8. **Open the pull request** with the template, linking the issue. Say what was not verified. Every pull request carries the `area:` label and the milestone of its ticket: `gh pr create --label "area:<area>" --milestone "<release>"`.
-9. **Hand over for merge** under the merge rule. Once merged, the roadmap is updated with `sh scripts/issues/sync-roadmap.sh` in a following pull request.
+8. **Open the pull request** with the template. Say what was not verified. Every pull request carries the `area:` label and the milestone of its ticket: `gh pr create --label "area:<area>" --milestone "<release>"`.
+9. **Hand over for merge** under the merge rule. The merged pull request closes its issue: its description says `Closes #N`.
 
 ## Parallel work
 

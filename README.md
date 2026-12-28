@@ -4,7 +4,7 @@ An Android app to track calories and nutrition: see at a glance whether the day 
 
 ## Status
 
-Early development: there is no installable version yet, and the project checks and CI are still being set up ([sprint roadmap](docs/specs/issues/sprint1/ROADMAP.md)).
+Early development: there is no installable version yet, and the project checks and CI are still being set up ([sprint 1 progress](https://github.com/tblt-gr/lowcalc/milestone/1)).
 
 ## Scope of version 1
 
@@ -20,7 +20,7 @@ LowCalc does not give medical advice.
 
 ## Installation
 
-Installable builds are published in the GitHub Releases of this repository. To work on the project, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Once a version is released, its APK is attached to it in the GitHub Releases of this repository. To work on the project, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## How agents work on this repository
 
@@ -29,10 +29,10 @@ Much of the code is written by AI coding agents inside a written frame, so that 
 - **Rules**: [AGENTS.md](AGENTS.md) is the entry point. Each fact has a single owner document.
 - **Tickets**: work is described in [versioned tickets](docs/specs/issues/README.md) with verifiable acceptance criteria, published as issues one sprint at a time.
 - **One ticket, one branch, one pull request**, following the [workflow](docs/workflow.md).
-- **Checks**: the same scripts and Gradle tasks locally and in CI.
+- **Checks**: scripts and Gradle tasks must give the same verdict locally and in CI.
 - **Review**: every pull request is read against the [review grid](docs/review.md) before it is merged.
 
-There are no custom skill or agent definitions: written rules, scripts and CI do the job.
+There are no custom skill or agent definitions: written rules, scripts and automated checks do the job.
 
 ## License
 

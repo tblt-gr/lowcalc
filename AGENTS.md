@@ -6,9 +6,8 @@ Personal Android calorie and nutrition tracker: Kotlin, Jetpack Compose, Room. D
 
 | Command | What it does |
 |---|---|
-| `sh scripts/tests/issues-test.sh` | Test the issue scripts, without touching GitHub |
+| `sh scripts/tests/issues-test.sh` | Test the publishing script, without touching GitHub |
 | `sh scripts/issues/publish-sprint.sh <N> [--dry]` | Publish a sprint's tickets as issues (writes to a public repository unless `--dry`) |
-| `sh scripts/issues/sync-roadmap.sh [--dry]` | Mark completed tickets in the sprint roadmap |
 | `./gradlew check` | Build checks and tests. Added by ARC-001 |
 | `sh scripts/check.sh` | Every check, same as CI. Added by QLT-001 |
 
@@ -24,7 +23,7 @@ One fact has one owner. Link to it, do not copy it.
 | [docs/workflow.md](docs/workflow.md) | Life of a ticket, parallel work, merge rule |
 | [docs/review.md](docs/review.md) | Review grid and severity levels |
 | [docs/adr/](docs/adr/README.md) | Decisions and their reasons |
-| [docs/specs/issues/](docs/specs/issues/README.md) | Tickets and roadmap |
+| [docs/specs/issues/](docs/specs/issues/README.md) | Tickets |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Setup, checks, code conventions, commits, releases |
 | [.github/DEFINITION_OF_DONE.md](.github/DEFINITION_OF_DONE.md) | Requirements common to all tickets |
 

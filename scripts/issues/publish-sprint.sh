@@ -8,7 +8,6 @@
 set -eu
 
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
-. "$root/scripts/issues/lib.sh"
 
 usage() {
     echo 'usage: publish-sprint.sh <sprint number> [--dry]' >&2
@@ -37,6 +36,26 @@ cd "$root"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 trap 'exit 1' INT TERM
+
+# field <file> <key>: print one frontmatter value of a ticket.
+field() {
+    awk -v key="$2" '
+        NR == 1 { if ($0 != "---") exit; next }
+        $0 == "---" { exit }
+        index($0, key ":") == 1 {
+            value = substr($0, length(key) + 2)
+            gsub(/^[ \t]+|[ \t]+$/, "", value)
+            if (value ~ /^".*"$/) value = substr(value, 2, length(value) - 2)
+            print value
+            exit
+        }
+    ' "$1"
+}
+
+fail() {
+    printf '%s\n' "$*" >&2
+    exit 1
+}
 
 # body <file>: the ticket without its frontmatter.
 body() {
@@ -71,10 +90,42 @@ done < "$work/files" > "$work/ids"
 duplicates=$(sort "$work/ids" | uniq -d)
 [ -z "$duplicates" ] || fail "duplicate ticket id: $duplicates"
 
-list_ticket_issues "$work/issues"
+# Issues that may stand for a ticket. The repository is public, so only those
+# with an "area:" label count: outsiders cannot set one. The REST API also
+# returns pull requests, which are left out.
+gh api 'repos/{owner}/{repo}/issues?state=all&per_page=100' --paginate \
+    --jq '.[]
+        | select(.pull_request | not)
+        | select(any(.labels[]; .name | startswith("area:")))
+        | [.number, .title] | @tsv' > "$work/issues"
 gh label list --limit 200 --json name --jq '.[].name' > "$work/labels"
 gh api 'repos/{owner}/{repo}/milestones?state=all&per_page=100' --paginate \
-    --jq '.[].title' > "$work/milestones"
+    --jq '.[] | [.state, .title] | @tsv' > "$work/milestones"
+
+# published <ticket id>: print the number of its issue, or fail if there is none.
+published() {
+    awk -F '\t' -v prefix="$1 - " '
+        index($2, prefix) == 1 { print $1; found = 1; exit }
+        END { exit !found }
+    ' "$work/issues"
+}
+
+# has_milestone <title> [state]
+has_milestone() {
+    awk -F '\t' -v title="$1" -v state="${2:-}" '
+        $2 == title && (state == "" || $1 == state) { found = 1 }
+        END { exit !found }
+    ' "$work/milestones"
+}
+
+# gh cannot attach an issue to a closed milestone: stop before writing anything.
+while IFS= read -r name; do
+    file="$dir/$name"
+    release=$(field "$file" release)
+    if ! published "$(field "$file" id)" > /dev/null && has_milestone "$release" closed; then
+        fail "milestone $release is closed: reopen it to publish into it"
+    fi
+done < "$work/files"
 
 ensure_label() {
     ! grep -qxF -- "$1" "$work/labels" || return 0
@@ -87,13 +138,13 @@ ensure_label() {
 }
 
 ensure_milestone() {
-    ! grep -qxF -- "$1" "$work/milestones" || return 0
+    ! has_milestone "$1" || return 0
     if "$dry"; then
         echo "would create milestone: $1"
     else
         gh api --method POST 'repos/{owner}/{repo}/milestones' -f "title=$1" > /dev/null
     fi
-    echo "$1" >> "$work/milestones"
+    printf 'open\t%s\n' "$1" >> "$work/milestones"
 }
 
 # The list is read on descriptor 3 so that gh cannot consume it from stdin.
@@ -101,7 +152,7 @@ while IFS= read -r name <&3; do
     file="$dir/$name"
     id=$(field "$file" id)
     title="$id - $(field "$file" title)"
-    if number=$(find_issue "$work/issues" "$id"); then
+    if number=$(published "$id"); then
         echo "already published: $title (#$number)"
         continue
     fi

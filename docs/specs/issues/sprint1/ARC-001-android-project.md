@@ -5,7 +5,6 @@ sprint: 1
 release: v0.1.0
 order: 2
 area: architecture
-status: todo
 depends_on: [DOC-001]
 ---
 

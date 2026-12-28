@@ -5,7 +5,6 @@ sprint: 1
 release: v0.1.0
 order: 8
 area: data
-status: todo
 depends_on: [DOM-001]
 ---
 
@@ -42,7 +41,7 @@ DOM-001, for `BodyProfile`.
 - [ ] Room 3 (`androidx.room3`) with KSP and its Gradle plugin exports the schema to `core/data/schemas`, which is committed.
 - [ ] The driver is `AndroidSQLiteDriver`; if it does not work with Room 3, `BundledSQLiteDriver` is used and an ADR records why.
 - [ ] Each write is one transaction that inserts the default row if absent, then updates only its own columns.
-- [ ] `./gradlew :core:data:testDebugUnitTest` passes, and `sh scripts/check.sh` if QLT-001 is merged.
+- [ ] `./gradlew :core:data:testDebugUnitTest` and `sh scripts/check.sh` pass.
 
 ## Business invariants
 

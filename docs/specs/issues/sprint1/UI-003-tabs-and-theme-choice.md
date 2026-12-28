@@ -5,21 +5,20 @@ sprint: 1
 release: v0.1.0
 order: 9
 area: ui
-status: todo
-depends_on: [UI-002, DAT-001, QLT-002]
+depends_on: [UI-002, DAT-001]
 ---
 
 ## Problem and scope
 
 This ticket assembles the app: four tabs, three empty screens and a settings screen where the theme is chosen and remembered. No navigation library: there is no sub-screen yet, the tabs are a `HorizontalPager`.
 
-Files: `app` (`LowCalcApp`, `BottomBar`, `MainViewModel`, `Tab`, `MainActivity`, tests), the screens of the four features, `SettingsViewModel` and its test, one `strings.xml` per module, `gradle/libs.versions.toml` (`core-splashscreen`), and `CONTRIBUTING.md` if reference images must be recorded from CI.
+Files: `app` (`LowCalcApp`, `BottomBar`, `MainViewModel`, `Tab`, `MainActivity`, tests), the screens of the four features, `SettingsViewModel` and its test, one `strings.xml` per module, `gradle/libs.versions.toml` (`core-splashscreen`), `CHANGELOG.md`.
 
 Interface: `enum class Tab { DAY, MEALS, FOODS, SETTINGS }`, `@Composable fun LowCalcApp(modifier: Modifier = Modifier)`, `MainViewModel.themeMode: StateFlow<ThemeMode?>` (`null` until the database answers), `SettingsUiState(val themeMode: ThemeMode)`.
 
 ## Dependencies
 
-UI-002 for the components, DAT-001 for `ProfileRepository`, QLT-002 for the CI gate and the APK.
+UI-002 for the components, DAT-001 for `ProfileRepository`.
 
 ## Acceptance criteria
 
@@ -35,7 +34,6 @@ Tests are written first and fail.
 - [ ] Réglages shows a "Thème" section with `IconChoice` Appareil, Clair, Sombre, then the app version.
 - [ ] Screenshots of Journée and Réglages in light and dark are recorded and reviewed against `docs/design.md`.
 - [ ] `sh scripts/check.sh` passes.
-- [ ] CI renders the same screenshots as the workstation, shared components included, or the references are recorded from CI and `CONTRIBUTING.md` says so.
 - [ ] On a phone with the pull request APK: tabs by swipe and tap, the 3 themes, the choice kept after closing and reopening, TalkBack on the bottom bar.
 
 ## Business invariants

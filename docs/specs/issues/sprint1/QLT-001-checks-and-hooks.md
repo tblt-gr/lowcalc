@@ -5,7 +5,6 @@ sprint: 1
 release: v0.1.0
 order: 3
 area: quality
-status: todo
 depends_on: [ARC-001]
 ---
 

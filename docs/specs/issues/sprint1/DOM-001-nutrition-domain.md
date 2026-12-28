@@ -3,10 +3,9 @@ id: DOM-001
 title: Nutrition targets and totals
 sprint: 1
 release: v0.1.0
-order: 7
+order: 6
 area: domain
-status: todo
-depends_on: [ARC-001]
+depends_on: [QLT-002]
 ---
 
 ## Problem and scope
@@ -45,7 +44,7 @@ fun Iterable<Nutrients>.total(nutrient: Nutrient): NutrientTotal
 
 ## Dependencies
 
-ARC-001.
+QLT-002, for the checks and the CI gate.
 
 ## Acceptance criteria
 
@@ -61,7 +60,7 @@ ARC-001.
 - [ ] A negative, zero or `NaN` quantity throws `IllegalArgumentException`.
 - [ ] Rounding is one internal function, `floor(x / step + 0.5) * step`.
 - [ ] `docs/calculations.md` carries the same figures as the tests.
-- [ ] `sh scripts/check.sh` passes if QLT-001 is merged.
+- [ ] `sh scripts/check.sh` passes.
 
 ## Business invariants
 

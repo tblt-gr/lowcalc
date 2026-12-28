@@ -5,7 +5,6 @@ sprint: 1
 release: v0.1.0
 order: 10
 area: quality
-status: todo
 depends_on: [DOC-001, ARC-001, QLT-001, QLT-002, UI-001, UI-002, DOM-001, DAT-001, UI-003]
 ---
 
@@ -13,7 +12,7 @@ depends_on: [DOC-001, ARC-001, QLT-001, QLT-002, UI-001, UI-002, DOM-001, DAT-00
 
 The sprint ends with a version that can be installed and a repository that works from a fresh clone.
 
-Files: `CHANGELOG.md`, `README.md` (screenshots, status), `app/build.gradle.kts` (`versionName` 0.1.0, `versionCode` 1), `docs/specs/issues/sprint1/`.
+Files: `CHANGELOG.md`, `README.md` (screenshots, status), `app/build.gradle.kts` (`versionName` 0.1.0, `versionCode` 1).
 
 ## Dependencies
 
@@ -21,7 +20,7 @@ All the other tickets of the sprint.
 
 ## Acceptance criteria
 
-- [ ] The changelog describes `v0.1.0`, the README has 2 screenshots with fictional data, and `sync-roadmap.sh` has updated the sprint.
+- [ ] The changelog describes `v0.1.0`, and the README has 2 screenshots with fictional data.
 - [ ] The preparation is merged as `chore: release v0.1.0`.
 - [ ] The whole sprint is reviewed with `docs/review.md` with no open Critical or Warning.
 - [ ] On a fresh clone, following `CONTRIBUTING.md` to the letter leads to a passing `sh scripts/check.sh` with no missing step.

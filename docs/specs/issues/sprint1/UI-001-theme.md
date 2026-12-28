@@ -5,15 +5,14 @@ sprint: 1
 release: v0.1.0
 order: 5
 area: ui
-status: todo
-depends_on: [ARC-001]
+depends_on: [QLT-002]
 ---
 
 ## Problem and scope
 
 Screens need one source for every visual value. This ticket creates the theme, embeds the typeface and icons, and replaces the default app icon.
 
-Files: `core/designsystem` (theme, font, drawables, licences, `ContrastTest`), the launcher icon in `app/src/main/res/`, `.github/assets/logo-{dark,light}.svg`, `docs/design.md`.
+Files: `core/designsystem` (theme, font, drawables, licences, `ContrastTest`), the launcher icon in `app/src/main/res/`, `.github/assets/logo-{dark,light}.svg`, `docs/design.md`, `CHANGELOG.md`.
 
 The logo sources (108 × 108: dark, light, monochrome) are provided by the maintainer.
 
@@ -42,7 +41,7 @@ Colours:
 
 ## Dependencies
 
-ARC-001.
+QLT-002, for the checks and the CI gate.
 
 ## Acceptance criteria
 
@@ -57,7 +56,7 @@ ARC-001.
 - [ ] Adaptive app icon: background `#151616`, dark logo without its background as foreground, monochrome layer for themed icons. Nothing is cut by the round or rounded-square masks. The default icon is removed.
 - [ ] `.github/assets/logo-dark.svg` and `logo-light.svg` hold the dark and light logos.
 - [ ] `docs/design.md` links to the theme code.
-- [ ] `./gradlew check` passes, and `sh scripts/check.sh` if QLT-001 is merged.
+- [ ] `sh scripts/check.sh` passes.
 
 ## Business invariants
 
