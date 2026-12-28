@@ -33,7 +33,7 @@ class ThemeValuesTest {
             listOf("30/600", "18/600", "15/500", "15/400", "13/400", "11/400"),
             styles.map { "${it.fontSize.value.toInt()}/${it.fontWeight?.weight}" },
         )
-        assertEquals(List(styles.size) { "tnum" }, styles.map { it.fontFeatureSettings })
+        assertEquals(List(styles.size) { null }, styles.map { it.fontFeatureSettings })
     }
 
     @Test

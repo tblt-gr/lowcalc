@@ -31,18 +31,27 @@ class TypefaceTest {
         assertTrue("Widths do not grow with the weight: $widths", widths[0] < widths[1] && widths[1] < widths[2])
     }
 
+    // In this font a tabular comma or period is as wide as a figure: far too wide inside a sentence.
     @Test
-    fun figuresAreTabular() {
+    fun textKeepsItsNaturalPunctuation() {
         with(Typography) { listOf(figure, title, body, bodyRegular, label, caption) }.forEach { style ->
-            assertEquals(width("1111111111", style), width("0000000000", style), 0.01f)
+            listOf(",", ".", ":", ";").forEach { mark ->
+                assertTrue(
+                    "Wide \"$mark\" at ${style.fontSize}",
+                    width(mark.repeat(10), style) < width("0".repeat(10), style) / 2,
+                )
+            }
         }
     }
 
     @Test
-    fun figuresWouldNotLineUpWithoutTheFeature() {
-        val proportional = Typography.figure.copy(fontFeatureSettings = null)
+    fun theTabularVariantGivesEveryFigureTheSameWidth() {
+        with(Typography) { listOf(figure, title, body, bodyRegular, label, caption) }.forEach { style ->
+            val tabular = style.tabularFigures()
 
-        assertNotEquals(width("1111111111", proportional), width("0000000000", proportional), 0.01f)
+            assertNotEquals(width("1111111111", style), width("0000000000", style), 0.01f)
+            assertEquals(width("1111111111", tabular), width("0000000000", tabular), 0.01f)
+        }
     }
 
     private fun width(

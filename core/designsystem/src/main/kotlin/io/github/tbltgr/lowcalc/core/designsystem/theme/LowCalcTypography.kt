@@ -39,9 +39,13 @@ private fun style(
     fontFamily = SchibstedGrotesk,
     fontSize = size,
     fontWeight = weight,
-    // Tabular figures, so that numbers line up in columns.
-    fontFeatureSettings = "tnum",
 )
+
+/**
+ * The variant for figures that line up in a column, where every figure takes the same width.
+ * Not for sentences: in this font it widens `,` `.` `:` and `;` to the width of a figure too.
+ */
+fun TextStyle.tabularFigures(): TextStyle = copy(fontFeatureSettings = "tnum")
 
 internal val Typography =
     LowCalcTypography(
