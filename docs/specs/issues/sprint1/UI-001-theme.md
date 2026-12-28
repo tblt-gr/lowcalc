@@ -12,9 +12,9 @@ depends_on: [QLT-002]
 
 Screens need one source for every visual value. This ticket creates the theme, embeds the typeface and icons, and replaces the default app icon.
 
-Files: `core/designsystem` (theme, font, drawables, licences, `ContrastTest`), the launcher icon in `app/src/main/res/`, `.github/assets/logo-{dark,light}.svg`, `docs/design.md`, `CHANGELOG.md`.
+Files: `core/designsystem` (theme, font, drawables, licences, `ContrastTest`), the launcher icon in `app/src/main/res/`, `docs/design.md`, `CHANGELOG.md`.
 
-The logo sources (108 × 108: dark, light, monochrome) are provided by the maintainer.
+The logo is 108 × 108: the dark and light versions are in `.github/assets/`, the monochrome source is provided by the maintainer.
 
 Interface:
 
@@ -54,7 +54,6 @@ QLT-002, for the checks and the CI gate.
 - [ ] The typeface comes from the Google Fonts repository with its OFL licence in `core/designsystem/licenses/`.
 - [ ] Lucide icons `calendar-days`, `utensils`, `apple`, `sliders-horizontal`, `monitor-smartphone`, `sun`, `moon` are vector drawables with a 1.6 stroke and round caps, with the Lucide licence.
 - [ ] Adaptive app icon: background `#151616`, dark logo without its background as foreground, monochrome layer for themed icons. Nothing is cut by the round or rounded-square masks. The default icon is removed.
-- [ ] `.github/assets/logo-dark.svg` and `logo-light.svg` hold the dark and light logos.
 - [ ] `docs/design.md` links to the theme code.
 - [ ] `sh scripts/check.sh` passes.
 

@@ -12,7 +12,7 @@ depends_on: [QLT-001]
 
 Local checks can be skipped. This ticket runs them in CI, gives `main` a single required status and attaches a test APK to each pull request.
 
-Files: `.github/workflows/ci.yml`, `.github/rulesets/main.json`, `.github/dependabot.yml`, `CONTRIBUTING.md`.
+Files: `.github/workflows/ci.yml`, `.github/rulesets/main.json`, `.github/dependabot.yml`, `CONTRIBUTING.md`, `README.md`.
 
 ## Dependencies
 
@@ -29,6 +29,7 @@ QLT-001.
 - [ ] Job `ci-gate`, named `CI gate`, runs `if: always()` and fails if a required job failed or was cancelled; `skipped` is accepted only for `pr-title` and `dependencies` outside pull requests.
 - [ ] The ruleset forbids deletion and force push, requires linear history, a pull request with 0 approvals and resolved threads, squash only, `CI gate` on an up-to-date branch, with no bypass.
 - [ ] `CONTRIBUTING.md` no longer marks the CI gate as future.
+- [ ] The README shows a CI status badge for `ci.yml` on `main`, linking to its runs.
 - [ ] On the pull request, `CI gate` is green and the APK can be downloaded.
 - [ ] After merge and with the maintainer's approval: `gh api repos/tblt-gr/lowcalc/rulesets --method POST --input .github/rulesets/main.json`.
 - [ ] A throwaway pull request adding `Color(0xFFFF0000)` in `feature/day` turns `check` and `CI gate` red and cannot be merged; it is then closed and its branch deleted.
