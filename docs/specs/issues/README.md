@@ -56,4 +56,5 @@ Each sprint ends with an installable version.
 ## Publishing and tracking
 
 - `sh scripts/issues/publish-sprint.sh <N> --dry` shows what would be created; without `--dry` it creates the missing issues. Publishing is public, so the maintainer approves it first. A ticket already published is not updated.
+- Both scripts only trust issues that carry an `area:` label, which outsiders cannot set. An issue without one is ignored.
 - `sh scripts/issues/sync-roadmap.sh` marks the tickets whose issue was closed as completed. Commit the result.

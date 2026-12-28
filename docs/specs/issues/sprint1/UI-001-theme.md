@@ -55,6 +55,7 @@ ARC-001.
 - [ ] The typeface comes from the Google Fonts repository with its OFL licence in `core/designsystem/licenses/`.
 - [ ] Lucide icons `calendar-days`, `utensils`, `apple`, `sliders-horizontal`, `monitor-smartphone`, `sun`, `moon` are vector drawables with a 1.6 stroke and round caps, with the Lucide licence.
 - [ ] Adaptive app icon: background `#151616`, dark logo without its background as foreground, monochrome layer for themed icons. Nothing is cut by the round or rounded-square masks. The default icon is removed.
+- [ ] `.github/assets/logo-dark.svg` and `logo-light.svg` hold the dark and light logos.
 - [ ] `docs/design.md` links to the theme code.
 - [ ] `./gradlew check` passes, and `sh scripts/check.sh` if QLT-001 is merged.
 

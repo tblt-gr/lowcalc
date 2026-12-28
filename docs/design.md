@@ -1,6 +1,6 @@
 # Design
 
-Rules only. Values (colours, type scale, spacing, radii, sizes, durations) live in the theme code under `core/designsystem`, added by UI-001.
+Rules only. Values (colours, type scale, spacing, radii, sizes, durations) live in the theme code under `core/designsystem`.
 
 ## Direction
 
@@ -13,7 +13,7 @@ A calm, precise kitchen. It must not look generated: no decorative gradient, col
 - One embedded typeface, Schibsted Grotesk, in three weights. Figures in columns use tabular numbers.
 - Lucide icons with a single stroke style. Drumstick: protein. Wheat ear: carbs. Drop: fat.
 - The accent colour is for the active state, the main button, progress bars and meal shades. Not for figures.
-- **Active state**: accent colour and an underline for tabs and selected items. Accent colour only, with no line, fill or border, for display choices (theme, recap or breakdown).
+- **Active state**: accent colour and an underline for tabs and selected items. Accent colour only, with no line, fill or border, for display choices (theme, recap or breakdown); their selected state is exposed to TalkBack.
 - A bar over its limit stops at the target and continues in the surplus colour. For a minimum or a reference it stops at full width. A shortfall is read from the incomplete bar and the target shown.
 - No warning messages in the day view.
 - Animations are short and tied to an action.
@@ -37,7 +37,6 @@ A calm, precise kitchen. It must not look generated: no decorative gradient, col
 - Text contrast at least 4.5:1.
 - Text scales to 200 % without losing information.
 - Animations are reduced or removed when the system asks.
-- Never rely on colour alone.
 
 ## Text
 

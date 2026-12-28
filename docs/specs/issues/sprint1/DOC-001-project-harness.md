@@ -26,9 +26,10 @@ None.
 - [ ] Each fact has one owner document; other documents link to it, and every relative link resolves.
 - [ ] A command that does not exist yet names the ticket that adds it.
 - [ ] `sh scripts/tests/issues-test.sh` passes, with a fake `gh` and no access to GitHub.
-- [ ] The tests show that a dry run lists 10 titles and writes nothing, an existing issue is not created again, publishing twice creates nothing the second time, issue bodies have no frontmatter, and the roadmap marks only the completed ticket.
+- [ ] The tests show that a dry run lists 10 titles and writes nothing, an existing issue is not created again, publishing twice creates nothing the second time, issue bodies have no frontmatter, the roadmap marks only the completed ticket, and an issue without an `area:` label neither blocks publishing nor completes a ticket.
 - [ ] `sh scripts/issues/publish-sprint.sh 1 --dry` lists the 10 tickets of this sprint.
 - [ ] After merge and with the maintainer's approval, publishing creates 10 issues in milestone `v0.1.0`.
+- [ ] After publishing, the issue of this ticket is closed as completed.
 
 ## Business invariants
 

@@ -1,12 +1,12 @@
 # LowCalc
 
-An Android app to track calories and nutrition, for someone who often eats the same meals and wants to see at a glance whether the day fits the goal, then adjust it in a few gestures.
+An Android app to track calories and nutrition: see at a glance whether the day fits the goal, and adjust it in a few gestures.
 
 ## Status
 
-Early development: sprint 1 lays the foundation, and there is no installable version yet. The [sprint roadmap](docs/specs/issues/sprint1/ROADMAP.md) shows progress.
+Early development: there is no installable version yet, and the project checks and CI are still being set up ([sprint roadmap](docs/specs/issues/sprint1/ROADMAP.md)).
 
-## Planned for version 1
+## Scope of version 1
 
 - A day view: calories, macros, salt, free sugar and fibre against the day's goal, with meals planned several days ahead.
 - Saved meals and meals composed on the spot.
@@ -20,7 +20,7 @@ LowCalc does not give medical advice.
 
 ## Installation
 
-No release is published yet. QLT-003 publishes the first test build (`v0.1.0`) in the GitHub Releases of this repository. To work on the project, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Installable builds are published in the GitHub Releases of this repository. To work on the project, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## How agents work on this repository
 
@@ -29,7 +29,7 @@ Much of the code is written by AI coding agents inside a written frame, so that 
 - **Rules**: [AGENTS.md](AGENTS.md) is the entry point. Each fact has a single owner document.
 - **Tickets**: work is described in [versioned tickets](docs/specs/issues/README.md) with verifiable acceptance criteria, published as issues one sprint at a time.
 - **One ticket, one branch, one pull request**, following the [workflow](docs/workflow.md).
-- **Checks**: the same scripts and Gradle tasks locally and in CI. They arrive with QLT-001 and QLT-002.
+- **Checks**: the same scripts and Gradle tasks locally and in CI.
 - **Review**: every pull request is read against the [review grid](docs/review.md) before it is merged.
 
 There are no custom skill or agent definitions: written rules, scripts and CI do the job.

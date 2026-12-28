@@ -1,7 +1,5 @@
 # Architecture
 
-This describes the target. The modules are created by ARC-001; each later part names the ticket or sprint that adds it.
-
 ## Platform
 
 Android only, `minSdk` 28, `compileSdk` and `targetSdk` 37, JDK 21. Application id and root package: `io.github.tbltgr.lowcalc`, with the `.debug` suffix on debug builds. Why this stack: [ADR 0001](adr/0001-native-android-stack.md).
@@ -19,7 +17,7 @@ Android only, `minSdk` 28, `compileSdk` and `targetSdk` 37, JDK 21. Application 
 | `feature/foods` | Foods, food form, scan | `core/domain`, `core/designsystem` |
 | `feature/settings` | Settings, goals, body data, meal schema, data | `core/domain`, `core/designsystem` |
 
-A feature never depends on another feature or on `core/data`. Where one screen opens a screen of another feature, `app` wires the navigation. `core/domain` has no Android dependency. QLT-001 adds the check that enforces these boundaries.
+A feature never depends on another feature or on `core/data`. Where one screen opens a screen of another feature, `app` wires the navigation. `core/domain` has no Android dependency. The repository checks must enforce these boundaries.
 
 ## Screen flow
 
@@ -31,15 +29,15 @@ Code conventions are in [CONTRIBUTING.md](../CONTRIBUTING.md#kotlin-and-compose)
 
 ## Libraries
 
-Compose, Room 3 with KSP, Hilt, Coroutines, kotlinx.serialization, OkHttp and the Google code scanner. A navigation library arrives with the first sub-screen, in sprint 2. Stable versions only, all declared in `gradle/libs.versions.toml` (added by ARC-001).
+Compose, Room 3 with KSP, Hilt, Coroutines, kotlinx.serialization, OkHttp and the Google code scanner. Tabs are a `HorizontalPager`; a navigation library is used only once there are sub-screens. Stable versions only, all declared in `gradle/libs.versions.toml`.
 
 ## Network and privacy
 
-No server, account or synchronisation. The only network access is the lookup of one product on Open Food Facts after a scan (sprint 2), with the `User-Agent` `LowCalc/<version>`. No personal data is sent. Android automatic backup is disabled.
+No server, account or synchronisation. The only network access is the lookup of one product on Open Food Facts after a scan, with the `User-Agent` `LowCalc/<version>`. No personal data is sent. Android automatic backup is disabled.
 
 ## Data
 
-Everything is stored in one Room database, profile and preferences included, so that a backup holds everything. DAT-001 creates it with the `profile` table only; each sprint adds its tables with a migration.
+Everything is stored in one Room database, profile and preferences included, so that a backup holds everything. A table is added, with a migration, by the feature that needs it.
 
 | Table | Content |
 |---|---|
@@ -64,10 +62,10 @@ About 12,000 `day_item` rows a year, a few megabytes: nothing is purged.
 - The Room schema is exported and versioned, with one tested migration per change. Never a destructive migration.
 - Archived items are hidden from lists and search, and can be restored. Version 1 has no permanent deletion.
 
-### Backup and restore (sprint 2)
+### Backup and restore
 
-A JSON file with a format version, written through the Android file picker. Restore validates the whole file, shows what it contains, asks for confirmation, then replaces the data in one transaction; any failure leaves the data intact. A file newer than the app is refused with an explanation. The file is not encrypted and the export screen says so. The exact format is documented by the ticket that adds it.
+A JSON file with a format version, written through the Android file picker. Restore validates the whole file, shows what it contains, asks for confirmation, then replaces the data in one transaction; any failure leaves the data intact. A file newer than the app is refused with an explanation. The file is not encrypted and the export screen says so. The exact format is documented with the code that writes it.
 
-### Food import (sprint 2)
+### Food import
 
 UTF-8 CSV, one food per line, documented columns, empty cell means unknown. A preview (new foods, duplicates by normalised name, inconsistent energy values, rejected lines) is shown before anything is written. Duplicates are skipped by default. A food imported without energy or a macro is marked as incomplete and cannot be added to a meal until completed.

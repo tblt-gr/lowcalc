@@ -20,6 +20,6 @@ The sprint is accepted when:
 | 5 | UI-003 | UI-002, DAT-001, QLT-002 |
 | 6 | QLT-003 | all the others |
 
-To avoid conflicts, ARC-001 declares every dependency version in the catalog. After that, only QLT-001 changes the root `build.gradle.kts` and only UI-002 changes `build-logic`. A ticket merged after QLT-001 passes `sh scripts/check.sh` on an up-to-date `main`.
+To avoid conflicts, ARC-001 declares in the catalog the dependency versions known at the start; a later ticket that needs another one lists the catalog among its files. After that, only QLT-001 changes the root `build.gradle.kts` and only UI-002 changes `build-logic`. A ticket merged after QLT-001 passes `sh scripts/check.sh` on an up-to-date `main`.
 
 Progress: [ROADMAP.md](ROADMAP.md).

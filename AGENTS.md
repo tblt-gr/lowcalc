@@ -43,6 +43,8 @@ One fact has one owner. Link to it, do not copy it.
 - Scripts and git hooks are POSIX `sh`. No Node in the repository.
 - No custom skill or agent definition files in the repository.
 - Never push to `main`. Squash merge only, under the [merge rule](docs/workflow.md#merge-rule).
+- The agent that wrote a pull request never merges it: the maintainer merges, or the orchestrator they delegate to.
+- Replies to the maintainer are in French.
 - Commit, pull request and issue text describe the change only: no attribution trailers, no mention of the tools used to write it.
 
 ## Agent workflow

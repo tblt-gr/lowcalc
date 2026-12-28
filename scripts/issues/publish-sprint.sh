@@ -3,8 +3,8 @@
 #
 # Usage: sh scripts/issues/publish-sprint.sh <N> [--dry]
 #
-# A ticket already published (open or closed) is left as it is, so the script
-# can be run again safely. --dry only reads from GitHub.
+# A ticket already published (open or closed, with an area: label) is left as it
+# is, so the script can be run again safely. --dry only reads from GitHub.
 set -eu
 
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
@@ -71,14 +71,10 @@ done < "$work/files" > "$work/ids"
 duplicates=$(sort "$work/ids" | uniq -d)
 [ -z "$duplicates" ] || fail "duplicate ticket id: $duplicates"
 
-gh issue list --state all --limit 1000 --json title --jq '.[].title' > "$work/issues"
+list_ticket_issues "$work/issues"
 gh label list --limit 200 --json name --jq '.[].name' > "$work/labels"
 gh api 'repos/{owner}/{repo}/milestones?state=all&per_page=100' --paginate \
     --jq '.[].title' > "$work/milestones"
-
-published() {
-    awk -v prefix="$1 - " 'index($0, prefix) == 1 { found = 1 } END { exit !found }' "$work/issues"
-}
 
 ensure_label() {
     ! grep -qxF -- "$1" "$work/labels" || return 0
@@ -105,8 +101,8 @@ while IFS= read -r name <&3; do
     file="$dir/$name"
     id=$(field "$file" id)
     title="$id - $(field "$file" title)"
-    if published "$id"; then
-        echo "already published: $title"
+    if number=$(find_issue "$work/issues" "$id"); then
+        echo "already published: $title (#$number)"
         continue
     fi
     label="area:$(field "$file" area)"

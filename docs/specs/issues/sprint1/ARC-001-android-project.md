@@ -13,7 +13,7 @@ depends_on: [DOC-001]
 
 There is no Android project yet. This ticket creates the Gradle build, the modules of `docs/architecture.md`, shared convention plugins and an empty activity.
 
-Files: `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/libs.versions.toml`, the Gradle wrapper, `build-logic/`, `config/debug.keystore`, one `build.gradle.kts` per module, the manifest, `LowCalcApplication` and `MainActivity`, plus commands in `AGENTS.md` and SDK setup in `CONTRIBUTING.md`.
+Files: `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/libs.versions.toml`, the Gradle wrapper, `build-logic/`, `config/debug.keystore`, one `build.gradle.kts` per module, the manifest, `LowCalcApplication` and `MainActivity`, plus commands and traps in `AGENTS.md`, SDK setup and layout in `CONTRIBUTING.md`.
 
 Versions, all declared in the catalog: Gradle 9.9.4, Android Gradle Plugin 9.5.3, Kotlin 2.5.0, KSP 2.3.16, Compose BOM 2026.12.00, activity 1.13.1, lifecycle 2.11.1, Hilt 2.61, `androidx.hilt` 1.4.0, Room 3 3.0.3, `androidx.sqlite` 2.7.1, coroutines 1.11.0, Spotless 8.12.0, ktlint 1.8.0, Compose ktlint rules 0.7.0, Robolectric 4.18.1, Roborazzi 1.84.0, Turbine 1.2.1, JUnit 4.13.2.
 
@@ -34,7 +34,7 @@ DOC-001.
 - [ ] The manifest sets `android:allowBackup="false"` and data extraction rules that exclude everything, device transfer included, and declares no permission.
 - [ ] `./gradlew check :app:assembleDebug` succeeds and produces `app/build/outputs/apk/debug/app-debug.apk`.
 - [ ] `aapt2 dump badging` on that APK shows package `io.github.tbltgr.lowcalc.debug`, SDK 28, target 37, and no permission other than the `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` added by AndroidX.
-- [ ] `AGENTS.md` and `CONTRIBUTING.md` no longer mark the delivered commands as future.
+- [ ] `AGENTS.md` and `CONTRIBUTING.md` no longer describe the delivered project, commands and layout as future.
 
 ## Business invariants
 

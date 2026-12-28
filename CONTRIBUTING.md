@@ -2,7 +2,7 @@
 
 ## Setup
 
-You need git, a POSIX shell and, for the issue scripts, the [GitHub CLI](https://cli.github.com).
+You need git, a POSIX shell, [jq](https://jqlang.org) for the script tests and, to publish or track issues, the [GitHub CLI](https://cli.github.com).
 
 The app will need JDK 21 and the Android SDK. The installation steps are added by ARC-001. Git hooks are added by QLT-001.
 
@@ -57,4 +57,4 @@ The title follows the commit rules, since it becomes the squash commit. Fill in 
 - A release is a `vX.Y.Z` tag and a signed APK in a GitHub Release. The releases planned are listed with the [tickets](docs/specs/issues/README.md#releases).
 - The application id is `io.github.tbltgr.lowcalc`. Test builds from pull requests carry the `.debug` suffix and install alongside a release.
 - `v0.1.0` is a test build signed with the shared debug key. Put no real data in it and uninstall it before installing the next one.
-- The permanent signing key is created in sprint 2, before real data is imported. Every later version uses it, or Android refuses the update. The maintainer keeps it, with an offline copy, and gives it to CI as secrets. It is never committed.
+- The permanent signing key is created before any real data is imported. Every later version uses it, or Android refuses the update. The maintainer keeps it, with an offline copy, and gives it to CI as secrets. It is never committed.

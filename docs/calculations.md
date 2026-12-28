@@ -1,6 +1,6 @@
 # Calculations
 
-These rules are implemented in `core/domain` only (added by DOM-001). Values are `Double`, with no intermediate rounding except where stated.
+These rules belong to `core/domain` only. Values are `Double`, with no intermediate rounding except where stated.
 
 ## Targets
 
@@ -70,12 +70,13 @@ The domain returns a state, not just a signed number. The same French text is us
 
 ## Quantities, unknown values and totals
 
+- A quantity must be greater than zero, otherwise it is rejected.
 - An ingredient is worth `base_value × quantity / 100` for a food given per 100 g or 100 ml, and `base_value × quantity` for a food given per piece.
 - An unknown value does not count in a total and is never shown as 0.
 - Each total carries the number of foods whose value is unknown. The day view shows no mark; the nutrient's detail sheet says, for example, "Total partiel : 3 aliments sans valeur". The composer marks "inconnu" on the expanded ingredient.
 - If every food is unknown for a nutrient, the total shows "–", not 0.
 
-## Food form checks (sprint 2)
+## Food form checks
 
 - Free sugar is none (0), all (equal to total sugar) or a value. With no choice it is unknown. It cannot exceed total sugar.
 - A non-blocking warning appears when `4 × protein + 4 × carbs + 9 × fat + 2 × fibre` differs from the stated energy by more than 20 % and by more than 40 kcal. Alcohol can explain it.

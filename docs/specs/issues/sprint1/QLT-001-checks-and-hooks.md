@@ -24,7 +24,7 @@ ARC-001.
 ## Acceptance criteria
 
 - [ ] `checks-test.sh` was written first and failed; it now prints `all checks tests passed`.
-- [ ] `sh scripts/check.sh` runs the scripts in `scripts/checks/`, their tests, then `./gradlew spotlessCheck check`, and exits 0 on the repository.
+- [ ] `sh scripts/check.sh` runs every `scripts/checks/*.sh` and every `scripts/tests/*.sh`, including `issues-test.sh`, then `./gradlew spotlessCheck check`, and exits 0 on the repository. `commit-message.sh` is the one check it does not run directly, as it needs a message: the `commit-msg` hook runs it and `checks-test.sh` tests it.
 - [ ] Each check takes a root directory as argument, exits 0 or 1 and prints `file:line: reason`. `commit-message.sh` reads the message on standard input.
 - [ ] `commit-message` accepts `feat(day): add recap card` and `fix!: drop column`; it refuses `Add stuff`, a capitalised subject or a final period (`feat: Add.`), a first line over 72 characters and any `Co-Authored-By:` line.
 - [ ] `design-values` accepts `LowCalcTheme.spacing.md`, values in the `theme/` folder of `core/designsystem`, `*Previews.kt` files and `src/test/`; it refuses `Color(0xFF93C4A5)`, `Color.Red`, `12.dp`, `14.sp`, `Text("Journée")` and `contentDescription = "Retour"`.

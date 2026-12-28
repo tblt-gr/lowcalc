@@ -26,18 +26,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 trap 'exit 1' INT TERM
 
-# The REST API, because older gh versions cannot list why an issue was closed.
-# It returns pull requests too, which are left out.
-gh api 'repos/{owner}/{repo}/issues?state=closed&per_page=100' --paginate \
-    --jq '.[] | select(.pull_request | not) | [.state_reason, .title] | @tsv' \
-    > "$work/issues"
-
-# An issue closed as "not planned" or "duplicate" does not count.
-completed() {
-    awk -F '\t' -v prefix="$1 - " \
-        '$1 == "completed" && index($2, prefix) == 1 { found = 1 } END { exit !found }' \
-        "$work/issues"
-}
+list_ticket_issues "$work/issues"
 
 # rewrite <file> <awk program>: edit in place, keeping the file permissions.
 rewrite() {
@@ -45,14 +34,23 @@ rewrite() {
     cat "$work/rewrite" > "$1"
 }
 
+# Find every ticket to mark before changing anything. An issue closed as
+# "not planned" or "duplicate" does not count.
+: > "$work/done"
 for file in "$root"/docs/specs/issues/sprint*/[A-Z]*-[0-9][0-9][0-9]*.md; do
     [ -f "$file" ] || continue
     id=$(field "$file" id)
     [ -n "$id" ] || fail "$file: missing field 'id'"
     [ "$(field "$file" status)" != 'done' ] || continue
-    completed "$id" || continue
+    number=$(find_issue "$work/issues" "$id" completed) || continue
+    roadmap="${file%/*}/ROADMAP.md"
+    grep -q "^- \[[ x]\] \[$id\]" "$roadmap" || fail "$roadmap: no line for $id"
+    printf '%s %s %s\n' "$id" "$number" "$file" >> "$work/done"
+done
+
+while read -r id number file; do
     if "$dry"; then
-        echo "would mark done: $id"
+        echo "would mark done: $id (#$number)"
         continue
     fi
     rewrite "${file%/*}/ROADMAP.md" '
@@ -65,5 +63,5 @@ for file in "$root"/docs/specs/issues/sprint*/[A-Z]*-[0-9][0-9][0-9]*.md; do
         header && /^status:/ { $0 = "status: done" }
         { print }
     '
-    echo "marked done: $id"
-done
+    echo "marked done: $id (#$number)"
+done < "$work/done"

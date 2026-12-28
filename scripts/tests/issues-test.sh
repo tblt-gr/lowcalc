@@ -13,57 +13,96 @@ failed=0
 
 codes='DOC-001 ARC-001 QLT-001 QLT-002 UI-001 UI-002 DOM-001 DAT-001 UI-003 QLT-003'
 
+command -v jq > /dev/null || {
+    echo 'jq is required: the fake gh uses it to apply --jq' >&2
+    exit 1
+}
+
 mkdir "$work/bin"
 cat > "$work/bin/gh" <<'FAKE'
 #!/bin/sh
-# State lives in $FAKE_STATE: calls, issues ("state_reason<tab>title"), labels,
-# milestones, bodies/.
+# Behaves like gh on the calls the scripts make: state filters, 30 results by
+# default, one page without --paginate, and --jq applied to each page.
+# State lives in $FAKE_STATE: calls, {issues,labels,milestones}.json, bodies/.
 set -eu
-printf '%s\n' "$*" >> "$FAKE_STATE/calls"
+# One line per call, although a --jq expression may span several.
+printf '%s' "$*" | tr '\n' ' ' >> "$FAKE_STATE/calls"
+echo >> "$FAKE_STATE/calls"
 
-value_of() {
-    option=$1
+command="$1 ${2:-}"
+[ "$1" != api ] || command=api
+shift
+[ "$command" = api ] || shift
+
+target='' expression=. method=GET paginate=false limit=30 title='' label='' milestone='' field=''
+while [ "$#" -gt 0 ]; do
+    case $1 in
+        --paginate) paginate=true ;;
+        --jq) expression=$2 && shift ;;
+        --method) method=$2 && shift ;;
+        --limit) limit=$2 && shift ;;
+        --title) title=$2 && shift ;;
+        --label) label=$2 && shift ;;
+        --milestone) milestone=$2 && shift ;;
+        -f) field=$2 && shift ;;
+        --json | --color | --body-file) shift ;;
+        -*) echo "fake gh: unexpected option: $1" >&2 && exit 1 ;;
+        *) target=$1 ;;
+    esac
     shift
-    while [ "$#" -gt 1 ]; do
-        if [ "$1" = "$option" ]; then
-            printf '%s\n' "$2"
-            return 0
-        fi
-        shift
-    done
+done
+
+holds() {
+    jq -e --arg value "$2" "any(.[]; $3 == \$value)" "$FAKE_STATE/$1.json" > /dev/null
 }
 
-case "$1 ${2:-}" in
-    'issue list')
+append() {
+    file="$FAKE_STATE/$1.json"
+    shift
+    jq -c "$@" "$file" > "$file.new"
+    mv "$file.new" "$file"
+}
+
+case $command in
+    api)
+        path=${target%%\?*}
+        resource=${path##*/}
+        query="&${target#"$path"}&"
+        query=$(printf '%s' "$query" | tr '?' '&')
+        state=open per_page=30
+        case $query in *'&state='*) state=${query##*'&state='} && state=${state%%&*} ;; esac
+        case $query in *'&per_page='*) per_page=${query##*'&per_page='} && per_page=${per_page%%&*} ;; esac
+        if [ "$method" = POST ]; then
+            ! holds "$resource" "${field#title=}" .title || { echo 'HTTP 422: already exists' >&2 && exit 1; }
+            append "$resource" --arg title "${field#title=}" '. + [{title: $title, state: "open"}]'
+            echo '{}'
+            exit 0
+        fi
         [ ! -f "$FAKE_STATE/fail-list" ] || exit 1
-        # The installed gh has no stateReason field here: refuse it like gh does.
-        case "$*" in
-            *stateReason*) echo 'Unknown JSON field: "stateReason"' >&2 && exit 1 ;;
-        esac
-        cut -f 2 "$FAKE_STATE/issues"
+        jq -c --arg state "$state" '[.[] | select($state == "all" or .state == $state)]' \
+            "$FAKE_STATE/$resource.json" > "$FAKE_STATE/selected"
+        total=$(jq length "$FAKE_STATE/selected")
+        offset=0
+        while :; do
+            jq -c ".[$offset:$((offset + per_page))]" "$FAKE_STATE/selected" | jq -r "$expression"
+            offset=$((offset + per_page))
+            "$paginate" && [ "$offset" -lt "$total" ] || break
+        done
+        ;;
+    'label list') jq -c ".[:$limit]" "$FAKE_STATE/labels.json" | jq -r "$expression" ;;
+    'label create')
+        ! holds labels "$target" .name || { echo 'label already exists' >&2 && exit 1; }
+        append labels --arg name "$target" '. + [{name: $name}]'
         ;;
     'issue create')
-        title=$(value_of --title "$@")
-        printf 'open\t%s\n' "$title" >> "$FAKE_STATE/issues"
+        holds labels "$label" .name || { echo "label not found: $label" >&2 && exit 1; }
+        holds milestones "$milestone" .title || { echo "milestone not found: $milestone" >&2 && exit 1; }
+        append issues --arg title "$title" --arg label "$label" \
+            '. + [{number: (length + 1), title: $title, state: "open", state_reason: null, labels: [{name: $label}]}]'
         cat > "$FAKE_STATE/bodies/${title%% *}"
         ;;
-    'label list') cat "$FAKE_STATE/labels" ;;
-    'label create') printf '%s\n' "$3" >> "$FAKE_STATE/labels" ;;
-    'api '*)
-        case "$*" in
-            *'/issues?state=closed'*) grep -v '^open' "$FAKE_STATE/issues" || true ;;
-            *'--method POST'*)
-                for argument in "$@"; do
-                    case $argument in
-                        title=*) printf '%s\n' "${argument#title=}" >> "$FAKE_STATE/milestones" ;;
-                    esac
-                done
-                ;;
-            *) cat "$FAKE_STATE/milestones" ;;
-        esac
-        ;;
     *)
-        echo "fake gh: unexpected call: $*" >&2
+        echo "fake gh: unexpected command: $command" >&2
         exit 1
         ;;
 esac
@@ -81,9 +120,9 @@ new_fixture() {
     sprint="$fixture/docs/specs/issues/sprint1"
     mkdir -p "$FAKE_STATE/bodies" "$sprint" "$fixture/scripts"
     : > "$FAKE_STATE/calls"
-    : > "$FAKE_STATE/issues"
-    : > "$FAKE_STATE/labels"
-    : > "$FAKE_STATE/milestones"
+    echo '[]' > "$FAKE_STATE/issues.json"
+    echo '[]' > "$FAKE_STATE/labels.json"
+    echo '[]' > "$FAKE_STATE/milestones.json"
     cp -R "$repo/scripts/issues" "$fixture/scripts/issues" 2>/dev/null || true
     printf '# Roadmap\n\n' > "$sprint/ROADMAP.md"
     printf '# Sprint 1\n' > "$sprint/README.md"
@@ -144,12 +183,43 @@ run() {
 }
 
 only_read_calls() {
-    unexpected=$(grep -v -e '^issue list ' -e '^label list ' \
+    unexpected=$(grep -v -e '^label list ' \
         -e '^api repos/{owner}/{repo}/milestones?' \
         -e '^api repos/{owner}/{repo}/issues?' "$FAKE_STATE/calls" || true)
     expect 'writing calls' '' "$unexpected"
     expect 'writing api calls' 0 "$(count 'POST' "$FAKE_STATE/calls")"
 }
+
+# add <file> <jq filter> [jq arguments]: change one JSON file of the fake.
+add() {
+    file="$FAKE_STATE/$1.json"
+    filter=$2
+    shift 2
+    jq -c "$@" "$filter" "$file" > "$file.new"
+    mv "$file.new" "$file"
+}
+
+# add_issue <number> <title> [label] [state] [state_reason]
+add_issue() {
+    add issues '. + [{number: $number, title: $title, state: $state,
+        state_reason: (if $reason == "" then null else $reason end),
+        labels: (if $label == "" then [] else [{name: $label}] end)}]' \
+        --argjson number "$1" --arg title "$2" --arg label "${3-area:sample}" \
+        --arg state "${4-open}" --arg reason "${5-}"
+}
+
+add_pull_request() {
+    add_issue "$@"
+    add issues '.[-1].pull_request = {}'
+}
+
+# Enough unrelated issues to push what follows past the first page.
+add_many_issues() {
+    add issues '. + [range(1000; 1150) | {number: ., title: "Unrelated \(.)",
+        state: "open", state_reason: null, labels: []}]'
+}
+
+created() { count '^issue create ' "$FAKE_STATE/calls"; }
 
 dry_run_lists_ten_titles_and_writes_nothing() {
     new_fixture
@@ -163,16 +233,71 @@ dry_run_lists_ten_titles_and_writes_nothing() {
 
 existing_issue_is_not_created_again() {
     new_fixture
-    printf 'open\tDOC-001 - Renamed since publication\n' > "$FAKE_STATE/issues"
-    publish 1
-    expect 'issues created' 9 "$(count '^issue create ' "$FAKE_STATE/calls")"
+    add_issue 7 'DOC-001 - Renamed since publication'
+    output=$(publish 1)
+    printf '%s\n' "$output" | grep -q '^already published: DOC-001 - Sample DOC-001 (#7)$'
+    expect 'issues created' 9 "$(created)"
     [ ! -f "$FAKE_STATE/bodies/DOC-001" ]
+}
+
+closed_issue_is_not_created_again() {
+    new_fixture
+    add_issue 7 'DOC-001 - Sample DOC-001' area:sample closed completed
+    publish 1
+    expect 'issues created' 9 "$(created)"
+}
+
+issue_beyond_the_first_page_is_found() {
+    new_fixture
+    add_many_issues
+    add_issue 7 'DOC-001 - Sample DOC-001'
+    publish 1
+    expect 'issues created' 9 "$(created)"
+}
+
+unlabelled_outsider_issue_does_not_block_publishing() {
+    new_fixture
+    add_issue 7 'DOC-001 - Opened by someone else' ''
+    add_issue 8 'ARC-001 - Opened from a form' bug
+    publish 1
+    expect 'issues created' 10 "$(created)"
+}
+
+pull_request_is_not_a_published_ticket() {
+    new_fixture
+    add_pull_request 7 'DOC-001 - Sample DOC-001'
+    publish 1
+    expect 'issues created' 10 "$(created)"
+}
+
+title_must_start_with_the_ticket_code() {
+    new_fixture
+    add_issue 7 'Follow-up of DOC-001 - Sample'
+    add_issue 8 'ARC-001, second part'
+    publish 1
+    expect 'issues created' 10 "$(created)"
+}
+
+existing_labels_and_milestone_are_reused() {
+    new_fixture
+    add labels '. + [range(150) | {name: "other \(.)"}] + [{name: "area:sample"}]'
+    add milestones '. + [range(150) | {title: "old \(.)", state: "open"}]
+        + [{title: "v0.1.0", state: "open"}]'
+    publish 1
+    expect 'labels or milestones created' 0 "$(count '^label create \|POST' "$FAKE_STATE/calls")"
+}
+
+closed_milestone_is_not_created_again() {
+    new_fixture
+    add milestones '. + [{title: "v0.1.0", state: "closed"}]'
+    output=$(publish 1 --dry)
+    expect 'milestones announced' 0 "$(printf '%s\n' "$output" | grep -c 'would create milestone' || true)"
 }
 
 publishing_twice_creates_nothing_the_second_time() {
     new_fixture
     publish 1
-    expect 'issues created' 10 "$(count '^issue create ' "$FAKE_STATE/calls")"
+    expect 'issues created' 10 "$(created)"
     expect 'labels created' 1 "$(count '^label create area:sample' "$FAKE_STATE/calls")"
     expect 'milestones created' 1 "$(count 'POST' "$FAKE_STATE/calls")"
     : > "$FAKE_STATE/calls"
@@ -183,7 +308,8 @@ publishing_twice_creates_nothing_the_second_time() {
 issues_are_created_in_order_with_title_label_and_milestone() {
     new_fixture
     publish 1
-    expect 'creation order' "$(printf '%s ' $codes)" "$(cut -f 2 "$FAKE_STATE/issues" | cut -d ' ' -f 1 | tr '\n' ' ')"
+    expect 'creation order' "$(printf '%s ' $codes)" \
+        "$(jq -r '.[].title | split(" ")[0]' "$FAKE_STATE/issues.json" | tr '\n' ' ')"
     grep -q '^issue create --title DOM-001 - Sample DOM-001 --label area:sample --milestone v0.1.0 ' "$FAKE_STATE/calls"
 }
 
@@ -210,7 +336,7 @@ failed_issue_listing_creates_nothing() {
     new_fixture
     : > "$FAKE_STATE/fail-list"
     if publish 1; then return 1; fi
-    expect 'listing attempted' 1 "$(count '^issue list ' "$FAKE_STATE/calls")"
+    expect 'listing attempted' 1 "$(count '/issues?' "$FAKE_STATE/calls")"
     only_read_calls
 }
 
@@ -234,9 +360,15 @@ bad_arguments_are_refused() {
 
 roadmap_marks_only_the_completed_ticket() {
     new_fixture
-    printf 'completed\tDOM-001 - Sample DOM-001\nnot_planned\tUI-001 - Sample UI-001\nopen\tARC-001 - Sample ARC-001\n' > "$FAKE_STATE/issues"
+    add_issue 1 'UI-001 - Sample UI-001' area:sample closed not_planned
+    add_issue 2 'ARC-001 - Sample ARC-001' area:sample open reopened
+    add_issue 3 'DAT-001 - Opened by someone else' '' closed completed
+    add_issue 4 'Revert DOC-001 - Sample' area:sample closed completed
+    add_many_issues
+    add_issue 5 'DOM-001 - Sample DOM-001' area:sample closed completed
     cp -R "$sprint" "$fixture/before"
-    sync_roadmap
+    output=$(sync_roadmap)
+    expect 'output' 'marked done: DOM-001 (#5)' "$output"
     grep -q '^- \[x\] \[DOM-001\]' "$sprint/ROADMAP.md"
     expect 'checked boxes' 1 "$(count '^- \[x\]' "$sprint/ROADMAP.md")"
     expect 'open boxes' 9 "$(count '^- \[ \]' "$sprint/ROADMAP.md")"
@@ -247,13 +379,30 @@ roadmap_marks_only_the_completed_ticket() {
     done
 }
 
+missing_roadmap_line_changes_nothing() {
+    new_fixture
+    add_issue 1 'ARC-001 - Sample ARC-001' area:sample closed completed
+    add_issue 2 'DOM-001 - Sample DOM-001' area:sample closed completed
+    sed '/\[DOM-001\]/d' "$sprint/ROADMAP.md" > "$fixture/roadmap"
+    cp "$fixture/roadmap" "$sprint/ROADMAP.md"
+    cp -R "$sprint" "$fixture/before"
+    if sync_roadmap 2> "$fixture/errors"; then return 1; fi
+    grep -q 'ROADMAP.md: no line for DOM-001' "$fixture/errors"
+    diff -r "$fixture/before" "$sprint"
+}
+
 roadmap_dry_run_changes_no_file() {
     new_fixture
-    printf 'completed\tDOM-001 - Sample DOM-001\n' > "$FAKE_STATE/issues"
+    add_issue 5 'DOM-001 - Sample DOM-001' area:sample closed completed
     cp -R "$sprint" "$fixture/before"
-    sync_roadmap --dry | grep -q 'DOM-001'
+    sync_roadmap --dry | grep -q '^would mark done: DOM-001 (#5)$'
     diff -r "$fixture/before" "$sprint"
     only_read_calls
+}
+
+issue_forms_set_no_area_label() {
+    # A form label is applied for anyone, which would defeat the area: rule.
+    expect 'area labels in forms' '' "$(grep -rn 'area:' "$repo/.github/ISSUE_TEMPLATE" || true)"
 }
 
 versioned_sprint_1_has_ten_publishable_tickets() {
@@ -272,6 +421,13 @@ expect 'gh used by the tests' "$work/bin/gh" "$(command -v gh)"
 
 run dry_run_lists_ten_titles_and_writes_nothing
 run existing_issue_is_not_created_again
+run closed_issue_is_not_created_again
+run issue_beyond_the_first_page_is_found
+run unlabelled_outsider_issue_does_not_block_publishing
+run pull_request_is_not_a_published_ticket
+run title_must_start_with_the_ticket_code
+run existing_labels_and_milestone_are_reused
+run closed_milestone_is_not_created_again
 run publishing_twice_creates_nothing_the_second_time
 run issues_are_created_in_order_with_title_label_and_milestone
 run body_has_no_frontmatter
@@ -279,7 +435,9 @@ run invalid_ticket_stops_before_any_write
 run failed_issue_listing_creates_nothing
 run bad_arguments_are_refused
 run roadmap_marks_only_the_completed_ticket
+run missing_roadmap_line_changes_nothing
 run roadmap_dry_run_changes_no_file
+run issue_forms_set_no_area_label
 run versioned_sprint_1_has_ten_publishable_tickets
 
 printf '%s passed, %s failed\n' "$passed" "$failed"

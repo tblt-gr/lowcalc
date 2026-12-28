@@ -13,8 +13,8 @@ Ticket format, codes and states are described in [docs/specs/issues](specs/issue
 5. **Code** what the ticket asks, nothing more.
 6. **Check** with the commands in [CONTRIBUTING.md](../CONTRIBUTING.md#checks).
 7. **Review** the diff with [the review grid](review.md) and fix what it finds.
-8. **Open the pull request** with the template, linking the issue. Say what was not verified.
-9. **Merge** under the merge rule, then update the roadmap with `sh scripts/issues/sync-roadmap.sh` in a following pull request.
+8. **Open the pull request** with the template, linking the issue. Say what was not verified. Every pull request carries the `area:` label and the milestone of its ticket: `gh pr create --label "area:<area>" --milestone "<release>"`.
+9. **Hand over for merge** under the merge rule. Once merged, the roadmap is updated with `sh scripts/issues/sync-roadmap.sh` in a following pull request.
 
 ## Parallel work
 
@@ -24,4 +24,6 @@ Ticket format, codes and states are described in [docs/specs/issues](specs/issue
 
 ## Merge rule
 
-Squash merge, once the `CI gate` status is green and the review has no open Critical or Warning finding. Never push to `main` directly. Until QLT-002 adds `CI gate`, the checks are run locally and reported in the pull request.
+Squash merge, once the `CI gate` status is green and the review has no open Critical or Warning finding. A check that CI does not run is run locally and reported in the pull request. Never push to `main` directly.
+
+The agent that wrote a pull request never merges it. The maintainer merges, or the orchestrator they delegate to.
