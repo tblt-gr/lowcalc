@@ -58,7 +58,7 @@ QLT-002, for the checks and the CI gate.
 - [ ] 150 g of a `G100` food with 20 g protein gives 30 g; 2 pieces of 10 kcal give 20 kcal; a missing fibre value is still `null` after `forQuantity`.
 - [ ] Salt total of [1.0, unknown, 0.5] is `NutrientTotal(1.5, 1)`; two unknowns give `NutrientTotal(null, 2)`; an empty list gives `NutrientTotal(0.0, 0)`.
 - [ ] A negative, zero or `NaN` quantity throws `IllegalArgumentException`.
-- [ ] Rounding is one internal function, `floor(x / step + 0.5) * step`.
+- [ ] Rounding is one internal function, `floor(x / step + 0.5 + 1e-9) * step`, so that an exact half held just below by floating point goes up.
 - [ ] `docs/calculations.md` carries the same figures as the tests.
 - [ ] `sh scripts/check.sh` passes.
 

@@ -16,7 +16,9 @@ carbs         = (energy_target − 4 × protein − 9 × fat) / 4
 fibre_minimum = 14 × energy_target / 1000
 ```
 
-`round(x, step)` is the nearest multiple of `step`, halves rounded up: `floor(x / step + 0.5) * step`. Protein, carbs and fat targets are rounded to 5 g after all of the above, fibre to 1 g.
+`round(x, step)` is the nearest multiple of `step`, halves rounded up: `floor(x / step + 0.5 + 1e-9) * step`. Protein, carbs and fat targets are rounded to 5 g after all of the above, fibre to 1 g.
+
+The `1e-9` rounds up an exact half that binary floating point holds just below it: 2.0 × 116.25 kg of lean mass is 232.5 g of protein, hence a target of 235 g.
 
 If `carbs` is negative (judged before rounding), the carbs target is 0, the screen explains why and the goal cannot be followed.
 

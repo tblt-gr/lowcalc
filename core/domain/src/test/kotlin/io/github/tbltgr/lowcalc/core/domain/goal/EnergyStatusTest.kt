@@ -82,7 +82,7 @@ class EnergyStatusTest {
 
     @Test
     fun `energy eaten is rounded to the kcal before comparison`() {
-        assertStatuses(EnergyRule.MAXIMUM, 1950, 1949.49 to Remaining(1), 1949.5 to Reached(0), 1950.49 to Reached(0))
+        assertStatuses(EnergyRule.MAXIMUM, 1950, 1949.4999 to Remaining(1), 1949.5 to Reached(0), 1950.49 to Reached(0))
         assertStatuses(EnergyRule.RANGE, 2000, 1899.5 to Within, 2100.49 to Within, 2100.5 to Over(101))
         assertStatuses(EnergyRule.MINIMUM, 2475, 2474.5 to Reached(0))
     }

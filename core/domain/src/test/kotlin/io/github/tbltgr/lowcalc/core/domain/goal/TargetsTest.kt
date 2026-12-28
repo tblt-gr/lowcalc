@@ -47,6 +47,33 @@ class TargetsTest {
     }
 
     @Test
+    fun `an exact half that floating point holds just below is still rounded up`() {
+        fun targets(
+            weightKg: Double,
+            bodyFat: Double,
+            proteinPerKg: Double,
+            fatPerKg: Double,
+        ) = GoalSettings(0.0, proteinPerKg, fatPerKg)
+            .targetsFor(BodyProfile(weightKg, bodyFat, targetBodyFat = 0.15, activity = 1.40).metrics())
+
+        // 2.0 x 116.25 kg of lean mass, computed as 232.49999999999997.
+        assertEquals("protein 232.5", 235, targets(125.0, 0.07, 2.0, 1.0).proteinG)
+        // 1.5 x 85 kg, computed as 127.49999999999997.
+        assertEquals("fat 127.5", 130, targets(125.0, 0.32, 2.0, 1.5).fatG)
+        // (1325 - 4 x 36.225 - 9 x 18.9) / 4, computed as 252.49999999999997.
+        val carbs = GoalSettings(0.0, 2.3, 1.2).targetsFor(metrics(35.0 * (1 - 0.55), 1325.0)).carbsG
+        assertEquals("carbs 252.5", 255, carbs)
+    }
+
+    @Test
+    fun `a target just below a half is rounded down`() {
+        // 2.0 x 116.24995 kg of lean mass is 232.4999 g.
+        val targets = GoalSettings(0.0, 2.0, 1.0).targetsFor(metrics(116.24995, 2450.0))
+
+        assertEquals(230, targets.proteinG)
+    }
+
+    @Test
     fun `fibre follows the rounded energy target and rounds halves up`() {
         val targets = GoalSettings(0.0, 2.0, 1.0).targetsFor(metrics(64.0, 2240.0))
 
