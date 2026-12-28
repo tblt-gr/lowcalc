@@ -1,0 +1,15 @@
+# Private working files
+docs/work/
+*.xlsx
+
+# Signing keys (the shared debug key is not a secret)
+*.jks
+*.keystore
+!config/debug.keystore
+
+# Local configuration and build output
+local.properties
+.gradle/
+.kotlin/
+build/
+.idea/

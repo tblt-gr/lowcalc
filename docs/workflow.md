@@ -1,0 +1,27 @@
+# Workflow
+
+## Tickets
+
+Ticket format, codes and states are described in [docs/specs/issues](specs/issues/README.md). At the start of a sprint, the validated tickets are committed to its folder and published as issues. Only the current sprint has issues.
+
+## Life of a ticket
+
+1. **Read** the ticket, the documents it names and [the Definition of Done](../.github/DEFINITION_OF_DONE.md).
+2. **Check dependencies**: every ticket in `depends_on` is merged.
+3. **Branch** from an up-to-date `main`, named as in [CONTRIBUTING.md](../CONTRIBUTING.md#branches).
+4. **Test first**: write the test, run it, see it fail for the expected reason.
+5. **Code** what the ticket asks, nothing more.
+6. **Check** with the commands in [CONTRIBUTING.md](../CONTRIBUTING.md#checks).
+7. **Review** the diff with [the review grid](review.md) and fix what it finds.
+8. **Open the pull request** with the template, linking the issue. Say what was not verified.
+9. **Merge** under the merge rule, then update the roadmap with `sh scripts/issues/sync-roadmap.sh` in a following pull request.
+
+## Parallel work
+
+- One git worktree per agent.
+- Two tickets that change the same files never run in parallel. Each ticket lists its files; if a ticket needs more, check the other open work first.
+- Before merging, bring the branch up to date with `main` and run the checks again.
+
+## Merge rule
+
+Squash merge, once the `CI gate` status is green and the review has no open Critical or Warning finding. Never push to `main` directly. Until QLT-002 adds `CI gate`, the checks are run locally and reported in the pull request.
