@@ -1,7 +1,7 @@
 name: CI
 
 # "edited" reruns the title check when a title is changed. It also fires for the
-# description: the check job then reuses its verdict on the same commit.
+# description, and every job runs again.
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
@@ -29,7 +29,7 @@ jobs:
       - name: Check the title, which becomes the squash commit
         env:
           TITLE: ${{ github.event.pull_request.title }}
-        run: printf '%s\n' "$TITLE" | sh scripts/checks/commit-message.sh
+        run: printf '%s\n' "$TITLE" | sh scripts/checks/commit-message.sh --title
 
   check:
     runs-on: ubuntu-26.04
@@ -46,18 +46,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-provider: basic
-      # Saved only if the job succeeds.
-      - name: Look for an earlier success on this commit
-        id: passed
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .ci-passed
-          key: check-passed-${{ github.sha }}
-      - name: Run every check
-        if: github.event.action != 'edited' || steps.passed.outputs.cache-hit != 'true'
-        run: |
-          sh scripts/check.sh
-          touch .ci-passed
+      - run: sh scripts/check.sh
 
   build:
     runs-on: ubuntu-26.04
@@ -102,7 +91,9 @@ jobs:
             "https://github.com/gitleaks/gitleaks/releases/download/v$VERSION/gitleaks_${VERSION}_linux_x64.tar.gz"
           echo "$SHA256  gitleaks.tar.gz" | sha256sum -c -
           tar -xzf gitleaks.tar.gz gitleaks
-          ./gitleaks git --redact --verbose "$GITHUB_WORKSPACE"
+          # Without --diff-merges, git shows no patch for a merge commit.
+          ./gitleaks git --redact --verbose \
+            --log-opts="--all --full-history --diff-merges=first-parent" "$GITHUB_WORKSPACE"
 
   dependencies:
     if: github.event_name == 'pull_request'

@@ -62,6 +62,48 @@ gate fail push '{}'
 gate fail push 'not json'
 gate fail '' "$(needs check success)"
 
+# "CI gate" must need every job of the workflow, or a job added later would not
+# count. The submission is left out: it runs after the merge.
+
+# ungated <workflow>: the job ids that differ from the "needs" of ci-gate.
+ungated() {
+    awk '
+        /^[^ #]/ { jobs = /^jobs:/ }
+        jobs && /^  [A-Za-z0-9_-]+:/ {
+            id = $0; sub(/^  /, "", id); sub(/:.*/, "", id)
+            if (id != "ci-gate" && id != "dependency-submission") all[id] = 1
+        }
+        jobs && id == "ci-gate" && /^    needs: \[.*\]$/ {
+            list = $0; sub(/^[^[]*\[/, "", list); sub(/\]$/, "", list)
+            count = split(list, names, /, */)
+            for (i = 1; i <= count; i++) needed[names[i]] = 1
+        }
+        END {
+            for (job in all) if (!(job in needed)) print job
+            for (job in needed) if (!(job in all)) print job
+        }
+    ' "$1"
+}
+
+workflow=$repo/.github/workflows/ci.yml
+gap=$(ungated "$workflow")
+[ -z "$gap" ] || {
+    failed=$((failed + 1))
+    printf 'FAIL ci-gate "needs" differs from the jobs of ci.yml: %s\n' "$gap"
+}
+
+# The comparison itself sees a job added to the workflow.
+added=$(mktemp)
+trap 'rm -f "$added"' EXIT
+{
+    cat "$workflow"
+    printf '\n  added-later:\n    runs-on: ubuntu-26.04\n'
+} > "$added"
+[ "$(ungated "$added")" = added-later ] || {
+    failed=$((failed + 1))
+    echo 'FAIL a job added to ci.yml should be reported'
+}
+
 [ "$failed" -eq 0 ] || {
     echo "$failed test(s) failed" >&2
     exit 1

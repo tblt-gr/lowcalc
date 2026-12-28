@@ -70,7 +70,7 @@ What each module holds and may depend on is in [architecture](docs/architecture.
 | `design-values.sh` | A colour, a `dp` or `sp` value, or text in `Text(...)` or `contentDescription` written in Kotlin |
 | `file-sizes.sh` | A Kotlin file over 250 lines with `@Composable`, 300 otherwise |
 | `module-boundaries.sh` | A module dependency outside [the architecture](docs/architecture.md#modules), an Android import in `core/domain` |
-| `commit-message.sh` | A message outside the [commit rules](#commits) |
+| `commit-message.sh` | A message outside the [commit rules](#commits); with `--title`, a title outside the [pull request rules](#pull-requests) |
 
 - `design-values.sh` leaves out the `theme/` folder of `core/designsystem`, `*Previews.kt` files and test sources. Put preview sample text in a `*Previews.kt` file. `0.dp`, `Color.Transparent` and `Color.Unspecified` are accepted. Not detected, so review it: text passed to other parameters, such as a title, and text inside a nested call, a `when` or `buildString` in `Text(...)`. XML resources are not scanned.
 - `file-sizes.sh` exceptions are listed in `scripts/file-size-allowlist.txt`, which may only shrink.
@@ -82,7 +82,7 @@ What each module holds and may depend on is in [architecture](docs/architecture.
 
 | Failed job | What to do |
 |---|---|
-| `pr-title` | Edit the title so that it follows the [commit rules](#commits); the run starts again |
+| `pr-title` | Edit the title so that it follows the [pull request rules](#pull-requests); the run starts again |
 | `check` | Run `sh scripts/check.sh`, fix and push |
 | `build` | Run `./gradlew :app:assembleDebug`, fix and push |
 | `secrets` | Revoke the secret first, then remove it from the history of the branch |
@@ -90,9 +90,11 @@ What each module holds and may depend on is in [architecture](docs/architecture.
 | `dependency-submission` | On `main` only: read the log, then re-run the job |
 | `CI gate` | Fix the job it names |
 
+`dependencies` compares only what GitHub knows before the merge, such as the actions of the workflows. It does not see Gradle libraries, whose graph is submitted from `main` only: those are covered after the merge by Dependabot alerts on `main`. In review, check the advisories of a new library by hand.
+
 A failure that the change cannot explain, such as a download error, is handled with "Re-run failed jobs".
 
-To try the app of a pull request, download `lowcalc-debug-apk` from the summary of its last CI run, or with `gh run download <run id> -n lowcalc-debug-apk`. It is kept 14 days.
+To try the app of a pull request, download `lowcalc-debug-apk` from the summary of its last CI run, or with `gh run download <run id> -n lowcalc-debug-apk`. It is kept 14 days. An APK built from a fork runs the contributor's code and can read the data of an installed debug build, so install it only after reading the diff.
 
 ## Kotlin and Compose
 
@@ -121,7 +123,7 @@ One ticket, one branch, one pull request. Name the branch `feat/`, `fix/`, `docs
 
 ## Pull requests
 
-The title follows the commit rules, since it becomes the squash commit. Fill in the template, keep it factual and link the issue. The [merge rule](docs/workflow.md#merge-rule) applies.
+The title follows the commit rules, since it becomes the squash commit. Of the messages written by git only `Revert "..."` is accepted, and no CI skip marker such as `[skip ci]`. Fill in the template, keep it factual and link the issue. The [merge rule](docs/workflow.md#merge-rule) applies.
 
 ## Releases and versions
 
