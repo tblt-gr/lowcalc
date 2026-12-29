@@ -1,10 +1,7 @@
 plugins {
     id("lowcalc.android.library")
     id("lowcalc.android.compose")
-}
-
-android {
-    testOptions.unitTests.isIncludeAndroidResources = true
+    id("lowcalc.android.screenshot")
 }
 
 dependencies {
@@ -13,10 +10,11 @@ dependencies {
     api(libs.compose.ui)
     api(libs.compose.foundation)
     implementation(libs.compose.material3)
+    implementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
 
-    testImplementation(libs.junit)
-    testImplementation(libs.robolectric)
     testImplementation(libs.activity.compose)
+    testImplementation(libs.compose.ui.test.junit4)
     // Declares the empty activity that hosts the theme in unit tests, without adding it to the app.
     testImplementation(libs.compose.ui.test.manifest)
 }

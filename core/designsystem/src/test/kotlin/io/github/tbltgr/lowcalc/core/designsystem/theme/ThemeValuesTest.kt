@@ -47,6 +47,7 @@ class ThemeValuesTest {
 
         assertEquals(listOf(4, 8, 12, 16, 20, 24, 32), spacing.map { it.value.toInt() })
         assertEquals(listOf(48, 60, 60, 64, 20, 16, 2), sizes.map { it.value.toInt() })
+        assertEquals(1, Sizes.hairline.value.toInt())
     }
 
     @Test

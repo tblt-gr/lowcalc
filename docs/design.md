@@ -29,6 +29,15 @@ A calm, precise kitchen. It must not look generated: no decorative gradient, col
 | Saved meal, food | edit | archive, after confirmation, then "Annuler" | edit |
 | Ingredient in the composer | | remove | |
 
+## Components
+
+Shared building blocks live in [core/designsystem/component](../core/designsystem/src/main/kotlin/io/github/tbltgr/lowcalc/core/designsystem/component). Screens use them rather than draw their own.
+
+- Heights are minimums: text wraps and the component grows, nothing is truncated.
+- A screen title and a section name are headings for TalkBack.
+- A section name carries only the gap to what it names; the screen sets the space between sections.
+- A display choice is a row of equal options, icon above label, each tappable over its whole share of the width. The options stack when a word would not fit its share.
+
 ## States and accessibility
 
 - Every screen handles loading, empty, error and unknown. An empty screen says what to do, for example "Ajoute ton premier aliment".
