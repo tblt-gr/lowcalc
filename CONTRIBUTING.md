@@ -17,7 +17,7 @@ git config core.hooksPath .githooks
 | Hook | What it does |
 |---|---|
 | `commit-msg` | Checks the commit message |
-| `pre-commit` | Runs the three source checks on the staged files, without Gradle |
+| `pre-commit` | Runs the four source checks on the staged files, without Gradle |
 | `pre-push` | Refuses a push to `main` |
 
 ### Android SDK
@@ -72,10 +72,12 @@ Last, it fails if `core/data/schemas` differs from git, since the build rewrites
 |---|---|
 | `design-values.sh` | A colour, a `dp` or `sp` value, or text in `Text(...)` or `contentDescription` written in Kotlin |
 | `file-sizes.sh` | A Kotlin file over 250 lines with `@Composable`, 300 otherwise |
+| `kotlin-rules.sh` | `!!`, `GlobalScope` or `runBlocking` outside test sources; a `@Suppress` without a reason |
 | `module-boundaries.sh` | A module dependency outside [the architecture](docs/architecture.md#modules), an Android import in `core/domain` |
 | `commit-message.sh` | A message outside the [commit rules](#commits); with `--title`, a title outside the [pull request rules](#pull-requests) |
 
 - `design-values.sh` leaves out the `theme/` folder of `core/designsystem`, `*Previews.kt` files and test sources. Put preview sample text in a `*Previews.kt` file. `0.dp`, `Color.Transparent` and `Color.Unspecified` are accepted. Not detected, so review it: text passed to other parameters, such as a title, and text inside a nested call, a `when` or `buildString` in `Text(...)`. XML resources are not scanned.
+- `kotlin-rules.sh` takes as a reason any comment on the line of `@Suppress`, or alone on the line above. It does not judge the text, and does not look at `@SuppressLint`. ktlint and the Compose rules have no rule for what it refuses.
 - `file-sizes.sh` exceptions are listed in `scripts/file-size-allowlist.txt`, which may only shrink.
 - Spotless applies ktlint and the [Compose rules](https://mrmans0n.github.io/compose-rules/); `./gradlew spotlessApply` fixes what can be fixed. The Compose rules version must be one built for the ktlint version in the catalog.
 
