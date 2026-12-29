@@ -4,7 +4,7 @@ import androidx.room3.Room
 import androidx.room3.executeSQL
 import androidx.room3.useWriterConnection
 import androidx.sqlite.SQLiteException
-import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import app.cash.turbine.test
 import io.github.tbltgr.lowcalc.core.data.db.LowCalcDatabase
 import io.github.tbltgr.lowcalc.core.domain.goal.BodyProfile
@@ -32,7 +32,7 @@ class RoomProfileRepositoryTest {
     private val database =
         Room
             .inMemoryDatabaseBuilder<LowCalcDatabase>(RuntimeEnvironment.getApplication())
-            .setDriver(AndroidSQLiteDriver())
+            .setDriver(BundledSQLiteDriver())
             .build()
     private val repository = RoomProfileRepository(database.profileDao())
 

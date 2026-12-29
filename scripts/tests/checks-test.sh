@@ -410,6 +410,7 @@ file scripts/checks/commit-message.sh 'echo must not run; exit 1'
 file scripts/tests/some-test.sh 'echo ran test'
 file gradlew '#!/bin/sh' 'echo "gradle $*"'
 chmod +x "$root/gradlew"
+git -C "$root" init -q
 check_sh() { run / "$shell" "$root/scripts/check.sh"; }
 
 check_sh
@@ -429,6 +430,38 @@ for text in 'one broke' 'ran two' 'test broke' 'failed: scripts/checks/one.sh sc
     fails 'check.sh with two broken scripts' "$text"
 done
 case $output in *'gradle ran'*) report 'check.sh should not run Gradle after a failed script' ;; esac
+
+# The build rewrites the exported database schemas: check.sh compares them with git.
+file scripts/checks/one.sh 'echo ran one'
+file scripts/tests/some-test.sh 'echo ran test'
+schema=core/data/schemas/demo.Database/1.json
+# gradle_writes <path> <content>: a build that leaves this content there.
+gradle_writes() { file gradlew '#!/bin/sh' "mkdir -p '${1%/*}'" "echo '$2' > '$1'"; }
+
+file "$schema" 'version 1'
+git -C "$root" add "$schema"
+gradle_writes "$schema" 'version 1'
+check_sh
+[ "$status" -eq 0 ] || report 'check.sh should pass with a schema that the build leaves as it was'
+
+gradle_writes "$schema" 'another version 1'
+check_sh
+fails 'check.sh with a schema rewritten by the build' "$schema"
+
+file "$schema" 'version 1'
+gradle_writes "${schema%1.json}2.json" 'version 2'
+check_sh
+fails 'check.sh with an untracked schema' "${schema%1.json}2.json"
+
+# A new version is accepted once staged, before it is committed.
+git -C "$root" add core/data/schemas
+check_sh
+[ "$status" -eq 0 ] || report 'check.sh should pass with a new schema that is staged'
+
+rm "$root/$schema"
+file gradlew '#!/bin/sh' 'exit 0'
+check_sh
+fails 'check.sh with a schema deleted but not staged' "$schema"
 
 # .githooks
 

@@ -39,7 +39,9 @@ No server, account or synchronisation. The only network access is the lookup of 
 
 Everything is stored in one Room database, profile and preferences included, so that a backup holds everything. A table or a column is added, with a migration, by the feature that needs it: the followed goal is not in `profile` yet.
 
-The database is `lowcalc.db`, opened with the SQLite of the phone (`AndroidSQLiteDriver`). Its schemas are exported to `core/data/schemas`. The build rewrites the file of the current version when an entity changes, so `SchemaTest` pins the identity of each version.
+The database is `lowcalc.db`, opened with the SQLite bundled in the app ([ADR 0002](adr/0002-bundled-sqlite.md)). It uses a write-ahead log on one connection, with `synchronous = FULL` so that a power cut does not lose the last writes. A damaged file makes reads and writes fail and is kept as it is.
+
+Schemas are exported to `core/data/schemas`. The build rewrites the file of the current version when an entity changes, so `SchemaTest` pins the content of each version and `scripts/check.sh` compares the folder with git.
 
 | Table | Content |
 |---|---|

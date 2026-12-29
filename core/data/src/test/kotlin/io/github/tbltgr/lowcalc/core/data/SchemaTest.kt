@@ -1,9 +1,8 @@
 package io.github.tbltgr.lowcalc.core.data
 
-import androidx.room3.executeSQL
 import androidx.room3.testing.MigrationTestHelper
 import androidx.room3.useReaderConnection
-import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.tbltgr.lowcalc.core.data.db.LowCalcDatabase
@@ -18,12 +17,16 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import java.io.File
+import java.security.MessageDigest
 
 /**
- * The identity Room gives to the entities of version 1. The build rewrites `1.json` when an entity
- * changes, so this is what fails then: add a version and its migration, never edit this value.
+ * SHA-256 of the exported schema of each database version. A new version adds its entry and its
+ * migration. A released one never changes, even though the build rewrites its file.
  */
-private const val VERSION_1_IDENTITY = "32f3426a9b2b7bed279a96c83567526e"
+private val SCHEMAS =
+    mapOf(
+        1 to "2d09cfe0848682e7bfdcc8fd0567a9e769a1978f9b619b09b8470413b4d331fe",
+    )
 
 @RunWith(RobolectricTestRunner::class)
 class SchemaTest {
@@ -35,16 +38,35 @@ class SchemaTest {
         MigrationTestHelper(
             instrumentation = InstrumentationRegistry.getInstrumentation(),
             file = file,
-            driver = AndroidSQLiteDriver(),
+            driver = BundledSQLiteDriver(),
             databaseClass = LowCalcDatabase::class,
         )
 
     @Test
-    fun versionOneIsFrozen() {
-        val schema = File("schemas/${LowCalcDatabase::class.java.name}/1.json").readText()
+    fun exportedSchemasAreTheRecordedOnes() {
+        val exported = File("schemas/${LowCalcDatabase::class.java.name}").listFiles().orEmpty()
 
-        assertEquals(VERSION_1_IDENTITY, Regex("\"identityHash\": \"(\\w+)\"").find(schema)?.groupValues?.get(1))
+        assertEquals(
+            SCHEMAS.mapKeys { "${it.key}.json" },
+            exported.associate { it.name to sha256(it) },
+        )
     }
+
+    @Test
+    fun theCurrentVersionIsRecorded() =
+        runTest {
+            val database = DataModule.database(context)
+            val version =
+                database.useReaderConnection { connection ->
+                    connection.usePrepared("PRAGMA user_version") {
+                        it.step()
+                        it.getInt(0)
+                    }
+                }
+            database.close()
+
+            assertEquals(SCHEMAS.keys.max(), version)
+        }
 
     @Test
     fun aDatabaseCreatedFromVersionOneOpensWithRoom() =
@@ -60,4 +82,10 @@ class SchemaTest {
             assertEquals(ThemeMode.DARK, repository.themeMode.first())
             database.close()
         }
+
+    private fun sha256(file: File): String =
+        MessageDigest
+            .getInstance("SHA-256")
+            .digest(file.readBytes())
+            .joinToString("") { "%02x".format(it) }
 }

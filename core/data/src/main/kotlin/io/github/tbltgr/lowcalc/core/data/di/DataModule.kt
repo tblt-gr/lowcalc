@@ -2,7 +2,10 @@ package io.github.tbltgr.lowcalc.core.data.di
 
 import android.content.Context
 import androidx.room3.Room
-import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.room3.RoomDatabase
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.execSQL
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -23,8 +26,19 @@ internal object DataModule {
     ): LowCalcDatabase =
         Room
             .databaseBuilder<LowCalcDatabase>(context, "lowcalc.db")
-            .setDriver(AndroidSQLiteDriver())
-            .build()
+            // Android's own driver deletes a file it finds damaged. See docs/adr/0002.
+            .setDriver(BundledSQLiteDriver())
+            // Room sets synchronous = NORMAL in WAL mode, so a power cut could lose the last writes.
+            // One connection, so that the callback reaches the one that writes.
+            .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
+            .setSingleConnectionPool()
+            .addCallback(
+                object : RoomDatabase.Callback() {
+                    override suspend fun onOpen(connection: SQLiteConnection) {
+                        connection.execSQL("PRAGMA synchronous = FULL")
+                    }
+                },
+            ).build()
 
     @Provides
     fun profileRepository(database: LowCalcDatabase): ProfileRepository = RoomProfileRepository(database.profileDao())

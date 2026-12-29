@@ -11,10 +11,9 @@ room3 {
 
 android {
     testOptions.unitTests.isIncludeAndroidResources = true
-    // MigrationTestHelper reads the exported schemas from the assets. Unit tests only get those of the
-    // tested variant, so they also ship in debug builds, never in a release.
+    // MigrationTestHelper reads the exported schemas from the assets of the unit tests.
     sourceSets
-        .getByName("debug")
+        .getByName("test")
         .assets.directories
         .add("schemas")
 }
@@ -23,7 +22,7 @@ dependencies {
     implementation(project(":core:domain"))
     implementation(libs.hilt.android)
     implementation(libs.room3.runtime)
-    implementation(libs.sqlite.framework)
+    implementation(libs.sqlite.bundled)
     ksp(libs.hilt.compiler)
     ksp(libs.room3.compiler)
 
@@ -31,5 +30,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.room3.testing)
+    // The native SQLite of the host: the Android artifact only has those of the phones.
+    testImplementation(libs.sqlite.bundled.jvm)
     testImplementation(libs.turbine)
 }

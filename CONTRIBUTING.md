@@ -65,6 +65,8 @@ What each module holds and may depend on is in [architecture](docs/architecture.
 
 `check.sh` runs every script of `scripts/checks/` except `commit-message.sh`, which needs a message, and every script of `scripts/tests/`, then Gradle. It needs the Android SDK.
 
+Last, it fails if `core/data/schemas` differs from git, since the build rewrites the schemas and would hide a wrong one. It compares with the index: `git add` the schema of a new database version, then run it.
+
 | Script in `scripts/checks/` | Refuses |
 |---|---|
 | `design-values.sh` | A colour, a `dp` or `sp` value, or text in `Text(...)` or `contentDescription` written in Kotlin |
