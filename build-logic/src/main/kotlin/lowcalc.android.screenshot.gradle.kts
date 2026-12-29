@@ -14,14 +14,23 @@ configure<CommonExtension> {
         .add(rootProject.file("build-logic/src/screenshotTest/kotlin").path)
 }
 
+val references = layout.projectDirectory.dir("src/test/screenshots")
+
 roborazzi {
     // The reference images, tracked as inputs of the verification.
-    outputDir.set(layout.projectDirectory.dir("src/test/screenshots"))
+    outputDir.set(references)
 }
 
-// A test names its image only: the folder above is written here alone.
 tasks.withType<Test>().configureEach {
+    // A test names its image only: the folder above is written here alone.
     systemProperty("roborazzi.record.filePathStrategy", "relativePathFromRoborazziContextOutputDirectory")
+
+    // The plugin keeps a copy of the reference images as an output of the tests, and writes it back
+    // into their folder when the tests are not run. Two things keep a removed image from coming back:
+    // the copy starts empty, and the images are an input when recording too.
+    inputs.files(references).withPropertyName("references").withPathSensitivity(PathSensitivity.RELATIVE)
+    val copy = layout.buildDirectory.dir("intermediates/roborazzi")
+    doFirst { copy.get().asFile.deleteRecursively() }
 }
 
 dependencies {
