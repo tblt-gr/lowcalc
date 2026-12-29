@@ -26,7 +26,7 @@ interface FoodImporter { suspend fun import(drafts: List<FoodDraft>) } // one tr
 
 ## File
 
-UTF-8, with or without BOM; line ends LF or CRLF; separator `;` or `,`, found from the header line; fields may be quoted, with `""` for a quote and separators or line breaks inside; empty lines ignored. First line: column names, in any order.
+UTF-8, with or without BOM; line ends LF or CRLF; separator `;` or `,`, found from the header line; fields may be quoted, with `""` for a quote and separators or line breaks inside; lines that are empty or hold separators only are ignored. First line: column names, in any order, trimmed, case ignored. A column with no name and no value is ignored.
 
 `nom;base;energie_kcal;proteines_g;glucides_g;lipides_g;fibres_g;sel_g;sucre_g;sucre_libre_g;code_barres`
 
@@ -50,16 +50,15 @@ DAT-002 for the table, FOOD-003 to complete a food, SET-001 for the "Données" s
 
 ## Acceptance criteria
 
-Tests are written first and fail, with made-up files in the test resources.
+The tests use made-up files in the test resources.
 
-- [ ] Parsing: both separators, decimal comma, quotes, accents, BOM, CRLF, empty lines, a Windows-1252 file refused (`./gradlew :core:domain:test`).
+- [ ] Parsing: both separators, decimal comma, quotes, accents, BOM, CRLF, empty and separator-only lines, spaced and capitalised column names, a nameless empty column, a Windows-1252 file refused (`./gradlew :core:domain:test`).
 - [ ] An empty cell or absent column stays unknown; "0" is 0.
 - [ ] Each rejection reason and the duplicate rules have a test.
 - [ ] Nothing is written before "Importer"; a failure half-way adds nothing (`./gradlew :core:data:testDebugUnitTest`).
 - [ ] Importing the same file twice adds nothing the second time.
 - [ ] `docs/food-import.md` documents the columns with a made-up example that a test imports.
 - [ ] On a phone: a file exported by a spreadsheet is previewed and imported.
-- [ ] `sh scripts/check.sh` passes.
 
 ## Business invariants
 

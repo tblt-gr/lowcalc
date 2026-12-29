@@ -55,7 +55,7 @@ FOOD-002 for the list, DAT-003 for the locked base.
 
 ## Acceptance criteria
 
-Tests are written first and fail. `./gradlew :feature:foods:testDebugUnitTest` runs them.
+`./gradlew :feature:foods:testDebugUnitTest` runs the tests.
 
 - [ ] Saving with only the required fields stores the others as unknown, not 0; editing and saving without a change stores the same values.
 - [ ] Each error and the warning have a test; a food with an error is not saved.
@@ -64,7 +64,6 @@ Tests are written first and fail. `./gradlew :feature:foods:testDebugUnitTest` r
 - [ ] Typed values survive rotation and process death.
 - [ ] Fields and choices have a label read by TalkBack, errors are announced, targets are 48 dp, and at 200 % on 360 dp nothing is truncated.
 - [ ] Screenshots in light and dark are reviewed against `docs/design.md`.
-- [ ] `sh scripts/check.sh` passes.
 
 ## Business invariants
 

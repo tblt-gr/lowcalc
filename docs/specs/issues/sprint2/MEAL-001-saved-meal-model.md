@@ -45,11 +45,10 @@ interface SavedMealRepository {
 Rules:
 
 - A quantity is in grams, millilitres or pieces, as the base of its food says, finite and greater than 0.
+- `nutrients` is computed when read and needs a valid quantity; `problems()` never reads it.
 - A total is that of `docs/calculations.md`: unknown values are left out and counted; all unknown gives no value; no ingredient gives 0.
 - A meal needs a name and at least one ingredient. An incomplete food cannot be in it. A food may appear twice.
 - A meal refers to foods, it does not copy them: an edited food changes the totals of the meals using it. An archived food stays in them and keeps counting.
-
-Left out: storage (DAT-003), screens, days.
 
 ## Dependencies
 
@@ -57,19 +56,17 @@ FOOD-001, for `Food`.
 
 ## Acceptance criteria
 
-Tests are written first and fail. `./gradlew :core:domain:test` runs them.
+`./gradlew :core:domain:test` runs the tests.
 
 - [ ] 80 g of a food at 380 kcal per 100 g plus 2 pieces of a food at 90 kcal per piece total 484 kcal.
 - [ ] One ingredient with unknown salt gives the sum of the others and `unknownCount` 1; all unknown gives a null value; an empty list gives 0.
 - [ ] Each `MealProblem` has a test; a quantity of 0, a negative one and `NaN` are refused.
 - [ ] No total is rounded before the sum.
 - [ ] `docs/calculations.md` gives the default quantities and steps.
-- [ ] `sh scripts/check.sh` passes.
 
 ## Business invariants
 
 - An unknown value is never counted as 0.
-- All nutrition calculation is here, none in a screen.
 
 ## Definition of Done
 

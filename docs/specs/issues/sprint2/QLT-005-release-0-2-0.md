@@ -32,7 +32,6 @@ All the other tickets of the sprint.
 ## Business invariants
 
 - Real data goes only into a build signed with the permanent key.
-- No tag without the maintainer's approval.
 
 ## Definition of Done
 

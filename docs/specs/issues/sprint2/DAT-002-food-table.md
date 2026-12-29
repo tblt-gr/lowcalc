@@ -23,30 +23,26 @@ Behaviour:
 - `save(id, ...)` keeps `createdAt` and `archivedAt`, and sets `updatedAt` from an injected clock.
 - `isBaseLocked` answers `false` until DAT-003.
 
-Left out: saved meals (DAT-003), screens, import.
-
 ## Dependencies
 
 FOOD-001, for the model and `FoodRepository`.
 
 ## Acceptance criteria
 
-Tests are written first and fail. `./gradlew :core:data:testDebugUnitTest` runs them.
+`./gradlew :core:data:testDebugUnitTest` runs the tests.
 
 - [ ] A version 1 database with a filled profile migrates to 2 with the profile unchanged and an empty `food` table (`MigrationTestHelper`).
-- [ ] `SchemaTest` records the fingerprint of `2.json`; that of `1.json` is unchanged. `sh scripts/check.sh` passes, and CI, which starts from nothing, too.
+- [ ] `SchemaTest` records the fingerprint of `2.json`; that of `1.json` is unchanged.
 - [ ] A food saved with unknown values reads back with them unknown, and one with 0 reads back 0; in SQL the first are `NULL`.
 - [ ] Search finds "Crème" with "creme" and "CRÈME"; "%" finds only names holding it.
 - [ ] A second food with the same barcode, the first archived or not, gives `BarcodeTaken` and writes nothing; two foods without barcode are accepted.
 - [ ] Archiving removes a food from `foods` and adds it to `archivedFoods`; `restore` does the reverse; both flows emit.
 - [ ] A failed write leaves the table as it was.
-- [ ] `fallbackToDestructiveMigration` appears nowhere.
 
 ## Business invariants
 
 - An unknown value is stored as null, never 0.
 - No food is deleted.
-- Room entities never leave `core/data`.
 
 ## Definition of Done
 

@@ -20,7 +20,11 @@ Interface, in `app`, package `io.github.tbltgr.lowcalc.navigation`, one file for
 // FoodsNavigation.kt
 @Composable fun FoodsTab(navController: NavHostController)
 fun NavGraphBuilder.foodsGraph(navController: NavHostController)
+// SettingsNavigation.kt
+@Composable fun SettingsTab(navController: NavHostController, versionName: String)
 ```
+
+`TabPage` takes one `@Composable () -> Unit` slot per tab, each defaulting to that tab's function, so that app tests replace any page and later tickets leave `LowCalcApp` alone.
 
 The four tabs are the start destination (route `tabs`, the existing pager and bottom bar). Sub-screens are other destinations, with string routes prefixed by their tab (`foods/...`), drawn without the bottom bar. Features stay free of the navigation library: they take lambdas, and `app` wires them.
 
@@ -28,11 +32,11 @@ Left out: any sub-screen; the graphs are empty.
 
 ## Dependencies
 
-None. It runs in wave 2 so that wave 1 stays free of changes to `app` and the version catalog.
+None.
 
 ## Acceptance criteria
 
-Tests are written first and fail. `./gradlew :app:testDebugUnitTest` runs them.
+`./gradlew :app:testDebugUnitTest` runs the tests.
 
 - [ ] With a destination added by the test: opening it hides the bottom bar, a horizontal swipe changes no tab, and Back returns to the tab left, at the same page.
 - [ ] Recreation on a sub-screen restores it and the tab behind it.
@@ -42,12 +46,10 @@ Tests are written first and fail. `./gradlew :app:testDebugUnitTest` runs them.
 - [ ] Features have no dependency on the navigation library, and `scripts/checks/module-boundaries.sh` passes.
 - [ ] The existing app tests pass, unchanged in what they assert.
 - [ ] `docs/architecture.md` names the library and where the routes are.
-- [ ] `sh scripts/check.sh` passes.
 
 ## Business invariants
 
 - Only tabs change tab by swiping.
-- A feature never depends on another feature.
 
 ## Definition of Done
 

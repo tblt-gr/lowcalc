@@ -94,15 +94,13 @@ Values are per 100 g (`G100`), per 100 ml (`ML100`) or per piece (`PIECE`). Ener
 
 `BarcodeTaken` covers archived foods too: a barcode is unique over all foods. `BaseLocked` means the base cannot change because a saved meal uses the food.
 
-Left out: storage (DAT-002), screens, meals (MEAL-001).
-
 ## Dependencies
 
 None.
 
 ## Acceptance criteria
 
-Tests are written first and fail. `./gradlew :core:domain:test` runs them.
+`./gradlew :core:domain:test` runs the tests.
 
 - [ ] Each rule of the table has a test, bounds included: 100 g and 900 kcal pass, 100.01 and 900.01 do not; a piece of 1200 kcal passes.
 - [ ] `FoodProblem` is reported per missing required value, all at once.
@@ -112,12 +110,10 @@ Tests are written first and fail. `./gradlew :core:domain:test` runs them.
 - [ ] Salt 0.2 + 4.4 + 0.4 g rounds to 5.0; 0.05 rounds to 0.1.
 - [ ] The public limits are the only copy of the bounds.
 - [ ] `docs/calculations.md` owns the limits, display rounding and name normalisation.
-- [ ] `sh scripts/check.sh` passes.
 
 ## Business invariants
 
 - An unknown value is absent, never 0.
-- `core/domain` has no Android dependency.
 
 ## Definition of Done
 

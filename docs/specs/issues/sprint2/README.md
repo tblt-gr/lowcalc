@@ -35,7 +35,7 @@ Two tickets of the same wave do not edit the same files. To keep it so:
 - Only ARC-002, SCAN-002 and SCAN-003 add entries to `gradle/libs.versions.toml`.
 - A feature opens a screen of another feature through the navigation of `app`, never through a dependency.
 
-`CHANGELOG.md` is the one file that several tickets of a wave edit: each adds its own line under "Unreleased", and the pull request merged second brings its branch up to date first.
+`CHANGELOG.md` is the one file that several tickets of a wave edit: each adds its own line under "Unreleased", and the pull request merged second brings its branch up to date first. The same goes for `AGENTS.md`, edited by SCAN-003 and QLT-004 in different sections.
 
 ## French texts
 

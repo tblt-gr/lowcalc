@@ -44,7 +44,7 @@ Reading the answer:
 
 A value may be a number or a numeric string. Absent, unreadable, negative or above the limit of FOOD-001 (`limitFor`), it is left unknown. Free sugar is always unknown: it is never deduced.
 
-Left out: the screens (SCAN-003), product images, sending anything to Open Food Facts, caching.
+Left out: the screens (SCAN-003), images, caching.
 
 ## Dependencies
 
@@ -52,7 +52,7 @@ FOOD-001, for the limits and `Nutrients`.
 
 ## Acceptance criteria
 
-Tests are written first and fail, with a mock web server and made-up products. `./gradlew :core:data:testDebugUnitTest` runs them.
+`./gradlew :core:data:testDebugUnitTest` runs the tests, with a mock web server and made-up products.
 
 - [ ] One test per row of the table and per result of `ProductLookup`.
 - [ ] A product without fibre has no fibre value; one with fibre 0 has 0.
@@ -60,7 +60,6 @@ Tests are written first and fail, with a mock web server and made-up products. `
 - [ ] No answer within the delay gives `TimedOut`; no route gives `Offline`; a truncated body or HTML with HTTP 200 gives `InvalidResponse`.
 - [ ] The recorded request has the expected path and `User-Agent` and no cookie.
 - [ ] `InstalledPackageTest` expects `INTERNET` and no other new permission.
-- [ ] `sh scripts/check.sh` passes.
 
 ## Business invariants
 

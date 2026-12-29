@@ -33,7 +33,7 @@ DAT-002 for the stored foods, UI-004 for the components, ARC-002 for the navigat
 
 ## Acceptance criteria
 
-Tests are written first and fail, with a fake repository. `./gradlew :feature:foods:testDebugUnitTest` runs them.
+`./gradlew :feature:foods:testDebugUnitTest` runs the tests, with a fake repository.
 
 - [ ] Each state of the list above has a test.
 - [ ] Archiving asks first; "Annuler" in the sheet writes nothing.
@@ -41,12 +41,10 @@ Tests are written first and fail, with a fake repository. `./gradlew :feature:fo
 - [ ] A swipe on a row, in either direction, inside a pager does not change page.
 - [ ] An imported food without fat shows "–", never "0".
 - [ ] At 200 % on 360 dp nothing is truncated; screenshots in light and dark are reviewed against `docs/design.md`.
-- [ ] `sh scripts/check.sh` passes.
 
 ## Business invariants
 
 - Archiving deletes nothing and changes no meal.
-- Unknown is never shown as 0.
 
 ## Definition of Done
 

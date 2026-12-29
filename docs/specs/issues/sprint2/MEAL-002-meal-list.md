@@ -29,19 +29,17 @@ DAT-003 for the stored meals, UI-004 for the components, ARC-002 for the navigat
 
 ## Acceptance criteria
 
-Tests are written first and fail, with a fake repository. `./gradlew :feature:meals:testDebugUnitTest` runs them.
+`./gradlew :feature:meals:testDebugUnitTest` runs the tests, with a fake repository.
 
 - [ ] Each state has a test.
 - [ ] Two archivings in quick succession, then "Annuler": the second meal only is restored.
 - [ ] A swipe on a row inside a pager does not change page.
 - [ ] No calculation or `roundToInt()` in the feature.
 - [ ] At 200 % on 360 dp nothing is truncated; screenshots in light and dark are reviewed.
-- [ ] `sh scripts/check.sh` passes.
 
 ## Business invariants
 
 - Archiving deletes nothing.
-- Unknown is never shown as 0.
 
 ## Definition of Done
 

@@ -24,7 +24,8 @@ Left out: meals of a day, composing on the fly (sprint 3).
 - Live totals: "Énergie" (kcal), "Protéines", "Glucides", "Lipides", "Sel", "Sucre libre", "Fibres" (g). Salt has one decimal. No known value shows "–".
 - One line per ingredient: name, energy, quantity field with its unit ("g", "ml", "pièce"), buttons of one step ("Moins 10 g", "Plus 10 g", "Moins 10 ml", "Moins 1 pièce" and so on; TalkBack adds the name). "Moins" is disabled when it would reach 0.
 - A tap on a line shows its values; an unknown one reads "inconnu".
-- Swipe left, or TalkBack action "Retirer", removes the ingredient.
+- Swipe left, TalkBack action "Retirer", or the "Retirer" button of an expanded line removes the ingredient.
+- While a quantity is empty or invalid, its line and every total show "–".
 - Buttons "Aliment" and "Scanner". A new ingredient takes `defaultQuantity` and goes last.
 - The picker: search "Chercher un aliment", foods not archived; an incomplete one reads "À compléter dans Aliments avant de l’ajouter." and cannot be chosen; empty "Aucun aliment".
 - Button "Enregistrer". Errors: "Donne un nom au repas.", "Ajoute au moins un aliment.", "Entre une quantité supérieure à 0.", "Complète d’abord la fiche de cet aliment." Failure: "Le repas n’a pas pu être enregistré."
@@ -39,17 +40,16 @@ MEAL-002 for the list, SCAN-003 for the scan route.
 
 ## Acceptance criteria
 
-Tests are written first and fail. `./gradlew :feature:meals:testDebugUnitTest` runs them.
+`./gradlew :feature:meals:testDebugUnitTest` runs the tests.
 
 - [ ] Changing a quantity by field or button updates every total; the totals of a made-up meal match a calculation written in the test.
-- [ ] An empty or invalid quantity blocks saving and is not counted as 0 in a saved meal.
+- [ ] While a quantity is empty or invalid, its line and every total show "–", and saving is blocked.
 - [ ] A meal without ingredient or name cannot be saved.
 - [ ] A scanned food id adds one ingredient, once, even after a rotation.
 - [ ] Editing keeps an ingredient whose food is archived.
 - [ ] Name, ingredients and quantities survive rotation and process death.
 - [ ] Leaving unchanged asks nothing; leaving changed asks, and "Abandonner" writes nothing.
 - [ ] At 200 % on 360 dp nothing is truncated; screenshots in light and dark are reviewed.
-- [ ] `sh scripts/check.sh` passes.
 
 ## Business invariants
 

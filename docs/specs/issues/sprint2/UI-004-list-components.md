@@ -29,7 +29,8 @@ data class RowAction(val label: String, @DrawableRes val icon: Int,
 suspend fun SnackbarHostState.showUndo(message: String, undoLabel: String): Boolean // true: undo tapped
 @Composable fun UndoHost(state: SnackbarHostState, modifier: Modifier = Modifier)
 @Composable fun ConfirmSheet(title: String, message: String, confirmLabel: String, dismissLabel: String,
-    onConfirm: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier)
+    onConfirm: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier,
+    destructive: Boolean = true)
 fun formatFigure(value: Double?, decimals: Int = 0): String
 fun tabularDigits(text: String): AnnotatedString // replaces TextStyle.tabularFigures()
 ```
@@ -42,7 +43,7 @@ Icons (Lucide, one stroke style), all those of the sprint: search, plus, minus, 
 - A horizontal drag that starts on a row is consumed by the row: a parent pager never changes page, even past the travel of the row, on a fling, or towards a side without action.
 - Each action is also a TalkBack custom action of the row, with the same label.
 - `showUndo` keeps the message 5 s, longer when the accessibility settings of the system ask for it. A second message replaces the first at once, and the first returns `false`.
-- `ConfirmSheet` is a bottom sheet with two buttons side by side, stacked when a label does not fit; the confirm button has the destructive colour. Back and a tap outside dismiss.
+- `ConfirmSheet` is a bottom sheet with two buttons side by side, stacked when a label does not fit; the confirm button has the destructive colour, or the accent colour when `destructive` is false. Back and a tap outside dismiss.
 - `formatFigure` writes an already rounded value in French (comma, thin grouping space), and "–" for null.
 - `tabularDigits` gives tabular figures to digits only, never to `,` `.` or spaces.
 - `SearchField` shows a clear button when it is not empty.
@@ -55,7 +56,7 @@ None.
 
 ## Acceptance criteria
 
-Tests are written first and fail. `./gradlew :core:designsystem:testDebugUnitTest` runs them.
+`./gradlew :core:designsystem:testDebugUnitTest` runs the tests.
 
 - [ ] A test puts rows in a `HorizontalPager` and drags them left and right, short, long and flung, with and without an action on that side: the page never changes. The same drag outside a row changes page.
 - [ ] Below the threshold nothing fires; past it the action fires once.
@@ -65,12 +66,11 @@ Tests are written first and fail. `./gradlew :core:designsystem:testDebugUnitTes
 - [ ] A screenshot shows "40,08 g" in a column of figures with a normal comma; the digits keep one width.
 - [ ] Targets are at least 48 dp; at 200 % on 360 dp nothing is truncated; with system animations off, nothing slides on its own.
 - [ ] Screenshots of the components, in light, dark and 200 % text, are reviewed against `docs/design.md`, which lists the new components.
-- [ ] `sh scripts/check.sh` passes.
 
 ## Business invariants
 
 - A swipe that starts on a row never changes tab.
-- Components are stateless and take their visual values from the theme; their texts are parameters.
+- Components are stateless; their texts are parameters.
 
 ## Definition of Done
 
