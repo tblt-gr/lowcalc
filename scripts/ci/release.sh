@@ -3,7 +3,8 @@
 # It never writes to GitHub.
 #
 # Usage:
-#   EVENT=push TAG=<tag> GH_REPO=<owner/repo> sh scripts/ci/release.sh plan
+#   EVENT=push TAG=<tag> VARIANT=<debug|release> GH_REPO=<owner/repo> \
+#       sh scripts/ci/release.sh plan
 #   EVENT=workflow_dispatch sh scripts/ci/release.sh plan
 #   EVENT=<event> VARIANT=<debug|release> sh scripts/ci/release.sh notes <version>
 #   VARIANT=<debug|release> sh scripts/ci/release.sh package <version>
@@ -84,6 +85,11 @@ check_tag() {
     matches "${TAG?}" "v$semver" || refuse "tag '$TAG' is not vX.Y.Z"
     app=$(app_version)
     [ "$TAG" = "v$app" ] || refuse "tag $TAG, but versionName of the app is $app"
+    check_variant
+    case $VARIANT:$app in
+        debug:0.1.*) ;;
+        debug:*) refuse "version $app must not be published with the shared debug key, which is for 0.1.x only" ;;
+    esac
     section "$app" > /dev/null || refuse "CHANGELOG.md has no section for $app"
     commit=$(head_commit)
 

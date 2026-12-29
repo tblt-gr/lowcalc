@@ -150,7 +150,7 @@ The title follows the commit rules, since it becomes the squash commit. Of the m
 - A release is a `vX.Y.Z` tag and an APK in a GitHub Release, signed with the permanent key from sprint 2 on. The releases planned are listed with the [tickets](docs/specs/issues/README.md#releases).
 - The application id is `io.github.tbltgr.lowcalc`. Test builds from pull requests carry the `.debug` suffix and install alongside a release.
 - `v0.1.0` is a test build signed with the shared debug key. It has the `.debug` id, so installing the APK of a pull request replaces it. Put no real data in it and uninstall it before installing the next one.
-- The permanent signing key is created before any real data is imported. Every later version uses it, or Android refuses the update. The maintainer keeps it, with an offline copy, and gives it to CI as secrets. It is never committed.
+- The permanent signing key is created before any real data is imported. Every later version uses it, or Android refuses the update: the release job refuses to publish a debug build of any version but 0.1.x. The maintainer keeps it, with an offline copy, and gives it to CI as secrets. It is never committed.
 
 ### Making a release
 
