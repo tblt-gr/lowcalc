@@ -42,10 +42,10 @@ internal fun SettingsScreen(
         ) {
             SectionLabel(text = stringResource(R.string.settings_theme))
             SurfaceCard {
-                IconChoice<ThemeMode?>(
+                IconChoice(
                     options = ThemeMode.entries.map { themeOption(it) },
                     selected = ready?.themeMode,
-                    onSelect = { mode -> mode?.let(onSelectTheme) },
+                    onSelect = onSelectTheme,
                 )
             }
             if (ready?.saveFailed == true) {
@@ -73,7 +73,7 @@ internal fun SettingsScreen(
 }
 
 @Composable
-private fun themeOption(mode: ThemeMode): IconOption<ThemeMode?> =
+private fun themeOption(mode: ThemeMode): IconOption<ThemeMode> =
     when (mode) {
         ThemeMode.SYSTEM -> {
             IconOption(mode, DesignR.drawable.ic_monitor_smartphone, stringResource(R.string.settings_theme_system))

@@ -70,6 +70,15 @@ class IconChoiceTest {
     }
 
     @Test
+    fun noOptionIsSelectedWhenNoneIsChosen() {
+        show(selected = null)
+
+        labels.forEach { compose.onNodeWithText(it).assertIsNotSelected() }
+        compose.onNodeWithText("Clair").performClick()
+        assertEquals(listOf("Clair"), calls)
+    }
+
+    @Test
     fun eachOptionIsARadioButtonOfOneGroup() {
         show()
 
@@ -165,7 +174,7 @@ class IconChoiceTest {
         }
 
     // As on the settings screen: in a card, between the margins of the screen.
-    private fun show(selected: String = "Appareil") {
+    private fun show(selected: String? = "Appareil") {
         val icons = listOf(R.drawable.ic_monitor_smartphone, R.drawable.ic_sun, R.drawable.ic_moon)
         compose.setContent {
             LowCalcTheme(darkTheme = false) {
