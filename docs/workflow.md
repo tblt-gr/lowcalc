@@ -8,7 +8,7 @@ Ticket format and codes are described in [docs/specs/issues](specs/issues/README
 
 1. **Read** the ticket, the documents it names and [the Definition of Done](../.github/DEFINITION_OF_DONE.md).
 2. **Check dependencies**: every ticket in `depends_on` is merged.
-3. **Branch** from an up-to-date `main`, named as in [CONTRIBUTING.md](../CONTRIBUTING.md#branches).
+3. **Branch** in your own git worktree, from an up-to-date `main`, named as in [CONTRIBUTING.md](../CONTRIBUTING.md#branches).
 4. **Test first**: write the test, run it, see it fail for the expected reason.
 5. **Code** what the ticket asks, nothing more.
 6. **Check** with the commands in [CONTRIBUTING.md](../CONTRIBUTING.md#checks).
@@ -24,6 +24,12 @@ Ticket format and codes are described in [docs/specs/issues](specs/issues/README
 
 ## Merge rule
 
-Squash merge, once the `CI gate` status is green and the review has no open Critical or Warning finding. A check that CI does not run is run locally and reported in the pull request. Never push to `main` directly.
+Squash merge, one pull request at a time, once:
+
+- `CI gate` is green on its last commit, and on `main` unless this pull request repairs it;
+- the review has no open Critical or Warning finding, on that commit or on one with the same patches (`git range-diff`);
+- the commit author, the `area:` label and, for a ticket, the milestone are right.
+
+A check that CI does not run is run locally and reported in the pull request. Never push to `main` directly.
 
 The agent that wrote a pull request never merges it. The maintainer merges, or the orchestrator they delegate to.

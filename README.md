@@ -90,6 +90,7 @@ Much of the code is written by AI coding agents inside a written frame, so that 
 - **One ticket, one branch, one pull request**, following the [workflow](docs/workflow.md).
 - **Checks**: scripts and Gradle tasks must give the same verdict locally and in CI.
 - **Review**: every pull request is read against the [review grid](docs/review.md) before it is merged.
+- **Orchestration**: how a sprint is handed out to several agents and checked is [written down](docs/orchestration.md) too.
 
 There are no custom skill or agent definitions: written rules, scripts and automated checks do the job.
 
@@ -101,6 +102,7 @@ There are no custom skill or agent definitions: written rules, scripts and autom
 | [Calculations](docs/calculations.md) | Formulas and nutrient rules |
 | [Design](docs/design.md) | Visual rules, gestures, accessibility |
 | [Workflow](docs/workflow.md) | Life of a ticket and merge rule |
+| [Orchestration](docs/orchestration.md) | Running a sprint with several agents |
 | [Review](docs/review.md) | Review grid |
 | [Decisions](docs/adr/README.md) | Architecture decision records |
 | [Tickets](docs/specs/issues/README.md) | Format, sprints, backlog |

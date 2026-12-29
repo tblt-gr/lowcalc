@@ -64,6 +64,8 @@ What each module holds and may depend on is in [architecture](docs/architecture.
 | Format, build, lint and tests | `./gradlew spotlessCheck check` | now |
 | CI gate on pull requests | `CI gate` status | now |
 
+A new home-made check is written only when the same fault has come back twice and no existing tool finds it.
+
 `check.sh` runs every script of `scripts/checks/` except `commit-message.sh`, which needs a message, and every script of `scripts/tests/`, then Gradle. It needs the Android SDK.
 
 Last, it fails if `core/data/schemas` differs from git, since the build rewrites the schemas and would hide a wrong one. It compares with the index: `git add` the schema of a new database version, then run it.
