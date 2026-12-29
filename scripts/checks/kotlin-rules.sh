@@ -29,7 +29,7 @@ while IFS= read -r path; do
 
         END {
             for (i = 1; i <= n; i++) {
-                if (kind[i] == "w" && text[i] == "Suppress" && text[i + 1] == "(" && text[i - 1] != "fun") {
+                if (text[i] == "Suppress" && text[i + 1] == "(") {
                     above = line[i] - 1
                     if (!(line[i] in comment) && !((above in comment) && !(above in code)))
                         bad(i, "@Suppress without a reason: add a comment on this line or above")
@@ -37,7 +37,7 @@ while IFS= read -r path; do
                 if (!production) continue
                 # "!!=" is read as "!" and "!=".
                 if (kind[i] == "p" && text[i] == "!" && text[i - 1] != "!" &&
-                    (text[i + 1] == "!" || text[i + 1] == "!=") && line[i + 1] == line[i])
+                    kind[i + 1] == "p" && (text[i + 1] == "!" || text[i + 1] == "!="))
                     bad(i, "!!: handle the null")
                 if (kind[i] == "w" && text[i] == "GlobalScope")
                     bad(i, "GlobalScope: use a scope that is cancelled with its owner")

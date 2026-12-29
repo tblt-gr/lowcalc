@@ -398,6 +398,11 @@ file "$screen" \
     "val d = '!'" \
     'val e = runBlockingCount + GlobalScopeName' \
     'fun `waits!! runBlocking`() = Unit' \
+    'import kotlin.Suppress' \
+    'val words = listOf("Suppress", "(", "GlobalScope", "runBlocking")' \
+    'val bang = "!"' \
+    '!done' \
+    'val i = !"!".isEmpty()' \
     '@Suppress("MagicNumber") // The bounds of the formula.' \
     'val f = 1' \
     '// The platform returns a raw list.' \
@@ -428,6 +433,8 @@ done << 'EOF'
 1|!!|val a = name!!.length
 1|!!|val a = map[key]!!
 1|!!|val a = load()!!
+1|!!|val a = """say "hi"""" + name!!
+1|!!|val a = """"quoted""""" + name!!
 1|!!|val a = x!!!=y
 1|!!|val a = x!!==y
 1|!!|val a = "${name!!}"
@@ -452,6 +459,11 @@ done << 'EOF'
 1|@Suppress without a reason|@Suppress("//not a comment")\nval a = 1
 1|@Suppress without a reason|@Suppress("unused")\n// Below is too late.\nval a = 1
 EOF
+
+new_root
+file "$screen" 'val a = x!!!=y'
+run_check kotlin-rules
+[ "$output" = "$screen:1: !!: handle the null" ] || report 'a run of ! should be reported once'
 
 new_root
 file app/build.gradle.kts '@Suppress("UnstableApiUsage")' 'val a = 1'

@@ -39,7 +39,8 @@ function append(text) { value[top] = value[top] text }
 
 function in_string(    raw) {
     raw = mode[top] == "raw"
-    if (raw && substr(rest, 1, 3) == "\"\"\"") {
+    # Of more than three quotes, the last three close the string.
+    if (raw && substr(rest, 1, 3) == "\"\"\"" && substr(rest, 4, 1) != "\"") {
         close_string()
         i += 3
     } else if (!raw && c == "\"") {
