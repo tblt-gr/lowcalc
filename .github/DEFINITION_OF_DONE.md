@@ -16,7 +16,7 @@ Every ticket meets these requirements in addition to its own acceptance criteria
 ## States and accessibility
 
 - Loading, empty, error and unknown states are handled.
-- The accessibility rules in [design](../docs/design.md) are met.
+- The accessibility rules in [design](../docs/design.md) are met, and tested where possible.
 
 ## Tests
 

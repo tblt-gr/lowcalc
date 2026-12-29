@@ -55,7 +55,7 @@ One fact has one owner. Link to it, do not copy it.
 ## Agent workflow
 
 - Given a ticket: follow [the life of a ticket](docs/workflow.md#life-of-a-ticket), and touch only what it covers.
-- Given a review: read only, with [the review grid](docs/review.md).
+- Given a review: commit and push nothing, and use [the review grid](docs/review.md).
 - Asked to orchestrate, to run a wave, or to continue with no ticket of your own: follow [docs/orchestration.md](docs/orchestration.md).
 
 ## Traps
