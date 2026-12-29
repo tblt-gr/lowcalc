@@ -123,8 +123,11 @@ run() {
 
 release() { "$shell" "$fixture/scripts/ci/release.sh" "$@"; }
 
-# plan [tag]: as on a pushed tag, checked out.
-plan() { run env EVENT=push TAG="${1-v0.1.0}" GH_REPO=o/r "$shell" "$fixture/scripts/ci/release.sh" plan; }
+# plan [tag] [variant]: as on a pushed tag, checked out.
+plan() {
+    run env EVENT=push TAG="${1-v0.1.0}" VARIANT="${2-debug}" GH_REPO=o/r \
+        "$shell" "$fixture/scripts/ci/release.sh" plan
+}
 
 report() {
     failed=$((failed + 1))
@@ -157,12 +160,49 @@ echo '{"status": "behind"}' > "$FAKE_STATE/compare.json"
 plan
 gives 'an older commit of main' "$(allowed)"
 
+# app_at <version>: the fixture app and changelog at that version.
+app_at() {
+    sed "s/\"0.1.0\"/\"$1\"/" "$fixture/app/build.gradle.kts" > "$fixture/build"
+    cp "$fixture/build" "$fixture/app/build.gradle.kts"
+    changelog "## [$1]" '- First.'
+}
+
 new_fixture
-sed 's/"0.1.0"/"1.0.0"/' "$fixture/app/build.gradle.kts" > "$fixture/build"
-cp "$fixture/build" "$fixture/app/build.gradle.kts"
-changelog '## [1.0.0]' '- First.'
-plan v1.0.0
+app_at 1.0.0
+plan v1.0.0 release
 gives 'a stable version' "$(allowed 1.0.0 false)"
+
+# The shared debug key signs the 0.1 test builds only.
+new_fixture
+app_at 0.1.1
+plan v0.1.1 debug
+gives 'a later 0.1 test build' "$(allowed 0.1.1)"
+for version in 0.2.0 0.10.0 1.0.0; do
+    new_fixture
+    app_at "$version"
+    plan "v$version" debug
+    refuses "a debug build of $version" \
+        "version $version must not be published with the shared debug key, which is for 0.1.x only"
+done
+new_fixture
+app_at 0.2.0
+plan v0.2.0 release
+gives 'a signed build of 0.2.0' "$(allowed 0.2.0)"
+plan v0.2.0 nightly
+refuses 'a tag with an unknown variant' 'unknown variant'
+
+# no_variant <label>: stopped by the shell itself, whose message and status vary.
+no_variant() {
+    case $errors in
+        *VARIANT*) [ "$status" -ne 0 ] && [ -z "$output" ] || report "$1 should be refused" ;;
+        *) report "$1 should be refused for VARIANT" ;;
+    esac
+}
+plan v0.2.0 ''
+no_variant 'a tag with an empty variant'
+run env EVENT=push TAG=v0.2.0 GH_REPO=o/r sh -c 'unset VARIANT && exec "$@"' sh \
+    "$shell" "$fixture/scripts/ci/release.sh" plan
+no_variant 'a tag without variant'
 
 for tag in '' v1 v0.1 0.1.0 v0.1.0-rc1 v0.1.0.1 v00.1.0 v0.01.0 'v0.1.0 ' vx.y.z \
     "$(printf 'v0.1.0\nv0.1.0')" 'v0.1.0;id'; do
@@ -200,7 +240,7 @@ new_fixture
 git -C "$fixture" tag -a -m 'v0.1.0' v0.1.0
 object=$(git -C "$fixture" rev-parse v0.1.0)
 [ "$object" != "$sha" ] || report 'the fixture tag should be annotated'
-run env EVENT=push TAG=v0.1.0 GITHUB_SHA="$object" GH_REPO=o/r "$shell" "$fixture/scripts/ci/release.sh" plan
+run env EVENT=push TAG=v0.1.0 VARIANT=debug GITHUB_SHA="$object" GH_REPO=o/r "$shell" "$fixture/scripts/ci/release.sh" plan
 gives 'an annotated tag' "$(allowed)"
 grep -q "compare/main...$sha " "$FAKE_STATE/calls" && ! grep -q "$object" "$FAKE_STATE/calls" ||
     report 'the checks should be about the commit, not the tag object'
@@ -260,6 +300,10 @@ new_fixture
 run env EVENT=workflow_dispatch "$shell" "$fixture/scripts/ci/release.sh" plan
 gives 'a dry run' "$(allowed)"
 [ ! -s "$FAKE_STATE/calls" ] || report 'a dry run should not call GitHub'
+# It publishes nothing, so it can try a version before its signing exists.
+app_at 0.2.0
+run env EVENT=workflow_dispatch VARIANT=debug "$shell" "$fixture/scripts/ci/release.sh" plan
+gives 'a dry run of a debug build of 0.2.0' "$(allowed 0.2.0)"
 
 # notes
 
@@ -420,6 +464,9 @@ artifact() {
 }
 [ -n "$(artifact upload)" ] && [ "$(artifact upload)" = "$(artifact download)" ] ||
     report 'publish should download the artifact that build uploads'
+# Set once for the whole workflow: a job or a step must not override it.
+grep -q '^  VARIANT: debug$' "$workflow" && [ "$(grep -c 'VARIANT:' "$workflow")" -eq 1 ] ||
+    report 'every step of the workflow, plan included, should get the same VARIANT'
 grep -q '^          COMMIT: ${{ needs.build.outputs.commit }}$' "$workflow" &&
     grep -q '^      commit: ${{ steps.plan.outputs.commit }}$' "$workflow" ||
     report 'publish should compare the tag with the commit that was built'

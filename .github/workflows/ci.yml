@@ -57,10 +57,7 @@ jobs:
             /home/runner/.gradle/caches
             /home/runner/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml', 'build-logic/**/*.kt') }}
-          # The last one takes over the entries of the former cache provider.
-          restore-keys: |
-            gradle-${{ runner.os }}-
-            setup-java-Linux-x64-gradle-
+          restore-keys: gradle-${{ runner.os }}-
       # The Android jars Robolectric downloads by itself, outside Gradle.
       - id: robolectric-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
