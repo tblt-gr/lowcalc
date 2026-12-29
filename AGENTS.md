@@ -6,8 +6,6 @@ Personal Android calorie and nutrition tracker: Kotlin, Jetpack Compose, Room. D
 
 | Command | What it does |
 |---|---|
-| `sh scripts/tests/issues-test.sh` | Test the publishing script, without touching GitHub |
-| `sh scripts/issues/publish-sprint.sh <N> [--dry]` | Publish a sprint's tickets as issues (writes to a public repository unless `--dry`) |
 | `./gradlew check` | Compile, Lint and unit tests of every module |
 | `./gradlew :app:assembleDebug` | Debug APK, in `app/build/outputs/apk/debug/` |
 | `sh scripts/check.sh` | Every check, same as CI. Run it before a pull request |
@@ -29,7 +27,7 @@ One fact has one owner. Link to it, do not copy it.
 | [docs/orchestration.md](docs/orchestration.md) | Running a sprint with several agents: roles, waves, sprint review |
 | [docs/review.md](docs/review.md) | Review grid and severity levels |
 | [docs/adr/](docs/adr/README.md) | Decisions and their reasons |
-| [docs/specs/issues/](docs/specs/issues/README.md) | Tickets |
+| [docs/tickets.md](docs/tickets.md) | Tickets: where they are written, codes, versions, scope |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Setup, checks, code conventions, commits, releases |
 | [.github/DEFINITION_OF_DONE.md](.github/DEFINITION_OF_DONE.md) | Requirements common to all tickets |
 
@@ -66,6 +64,5 @@ One fact has one owner. Link to it, do not copy it.
 - Kotlin and Lint warnings fail the build. Fix them rather than silence them.
 - Room 3 lives in `androidx.room3`, and its test helper differs from Room 2. Read the Room 3 documentation, not remembered Room 2 code.
 - After editing `.editorconfig`, run `./gradlew --stop`: the daemon keeps the old one.
-- `publish-sprint.sh` creates public issues. Run it with `--dry` first and publish only when asked.
 - A check that refuses correct code is fixed, with a test, not bypassed. What each one accepts: [checks](CONTRIBUTING.md#checks).
 - `CLAUDE.md` is a symlink to this file. Edit `AGENTS.md`.

@@ -86,7 +86,7 @@ Setup, checks, code conventions and releases are in [CONTRIBUTING.md](CONTRIBUTI
 Much of the code is written by AI coding agents inside a written frame, so that the result does not depend on what one session remembers.
 
 - **Rules**: [AGENTS.md](AGENTS.md) is the entry point. Each fact has a single owner document.
-- **Tickets**: work is described in [versioned tickets](docs/specs/issues/README.md) with verifiable acceptance criteria, published as issues one sprint at a time.
+- **Tickets**: work is described in [tickets](docs/tickets.md) with verifiable acceptance criteria, written as GitHub issues one sprint at a time.
 - **One ticket, one branch, one pull request**, following the [workflow](docs/workflow.md).
 - **Checks**: scripts and Gradle tasks must give the same verdict locally and in CI.
 - **Review**: every pull request is read against the [review grid](docs/review.md) before it is merged.
@@ -105,7 +105,7 @@ There are no custom skill or agent definitions: written rules, scripts and autom
 | [Orchestration](docs/orchestration.md) | Running a sprint with several agents |
 | [Review](docs/review.md) | Review grid |
 | [Decisions](docs/adr/README.md) | Architecture decision records |
-| [Tickets](docs/specs/issues/README.md) | Format, sprints, backlog |
+| [Tickets](docs/tickets.md) | Format, codes, versions, scope |
 | [Definition of Done](.github/DEFINITION_OF_DONE.md) | Requirements common to all tickets |
 
 ## License
