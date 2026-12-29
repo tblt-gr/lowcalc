@@ -27,7 +27,8 @@ tasks.withType<Test>().configureEach {
 
     // The plugin keeps a copy of the reference images as an output of the tests, and writes it back
     // into their folder when the tests are not run. Two things keep a removed image from coming back:
-    // the copy starts empty, and the images are an input when recording too.
+    // the copy starts empty, and the images are an input when recording too. The folder of the copy is
+    // internal to the plugin: check it again at each Roborazzi update.
     inputs.files(references).withPropertyName("references").withPathSensitivity(PathSensitivity.RELATIVE)
     val copy = layout.buildDirectory.dir("intermediates/roborazzi")
     doFirst { copy.get().asFile.deleteRecursively() }
