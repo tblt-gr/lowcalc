@@ -12,7 +12,10 @@ A role is given to a new agent, which starts with no memory of the others. Nobod
 | Author | Sonnet, medium | One ticket, in its own worktree, up to an open pull request with a green `CI gate` |
 | Reviewer | Sonnet, high | Read only, one pull request at an exact commit |
 | Sprint reviewer | Opus, high | Read only, the whole sprint |
+| Helper | Haiku | Simple work with a clear answer: find files, list, count, summarise a log, gather the state |
 | Maintainer | | Decides on the product, tries the app on a phone, approves each release, alone holds the signing key |
+
+Use the cheapest role that is enough. A helper saves the context of the orchestrator when there is much to read; for one search or one short file, run the command directly. A helper never judges: no review, no ticket code, no decision to merge, and a fact that a decision rests on is checked again.
 
 ## Starting a sprint
 
@@ -22,9 +25,16 @@ A role is given to a new agent, which starts with no memory of the others. Nobod
 
 ## Running a wave
 
-Start a new session for each wave, or when a session has grown long. Everything needed is in the repository and on GitHub, so nothing depends on what a session remembers. Launch it with:
+Start a new session for each wave, or when a session has grown long. Everything needed is in the repository and on GitHub, so nothing depends on what a session remembers, and the maintainer only has to say:
 
-> Orchestrate wave W of sprint N as described in `docs/orchestration.md`. Start by reading the real state: `main`, the open pull requests, the issues of the milestone and the worktrees. Resume unfinished work before starting anything new. Stop at the end of the wave with a report.
+> Orchestrate the next wave.
+
+The orchestrator finds the rest by itself, before it launches anything:
+
+1. **Read** [AGENTS.md](../AGENTS.md), this page, the [workflow](workflow.md), the [review grid](review.md), then the `README.md` of the current sprint in [the tickets](specs/issues/README.md): the sprint is that of the oldest open milestone. Read them on an up-to-date `origin/main`.
+2. **Look at the real state**: `main` and its CI, open pull requests, issues of the milestone, worktrees and their uncommitted work.
+3. **Finish** what is unfinished. The next wave is the first one of the sprint with a ticket that is not merged. When none is left, [end the sprint](#ending-a-sprint).
+4. **Say** in five lines what is about to start and what is expected from the maintainer, then start without waiting.
 
 Then, for each ticket whose dependencies are merged, three at most at a time and never two that change the same files:
 
@@ -38,7 +48,7 @@ Then, for each ticket whose dependencies are merged, three at most at a time and
    - the author of the commits, the `area:` label and the milestone are right.
 6. **Watch `main`** until its own run is green. Nothing is merged on a red `main`.
 
-A wave ends with a report of ten lines at most: merged, in progress, blocked, expected from the maintainer.
+Stop at the end of the wave, with a report of ten lines at most: merged, in progress, blocked, expected from the maintainer.
 
 ## What a brief contains
 

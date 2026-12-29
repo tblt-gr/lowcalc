@@ -55,6 +55,8 @@ One fact has one owner. Link to it, do not copy it.
 
 ## Agent workflow
 
+Asked to continue, to run a wave or to orchestrate? Follow [docs/orchestration.md](docs/orchestration.md). It says how to find what comes next. For a single ticket:
+
 1. Read the ticket and the documents it names. Check that its dependencies are done.
 2. Work on one branch in your own git worktree. Touch only what the ticket covers.
 3. Write the test first and watch it fail.
