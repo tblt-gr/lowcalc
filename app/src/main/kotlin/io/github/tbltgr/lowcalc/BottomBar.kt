@@ -37,6 +37,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
+import kotlin.math.roundToInt
 import io.github.tbltgr.lowcalc.core.designsystem.R as DesignR
 
 /**
@@ -172,7 +173,11 @@ internal fun indicatorRect(
 
     val clamped = position.coerceIn(0f, last.toFloat())
     val from = clamped.toInt()
-    val start = lerp(cell(from), cell((from + 1).coerceAtMost(last)), clamped - from)
+    val near = cell(from)
+    val far = cell((from + 1).coerceAtMost(last))
+    val fraction = clamped - from
+    // Across two rows a slide would cross the labels: the line jumps to the nearer tab instead.
+    val start = lerp(near, far, if (near.y == far.y) fraction else fraction.roundToInt().toFloat())
     val left = if (rtl) size.width - start.x - width else start.x
     return Rect(left + inset, start.y, left + width - inset, start.y + thickness)
 }

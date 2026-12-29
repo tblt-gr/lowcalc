@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
@@ -42,6 +43,9 @@ internal fun AppShell(
     val pagerState = rememberPagerState(initialPage = initialTab.ordinal) { Tab.entries.size }
     val scope = rememberCoroutineScope()
     val motion = LowCalcTheme.motion
+
+    // A recreation can cut a swipe short, and the pager restores the position it was at.
+    LaunchedEffect(pagerState) { pagerState.scrollToPage(pagerState.currentPage) }
 
     // Only a neighbour is reached by sliding: going further would run the pages in between past the eye.
     fun show(tab: Tab) {

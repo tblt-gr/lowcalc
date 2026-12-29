@@ -10,6 +10,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import io.github.tbltgr.lowcalc.core.designsystem.component.IconChoice
 import io.github.tbltgr.lowcalc.core.designsystem.component.IconOption
@@ -20,14 +23,15 @@ import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import io.github.tbltgr.lowcalc.core.domain.settings.ThemeMode
 import io.github.tbltgr.lowcalc.core.designsystem.R as DesignR
 
-/** A null [state] is loading: the theme choice is there, with no option shown as chosen. */
+/** Until [state] is ready, the theme choice is there, with no option shown as chosen. */
 @Composable
 internal fun SettingsScreen(
-    state: SettingsUiState?,
+    state: SettingsUiState,
     versionName: String,
     onSelectTheme: (ThemeMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val ready = state as? SettingsUiState.Ready
     Column(modifier.fillMaxSize()) {
         ScreenHeader(title = stringResource(R.string.settings_title))
         Column(
@@ -40,8 +44,21 @@ internal fun SettingsScreen(
             SurfaceCard {
                 IconChoice<ThemeMode?>(
                     options = ThemeMode.entries.map { themeOption(it) },
-                    selected = state?.themeMode,
+                    selected = ready?.themeMode,
                     onSelect = { mode -> mode?.let(onSelectTheme) },
+                )
+            }
+            if (ready?.saveFailed == true) {
+                Text(
+                    text = stringResource(R.string.settings_theme_not_saved),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = LowCalcTheme.spacing.xs)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                    color = LowCalcTheme.colors.textPrimary,
+                    textAlign = TextAlign.Center,
+                    style = LowCalcTheme.typography.caption,
                 )
             }
             Text(

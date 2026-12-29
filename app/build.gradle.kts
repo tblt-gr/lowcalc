@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     id("lowcalc.android.application")
     id("lowcalc.android.compose")
@@ -37,6 +39,8 @@ android {
 // rule would wait for ever on a frame that an earlier test class asked for and never got.
 tasks.withType<Test>().configureEach {
     forkEvery = 1
+    // A frame that never comes would otherwise hang the build instead of failing it.
+    timeout = Duration.ofMinutes(10)
 }
 
 dependencies {

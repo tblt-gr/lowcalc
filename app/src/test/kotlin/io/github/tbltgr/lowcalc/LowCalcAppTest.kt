@@ -1,9 +1,15 @@
 package io.github.tbltgr.lowcalc
 
+import android.database.SQLException
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -173,6 +179,44 @@ class LowCalcAppTest {
         compose.onNodeWithText("Sombre").performClick()
         compose.onNodeWithText("Sombre").assertIsSelected()
         compose.onNodeWithText("Version $TEST_VERSION").assertIsDisplayed()
+    }
+
+    @Test
+    fun aThemeThatCannotBeSavedIsSaidUnderTheChoiceUntilOneIsSaved() {
+        val repository = FakeProfileRepository()
+        val pages = fakedPages(SettingsViewModel(repository))
+        compose.setContent { App(pages) }
+        compose.tab("Réglages").performClick()
+        val message = compose.onNodeWithText("Le thème n’a pas pu être enregistré.")
+        repository.writeFailure = SQLException("disk is full")
+
+        compose.onNodeWithText("Sombre").performClick()
+
+        message.assertIsDisplayed()
+        message.assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        compose.onNodeWithText("Appareil").assertIsSelected()
+        repository.writeFailure = null
+        compose.onNodeWithText("Sombre").performClick()
+        message.assertDoesNotExist()
+        compose.onNodeWithText("Sombre").assertIsSelected()
+    }
+
+    // A swipe cut short by the recreation of the activity.
+    @Test
+    fun aRestorationInTheMiddleOfASwipeSettlesOnTheCurrentPage() {
+        val restoration = StateRestorationTester(compose)
+        val pages = fakedPages(SettingsViewModel(FakeProfileRepository()))
+        restoration.setContent { App(pages) }
+        compose.onRoot().performTouchInput {
+            down(centerRight.copy(x = width * 0.9f))
+            moveBy(Offset(-width * 0.3f, 0f))
+        }
+        compose.waitForIdle()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        val page = compose.onNodeWithText(DAY, substring = true).fetchSemanticsNode()
+        assertEquals(0f, page.positionInRoot.x, 0f)
     }
 
     @Test

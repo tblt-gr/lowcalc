@@ -15,7 +15,7 @@ import io.github.tbltgr.lowcalc.core.domain.settings.ThemeMode
 private fun SettingsScreenPreview() {
     LowCalcTheme(darkTheme = isSystemInDarkTheme()) {
         SettingsScreen(
-            state = SettingsUiState(ThemeMode.SYSTEM),
+            state = SettingsUiState.Ready(ThemeMode.SYSTEM),
             versionName = "0.1.0",
             onSelectTheme = {},
             modifier = Modifier.background(LowCalcTheme.colors.background),

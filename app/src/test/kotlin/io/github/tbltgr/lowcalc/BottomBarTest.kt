@@ -160,5 +160,8 @@ class BottomBarTest {
         // Two rows of two: the third tab starts the second row.
         assertEquals(Rect(20f, 46f, 180f, 50f), rect(0f, columns = 2))
         assertEquals(Rect(20f, 96f, 180f, 100f), rect(2f, columns = 2))
+        // Between the two rows it does not cross the labels: it is under the nearer tab.
+        assertEquals(rect(1f, columns = 2), rect(1.4f, columns = 2))
+        assertEquals(rect(2f, columns = 2), rect(1.6f, columns = 2))
     }
 }

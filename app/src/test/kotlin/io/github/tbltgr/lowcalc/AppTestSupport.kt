@@ -34,7 +34,10 @@ internal class FakeProfileRepository(
     override val themeMode: Flow<ThemeMode> = stored.filterNotNull()
     override val body: Flow<BodyProfile?> = MutableStateFlow(null)
 
+    var writeFailure: RuntimeException? = null
+
     override suspend fun setThemeMode(mode: ThemeMode) {
+        writeFailure?.let { throw it }
         stored.value = mode
     }
 

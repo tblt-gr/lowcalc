@@ -1,9 +1,15 @@
 package io.github.tbltgr.lowcalc
 
+import android.content.ComponentName
+import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.TypedValue
+import android.view.ContextThemeWrapper
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
@@ -11,6 +17,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.tbltgr.lowcalc.core.designsystem.theme.DarkColors
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LightColors
 import io.github.tbltgr.lowcalc.core.domain.settings.ThemeMode
+import io.github.tbltgr.lowcalc.feature.settings.SettingsViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -40,9 +47,13 @@ class SplashScreenTest {
 
     private val activity get() = controller.get()
 
-    private fun launch(state: MutableStateFlow<MainUiState>) {
-        controller = Robolectric.buildActivity(ComponentActivity::class.java).create()
-        activity.setThemedContent(activity.installSplashScreen(), state) { Text("contenu") }
+    private fun launch(
+        state: MutableStateFlow<MainUiState>,
+        saved: Bundle? = null,
+        content: @Composable () -> Unit = { Text("contenu") },
+    ) {
+        controller = Robolectric.buildActivity(ComponentActivity::class.java).create(saved)
+        activity.setThemedContent(activity.installSplashScreen(), state, content)
         // Frames keep coming while they are held: this fails rather than loops for ever if the
         // splash screen never gives way.
         val giveUp = Runnable { error("The splash screen never gave way") }
@@ -89,12 +100,46 @@ class SplashScreenTest {
     }
 
     @Test
-    fun theSplashBackgroundIsThatOfTheTheme() {
+    fun theActivityStartsOnTheSplashThemeWithTheBackgroundOfTheAppTheme() {
         val context = ApplicationProvider.getApplicationContext<android.app.Application>()
-        RuntimeEnvironment.setQualifiers("+notnight")
-        assertEquals(LightColors.background.toArgb(), context.getColor(R.color.app_background))
-        RuntimeEnvironment.setQualifiers("+night")
-        assertEquals(DarkColors.background.toArgb(), context.getColor(R.color.app_background))
+        val activityInfo =
+            context.packageManager.getActivityInfo(ComponentName(context, MainActivity::class.java), 0)
+        assertEquals(R.style.Theme_LowCalc_Splash, activityInfo.themeResource)
+        // The system reads its own attribute from Android 12, the library's before.
+        val attributes =
+            listOfNotNull(
+                androidx.core.splashscreen.R.attr.windowSplashScreenBackground,
+                android.R.attr.windowSplashScreenBackground
+                    .takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.S },
+            )
+
+        listOf("+notnight" to LightColors, "+night" to DarkColors).forEach { (night, colors) ->
+            RuntimeEnvironment.setQualifiers(night)
+            val theme = ContextThemeWrapper(context, activityInfo.themeResource).theme
+            attributes.forEach { attribute ->
+                val value = TypedValue()
+                assertTrue(theme.resolveAttribute(attribute, value, true))
+                assertEquals(night, colors.background.toArgb(), value.data)
+            }
+        }
+    }
+
+    @Test
+    fun theTabSurvivesAProcessDeathWhenTheDatabaseAnswersLate() {
+        val pages = fakedPages(SettingsViewModel(FakeProfileRepository()))
+        val shell: @Composable () -> Unit = { AppShell(page = pages) }
+        launch(MutableStateFlow(MainUiState.Ready(ThemeMode.SYSTEM)), content = shell)
+        activity.tap("Aliments")
+        val saved = Bundle()
+        controller.saveInstanceState(saved)
+        controller.closeAndDrain()
+
+        val state = MutableStateFlow<MainUiState>(MainUiState.Loading)
+        main.postDelayed({ state.value = MainUiState.Ready(ThemeMode.SYSTEM) }, ANSWER_MILLIS)
+        launch(state, saved, shell)
+
+        assertTrue(activity.isSelected("Aliments"))
+        assertNotNull(activity.node("Tes aliments seront ici."))
     }
 
     private companion object {
