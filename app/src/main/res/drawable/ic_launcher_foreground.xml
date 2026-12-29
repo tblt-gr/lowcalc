@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The logo of .github/assets/logo-dark.svg without its background, inside the 66 dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Scaled by 0.84 around its centre, (55.5, 53), then moved to the centre of the icon. -->
+    <group
+        android:pivotX="55.5"
+        android:pivotY="53"
+        android:scaleX="0.84"
+        android:scaleY="0.84"
+        android:translateX="-1.5"
+        android:translateY="1">
+        <path
+            android:fillColor="#93c4a5"
+            android:pathData="M35 28h13v50H35z" />
+        <path
+            android:fillColor="#558a6a"
+            android:pathData="M51 65h11v13H51z" />
+        <path
+            android:fillColor="#345442"
+            android:pathData="M65 65h11v13H65z" />
+    </group>
+</vector>

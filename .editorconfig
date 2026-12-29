@@ -11,6 +11,8 @@ indent_size = 4
 [*.{kt,kts}]
 max_line_length = 120
 ktlint_function_naming_ignore_when_annotated_with = Composable
+# The theme is read everywhere and rarely changes. Other composition locals stay refused.
+compose_allowed_composition_locals = LocalLowCalcColors,LocalLowCalcTypography,LocalLowCalcSpacing,LocalLowCalcSizes,LocalLowCalcShapes,LocalLowCalcMotion
 
 [*.{json,toml,xml,yml,yaml}]
 indent_size = 2
