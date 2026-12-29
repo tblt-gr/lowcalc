@@ -17,6 +17,20 @@ internal fun VersionCatalog.number(alias: String): Int = findVersion(alias).get(
 internal fun Project.configureKotlin() {
     extensions.configure<KotlinBaseExtension> { jvmToolchain(libs.number("jdk")) }
     tasks.withType<KotlinCompilationTask<*>>().configureEach { compilerOptions.allWarningsAsErrors.set(true) }
+    patchToolLibraries()
+}
+
+// Lint and the annotation processors run on classpaths of their own, apart from the plugin classpath.
+private fun Project.patchToolLibraries() {
+    configurations.matching { it.name == "androidLintTool" || it.name == "ksp" }.configureEach {
+        libs.findBundle("patched-build").get().get().forEach { library ->
+            dependencyConstraints.add(
+                project.dependencies.constraints.create(library) {
+                    because("patches a known vulnerability in a library of the build tools")
+                },
+            )
+        }
+    }
 }
 
 internal fun Project.configureAndroid() {

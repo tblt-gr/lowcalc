@@ -19,11 +19,11 @@ The sprint is accepted when:
 | 4 | QLT-002 | QLT-001 |
 | 5 | UI-001, DOM-001, QLT-006 | QLT-002 |
 | 6 | UI-002, DAT-001 | respectively UI-001, DOM-001 |
-| 7 | UI-003 | UI-002, DAT-001 |
+| 7 | UI-003, QLT-007 | UI-002, DAT-001 |
 | 8 | QLT-003 | all the others |
 
 CI comes before the app code: from wave 5 on, a pull request is merged only with a green `CI gate`.
 
-To avoid conflicts, ARC-001 declares in the catalog the dependency versions known at the start; a later ticket that needs another one lists the catalog among its files. After that, only QLT-001 changes the root `build.gradle.kts` and only UI-002 changes `build-logic`. A ticket merged after QLT-001 passes `sh scripts/check.sh` on an up-to-date `main`.
+To avoid conflicts, ARC-001 declares in the catalog the dependency versions known at the start; a later ticket that needs another one lists the catalog among its files. After that, only QLT-001 changes the root `build.gradle.kts` and only UI-002 changes `build-logic`, until QLT-007 changes both. A ticket merged after QLT-001 passes `sh scripts/check.sh` on an up-to-date `main`.
 
 Progress: [milestone `v0.1.0`](https://github.com/tblt-gr/lowcalc/milestone/1).
