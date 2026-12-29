@@ -226,5 +226,10 @@ class LowCalcAppTest {
         show()
 
         compose.onAllNodes(isTab).assertCountEquals(Tab.entries.size)
+        listOf("Journée", "Repas", "Aliments", "Réglages").forEach { label ->
+            val config = compose.tab(label).fetchSemanticsNode().config
+            assertEquals(listOf(label), config[SemanticsProperties.Text].map { it.text })
+            assertFalse(SemanticsProperties.ContentDescription in config)
+        }
     }
 }
