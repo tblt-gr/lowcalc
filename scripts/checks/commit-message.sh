@@ -7,7 +7,8 @@
 # the messages written by git only Revert "..." is accepted, no CI skip marker
 # is, and "#" does not start a comment. Without it:
 #
-# - Git comment lines and everything after the scissors line are ignored.
+# - Git comment lines and everything after the scissors line are ignored. They start
+#   with "#", or with COMMIT_COMMENT, which the hook takes from the git settings.
 # - The message is the subject line only. Those written by git keep their body.
 # - Messages written by git are accepted: merges, reverts, fixup!, squash! and
 #   amend!. No message may hold a Co-Authored-By line.
@@ -16,6 +17,7 @@
 #   Dependabot does not shorten package names.
 set -eu
 export LC_ALL=C
+export COMMIT_COMMENT="${COMMIT_COMMENT:-#}"
 
 case $#:${1:-} in
     0:) title_only=0 ;;
@@ -56,8 +58,10 @@ exec awk -v title_only="$title_only" '
             bad("first line has " length(characters) " characters, 72 at most")
     }
 
-    !title_only && /^# -+ >8 -+/ { exit }
-    !title_only && /^#/ { next }
+    !title_only && index($0, ENVIRON["COMMIT_COMMENT"]) == 1 {
+        if (substr($0, length(ENVIRON["COMMIT_COMMENT"]) + 1) ~ /^ -+ >8 -+/) exit
+        next
+    }
     { sub(/\r$/, "") }
     tolower($0) ~ /^[ \t]*co-authored-by[ \t]*:/ { bad("Co-Authored-By lines are not allowed") }
     !seen && /[^ \t]/ { seen = 1; check($0); next }
