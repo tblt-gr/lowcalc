@@ -323,8 +323,8 @@ dry_run_lists_the_sprint_1_tickets_and_writes_nothing() {
     rm -rf "$sprint"
     cp -R "$repo/docs/specs/issues/sprint1" "$sprint"
     output=$(publish 1 --dry)
-    expect 'tickets' 12 "$(printf '%s\n' "$output" | grep -c '^would create: ')"
-    for code in $codes QLT-006 QLT-007; do
+    expect 'tickets' 13 "$(printf '%s\n' "$output" | grep -c '^would create: ')"
+    for code in $codes QLT-006 QLT-007 QLT-008; do
         printf '%s\n' "$output" | grep -q "^would create: $code - "
     done
     only_read_calls

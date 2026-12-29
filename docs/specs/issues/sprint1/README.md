@@ -20,7 +20,8 @@ The sprint is accepted when:
 | 5 | UI-001, DOM-001, QLT-006 | QLT-002 |
 | 6 | UI-002, DAT-001 | respectively UI-001, DOM-001 |
 | 7 | UI-003, QLT-007 | UI-002, DAT-001 |
-| 8 | QLT-003 | all the others |
+| 8 | QLT-008 | UI-003, QLT-007 |
+| 9 | QLT-003 | all the others |
 
 CI comes before the app code: from wave 5 on, a pull request is merged only with a green `CI gate`.
 

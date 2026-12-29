@@ -3,9 +3,9 @@ id: QLT-003
 title: Release v0.1.0
 sprint: 1
 release: v0.1.0
-order: 12
+order: 13
 area: quality
-depends_on: [DOC-001, ARC-001, QLT-001, QLT-002, UI-001, UI-002, DOM-001, DAT-001, UI-003, QLT-006, QLT-007]
+depends_on: [DOC-001, ARC-001, QLT-001, QLT-002, UI-001, UI-002, DOM-001, DAT-001, UI-003, QLT-006, QLT-007, QLT-008]
 ---
 
 ## Problem and scope
