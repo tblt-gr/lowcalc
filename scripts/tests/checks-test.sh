@@ -80,7 +80,9 @@ done << EOF
 feat(day): add recap card
 fix!: drop column
 refactor(core-data)!: split the store
-chore: add checks\n\nWhy, in a body.\n\nCloses #4
+feat: add stuff\n\n# Please enter the message.\n# Changes to be committed:
+feat: add stuff\n  \n\t
+feat: add stuff\n# ------------------------ >8 ------------------------\ndiff --git a/x b/x\n+a body
 $a72
 $a72 (#12)
 ${a72%aaaaaa}éééééé
@@ -96,6 +98,12 @@ Reapply "feat: add stuff"
 fixup! feat: add stuff
 squash! feat: add stuff
 amend! feat: add stuff
+Merge branch 'main' into feat/DOM-001-targets\n\n# Conflicts:\n#\tapp/build.gradle.kts
+Merge tag 'v0.1.0'\n\nNotes of the tag.
+Revert "feat: add stuff"\n\nThis reverts commit 0123456789abcdef.
+Reapply "feat: add stuff"\n\nThis reverts commit 0123456789abcdef.
+squash! feat: add stuff\n\nWhat the squash adds.
+amend! feat: add stuff\n\nfeat: add other stuff
 EOF
 
 # <line>|<reason>|<message>
@@ -109,6 +117,11 @@ done << EOF
 1|not a Conventional Commits|feat(): add stuff
 1|not a Conventional Commits|Merge the two screens
 1|not a Conventional Commits|Revert the change
+3|body, the message is the subject line only|feat: add stuff\n\nWhy, in a body.
+2|body, the message is the subject line only|feat: add stuff\nwith no blank line
+3|body, the message is the subject line only|chore: add checks\n\nCloses #4\nRefs #5
+3|body, the message is the subject line only|revert: add stuff\n\nWhy.
+3|body, the message is the subject line only|feat: add stuff\n\nSigned-off-by: A <a@example.org>
 2|not a Conventional Commits|# comment\nAdd stuff
 1|empty message|
 1|empty message|# only comments

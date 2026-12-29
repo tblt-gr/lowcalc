@@ -8,6 +8,7 @@
 # is, and "#" does not start a comment. Without it:
 #
 # - Git comment lines and everything after the scissors line are ignored.
+# - The message is the subject line only. Those written by git keep their body.
 # - Messages written by git are accepted: merges, reverts, fixup!, squash! and
 #   amend!. No message may hold a Co-Authored-By line.
 # - The " (#12)" suffix of a squash merge is not counted in the 72 characters.
@@ -34,8 +35,11 @@ exec awk -v title_only="$title_only" '
     function check(title,    subject, characters) {
         if (title_only && tolower(title) ~ /\[(skip ci|ci skip|no ci|skip actions|actions skip)\]/)
             bad("CI skip marker, the commit on main would not be checked")
-        if (title ~ /^Revert "/) return
-        if (!title_only && title ~ /^(Merge (branch|branches|remote-tracking branch|pull request|tag|commit) |Reapply "|(fixup|squash|amend)! )/) return
+        if (title ~ /^Revert "/ ||
+            !title_only && title ~ /^(Merge (branch|branches|remote-tracking branch|pull request|tag|commit) |Reapply "|(fixup|squash|amend)! )/) {
+            written_by_git = 1
+            return
+        }
         sub(/ \(#[0-9]+\)$/, "", title)
         if (title !~ /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._\/-]+\))?!?: [^ ]/) {
             bad("not a Conventional Commits subject, type(scope): subject")
@@ -56,7 +60,8 @@ exec awk -v title_only="$title_only" '
     !title_only && /^#/ { next }
     { sub(/\r$/, "") }
     tolower($0) ~ /^[ \t]*co-authored-by[ \t]*:/ { bad("Co-Authored-By lines are not allowed") }
-    !seen && /[^ \t]/ { seen = 1; check($0) }
+    !seen && /[^ \t]/ { seen = 1; check($0); next }
+    /[^ \t]/ && !written_by_git && !body { body = 1; bad("body, the message is the subject line only") }
     END {
         if (!seen) { print "commit-message:1: empty message"; failed = 1 }
         exit failed

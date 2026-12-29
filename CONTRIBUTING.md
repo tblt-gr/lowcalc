@@ -136,7 +136,7 @@ One ticket, one branch, one pull request. Name the branch `feat/`, `fix/`, `docs
 
 - [Conventional Commits](https://www.conventionalcommits.org): `type(scope): subject`, scope optional and in lower case. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 - Subject starts in lower case, has no final period, and the whole first line stays within 72 characters.
-- The message is the subject line only: details go in the pull request.
+- The message is the subject line only, and the check refuses a body: details go in the pull request.
 - No attribution trailers such as `Co-Authored-By`.
 - The ` (#12)` suffix added by a squash merge does not count in the 72 characters.
 - Messages written by git pass: merges, reverts, `fixup!`, `squash!` and `amend!`. So do long `chore(deps): bump ...` titles from Dependabot.
