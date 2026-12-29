@@ -57,4 +57,6 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     testImplementation(libs.compose.ui.test.junit4)
+    // The native SQLite of the host: the Android artifact only has those of the phones.
+    testImplementation(libs.sqlite.bundled.jvm)
 }

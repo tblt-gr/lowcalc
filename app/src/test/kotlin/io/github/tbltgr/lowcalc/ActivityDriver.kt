@@ -1,5 +1,6 @@
 package io.github.tbltgr.lowcalc
 
+import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
@@ -11,6 +12,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.core.view.children
+import org.junit.rules.ExternalResource
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import java.time.Duration
@@ -58,6 +60,37 @@ internal fun ComponentActivity.tap(text: String) {
     val node = checkNotNull(node(text)) { "Nothing says $text" }
     runOnUiThread { check(checkNotNull(node.config[SemanticsActions.OnClick].action).invoke()) }
     shadowOf(Looper.getMainLooper()).idle()
+}
+
+/**
+ * Fails the test if the main thread stays busy for too long, which is what a splash screen that never
+ * gives way does: its held frames would otherwise keep [await] and Robolectric waiting for ever.
+ * The pause makes the limit one of real time too, as the database answers from another thread.
+ */
+class GiveUpRule : ExternalResource() {
+    private val main = Handler(Looper.getMainLooper())
+    private var ticks = 0
+
+    private val tick =
+        object : Runnable {
+            override fun run() {
+                check(++ticks < MAX_TICKS) { "The main thread never became idle" }
+                Thread.sleep(TICK_PAUSE_MILLIS)
+                main.postDelayed(this, TICK_MILLIS)
+            }
+        }
+
+    override fun before() {
+        main.postDelayed(tick, TICK_MILLIS)
+    }
+
+    override fun after() = main.removeCallbacks(tick)
+
+    private companion object {
+        const val TICK_MILLIS = 100L
+        const val TICK_PAUSE_MILLIS = 20L
+        const val MAX_TICKS = 500
+    }
 }
 
 /** Waits for what another thread, that of the database, brings to the main one. */

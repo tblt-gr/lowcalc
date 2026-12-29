@@ -24,7 +24,6 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -44,7 +43,13 @@ class SplashScreenTest {
     private fun launch(state: MutableStateFlow<MainUiState>) {
         controller = Robolectric.buildActivity(ComponentActivity::class.java).create()
         activity.setThemedContent(activity.installSplashScreen(), state) { Text("contenu") }
+        // Frames keep coming while they are held: this fails rather than loops for ever if the
+        // splash screen never gives way.
+        val giveUp = Runnable { error("The splash screen never gave way") }
+        main.postDelayed(giveUp, GIVE_UP_MILLIS)
         controller.start().resume().visible()
+        await("released") { state.value != MainUiState.Loading && !activity.holdsFrames() }
+        main.removeCallbacks(giveUp)
     }
 
     @After
@@ -64,13 +69,7 @@ class SplashScreenTest {
             shownWhileUnknown = activity.node("contenu") != null
             state.value = MainUiState.Ready(ThemeMode.DARK)
         }, ANSWER_MILLIS)
-        // Fails rather than loops for ever if the splash screen never gives way.
-        val giveUp = Runnable { error("The splash screen never gave way") }
-        main.postDelayed(giveUp, GIVE_UP_MILLIS)
-
         launch(state)
-        await("released") { state.value != MainUiState.Loading && !activity.holdsFrames() }
-        main.removeCallbacks(giveUp)
 
         assertTrue(heldWhileUnknown)
         assertFalse(shownWhileUnknown)
@@ -83,7 +82,6 @@ class SplashScreenTest {
     @Test
     fun aFailedReadLiftsTheSplashScreenOntoAnExplanation() {
         launch(MutableStateFlow(MainUiState.Unreadable))
-        shadowOf(Looper.getMainLooper()).idle()
 
         assertNotNull(activity.node("Lecture impossible"))
         assertNull(activity.node("contenu"))
