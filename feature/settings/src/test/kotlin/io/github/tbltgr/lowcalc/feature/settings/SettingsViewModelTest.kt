@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -92,7 +91,7 @@ class SettingsViewModelTest {
 
             viewModel.selectTheme(ThemeMode.DARK)
 
-            assertEquals(SettingsUiState.Ready(ThemeMode.SYSTEM, saveFailed = true), viewModel.state.value)
+            assertEquals(SettingsUiState.Ready(ThemeMode.SYSTEM, saveFailures = 1), viewModel.state.value)
             assertEquals(
                 "disk is full",
                 ShadowLog
@@ -115,30 +114,15 @@ class SettingsViewModelTest {
             assertEquals(SettingsUiState.Ready(ThemeMode.LIGHT), viewModel.state.value)
         }
 
-    // The message is announced when it appears: it has to go between two failures.
     @Test
-    fun aSecondFailureInARowIsSaidAgain() =
+    fun eachFailureInARowIsCounted() =
         runTest(UnconfinedTestDispatcher()) {
-            repository.stored.value = ThemeMode.SYSTEM
-            val full =
-                object : ProfileRepository by repository {
-                    override suspend fun setThemeMode(mode: ThemeMode) {
-                        delay(WRITE_MILLIS)
-                        throw SQLException("disk is full")
-                    }
-                }
-            val viewModel = SettingsViewModel(full)
-            val states = mutableListOf<SettingsUiState>()
-            viewModel.state.onEach { states += it }.launchIn(backgroundScope)
+            val viewModel = readyViewModel(backgroundScope)
+            repository.writeFailure = SQLException("disk is full")
 
-            repeat(2) {
-                viewModel.selectTheme(ThemeMode.DARK)
-                advanceUntilIdle()
-            }
+            repeat(2) { viewModel.selectTheme(ThemeMode.DARK) }
 
-            val stored = SettingsUiState.Ready(ThemeMode.SYSTEM)
-            val failed = stored.copy(saveFailed = true)
-            assertEquals(listOf(SettingsUiState.Loading, stored, failed, stored, failed), states)
+            assertEquals(SettingsUiState.Ready(ThemeMode.SYSTEM, saveFailures = 2), viewModel.state.value)
         }
 
     @Test
