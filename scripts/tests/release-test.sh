@@ -191,6 +191,19 @@ gives 'a signed build of 0.2.0' "$(allowed 0.2.0)"
 plan v0.2.0 nightly
 refuses 'a tag with an unknown variant' 'unknown variant'
 
+# no_variant <label>: stopped by the shell itself, whose message and status vary.
+no_variant() {
+    case $errors in
+        *VARIANT*) [ "$status" -ne 0 ] && [ -z "$output" ] || report "$1 should be refused" ;;
+        *) report "$1 should be refused for VARIANT" ;;
+    esac
+}
+plan v0.2.0 ''
+no_variant 'a tag with an empty variant'
+run env EVENT=push TAG=v0.2.0 GH_REPO=o/r sh -c 'unset VARIANT && exec "$@"' sh \
+    "$shell" "$fixture/scripts/ci/release.sh" plan
+no_variant 'a tag without variant'
+
 for tag in '' v1 v0.1 0.1.0 v0.1.0-rc1 v0.1.0.1 v00.1.0 v0.01.0 'v0.1.0 ' vx.y.z \
     "$(printf 'v0.1.0\nv0.1.0')" 'v0.1.0;id'; do
     new_fixture
@@ -451,8 +464,9 @@ artifact() {
 }
 [ -n "$(artifact upload)" ] && [ "$(artifact upload)" = "$(artifact download)" ] ||
     report 'publish should download the artifact that build uploads'
-grep -q '^  VARIANT: debug$' "$workflow" ||
-    report 'every step of the workflow, plan included, should get VARIANT'
+# Set once for the whole workflow: a job or a step must not override it.
+grep -q '^  VARIANT: debug$' "$workflow" && [ "$(grep -c 'VARIANT:' "$workflow")" -eq 1 ] ||
+    report 'every step of the workflow, plan included, should get the same VARIANT'
 grep -q '^          COMMIT: ${{ needs.build.outputs.commit }}$' "$workflow" &&
     grep -q '^      commit: ${{ steps.plan.outputs.commit }}$' "$workflow" ||
     report 'publish should compare the tag with the commit that was built'
