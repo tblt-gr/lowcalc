@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meals_title">Repas</string>
+    <string name="meals_empty_title">Aucun repas</string>
+    <string name="meals_empty_message">Tes repas enregistrés seront ici.</string>
+</resources>
