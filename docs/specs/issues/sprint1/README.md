@@ -17,7 +17,7 @@ The sprint is accepted when:
 | 2 | ARC-001 | DOC-001 |
 | 3 | QLT-001 | ARC-001 |
 | 4 | QLT-002 | QLT-001 |
-| 5 | UI-001, DOM-001 | QLT-002 |
+| 5 | UI-001, DOM-001, QLT-006 | QLT-002 |
 | 6 | UI-002, DAT-001 | respectively UI-001, DOM-001 |
 | 7 | UI-003 | UI-002, DAT-001 |
 | 8 | QLT-003 | all the others |

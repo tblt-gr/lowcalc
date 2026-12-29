@@ -41,7 +41,7 @@ An Android Studio install with those three packages works too.
 .github/        CI, ruleset of main, ownership, templates, Definition of Done, Dependabot
 docs/           architecture, design, calculations, workflow, review, decisions
 docs/specs/     tickets
-scripts/        checks, CI gate, issue script and their tests
+scripts/        checks, CI gate, release, issue script and their tests
 .githooks/      git hooks
 app/            application module
 core/           domain, data and design system modules
@@ -60,6 +60,7 @@ What each module holds and may depend on is in [architecture](docs/architecture.
 | All checks, as CI runs them | `sh scripts/check.sh` | now |
 | Tests of the checks and hooks | `sh scripts/tests/checks-test.sh` | now |
 | Issue script | `sh scripts/tests/issues-test.sh` | now |
+| Release script and workflow | `sh scripts/tests/release-test.sh` | now |
 | Format, build, lint and tests | `./gradlew spotlessCheck check` | now |
 | CI gate on pull requests | `CI gate` status | now |
 
@@ -142,7 +143,33 @@ The title follows the commit rules, since it becomes the squash commit. Of the m
 
 ## Releases and versions
 
-- A release is a `vX.Y.Z` tag and a signed APK in a GitHub Release. The releases planned are listed with the [tickets](docs/specs/issues/README.md#releases).
+- A release is a `vX.Y.Z` tag and an APK in a GitHub Release, signed with the permanent key from sprint 2 on. The releases planned are listed with the [tickets](docs/specs/issues/README.md#releases).
 - The application id is `io.github.tbltgr.lowcalc`. Test builds from pull requests carry the `.debug` suffix and install alongside a release.
 - `v0.1.0` is a test build signed with the shared debug key. Put no real data in it and uninstall it before installing the next one.
 - The permanent signing key is created before any real data is imported. Every later version uses it, or Android refuses the update. The maintainer keeps it, with an offline copy, and gives it to CI as secrets. It is never committed.
+
+### Making a release
+
+1. Merge the preparation: `versionName` and `versionCode` in `app/build.gradle.kts`, and a `## [X.Y.Z]` section in `CHANGELOG.md`.
+2. Once `CI gate` is green on `main`, try the job: `gh workflow run release.yml --ref main`. This dry run builds the APK, shows the notes in the run summary and creates nothing.
+3. With the maintainer's approval, and never without it, tag that commit of `main` and push the tag:
+
+   ```sh
+   git fetch origin
+   git tag vX.Y.Z origin/main
+   git push origin vX.Y.Z
+   ```
+
+[`release.yml`](.github/workflows/release.yml) then builds the APK and publishes it with its SHA-256 file and the changelog section. A `v0.*` version is a pre-release. Check a download with `sha256sum -c lowcalc-vX.Y.Z.apk.sha256`.
+
+### When a release fails
+
+A run uses the workflow and the scripts of the tagged commit: a fix to them needs a new tag on a newer commit.
+
+| Failure | What to do |
+|---|---|
+| The tag is refused | Fix what the message names. If it needs a new commit, delete the tag with `git push origin :refs/tags/vX.Y.Z` and `git tag -d vX.Y.Z`, then tag again, with the maintainer's approval |
+| `CI gate` was not green yet, or a download failed | `gh run rerun <run id> --failed` |
+| `publish` failed and left a draft or a release without all its files | `gh release delete vX.Y.Z`, which keeps the tag, then `gh run rerun <run id> --failed` |
+
+The files of a run are kept 14 days: after that, use `gh run rerun <run id>` to build them again. A release that people may have downloaded is not replaced: publish the next patch version.
