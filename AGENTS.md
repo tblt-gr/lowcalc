@@ -12,6 +12,7 @@ Personal Android calorie and nutrition tracker: Kotlin, Jetpack Compose, Room. D
 | `./gradlew :app:assembleDebug` | Debug APK, in `app/build/outputs/apk/debug/` |
 | `sh scripts/check.sh` | Every check, same as CI. Run it before a pull request |
 | `sh scripts/tests/checks-test.sh` | Test the repository checks and git hooks |
+| `sh scripts/tests/release-test.sh` | Test the release script and workflow, without touching GitHub |
 | `./gradlew spotlessApply` | Format the Kotlin code |
 | `git config core.hooksPath .githooks` | Enable the git hooks, once per clone |
 
@@ -46,6 +47,7 @@ One fact has one owner. Link to it, do not copy it.
 - Scripts and git hooks are POSIX `sh`. No Node in the repository.
 - No custom skill or agent definition files in the repository.
 - Never push to `main`. Squash merge only, under the [merge rule](docs/workflow.md#merge-rule).
+- Never push a `v*` tag without the maintainer's approval: it publishes a [release](CONTRIBUTING.md#making-a-release).
 - The agent that wrote a pull request never merges it: the maintainer merges, or the orchestrator they delegate to.
 - Replies to the maintainer are in French.
 - Commit, pull request and issue text describe the change only: no attribution trailers, no mention of the tools used to write it.

@@ -380,21 +380,113 @@ for package in android.util.Log androidx.annotation.IntRange; do
     fails "import $package" "$domain/Model.kt:2: core/domain must not import ${package%%.*}"
 done
 
-# All three tree checks
+# kotlin-rules.sh
+
+new_root
+# Accepted: the rules in comments and strings, operators that look alike,
+# runBlocking in tests, and @Suppress with its reason.
+file "$screen" \
+    '/**' \
+    ' * Never write name!!, GlobalScope or runBlocking { }, nor @Suppress("x").' \
+    ' */' \
+    '// name!! and @Suppress("x")' \
+    'val a = "!! GlobalScope runBlocking @Suppress(\"x\") ${name} !!"' \
+    'val b = """' \
+    '    !! runBlocking ${count} !!' \
+    '""" /* !! */' \
+    'val c = x != y || x !== y || !done || !(!done) || x !in all || x !is String' \
+    "val d = '!'" \
+    'val e = runBlockingCount + GlobalScopeName' \
+    'fun `waits!! runBlocking`() = Unit' \
+    'import kotlin.Suppress' \
+    'val words = listOf("Suppress", "(", "GlobalScope", "runBlocking")' \
+    'val bang = "!"' \
+    '!done' \
+    'val i = !"!".isEmpty()' \
+    '@Suppress("MagicNumber") // The bounds of the formula.' \
+    'val f = 1' \
+    '// The platform returns a raw list.' \
+    '@Suppress("UNCHECKED_CAST")' \
+    'val g = 2' \
+    '/*' \
+    ' * The generated name is not ours.' \
+    ' */' \
+    '@file:Suppress("ktlint:standard:filename")' \
+    '    /** Kept for the framework. */' \
+    '    @kotlin.Suppress("unused")' \
+    'fun h(@Suppress("UNUSED_PARAMETER") /* Signature of the callback. */ unused: Int) = Unit'
+for folder in test androidTest testDebug; do
+    file "feature/day/src/$folder/kotlin/demo/DayTest.kt" \
+        'fun t() = runBlocking { GlobalScope.launch { name!! } }'
+done
+run_check kotlin-rules
+passes 'accepted Kotlin'
+
+# <line>|<reason>|<code>, where \n separates lines.
+while IFS='|' read -r line reason code; do
+    new_root
+    file "$screen" "$(printf '%b' "$code")"
+    run_check kotlin-rules
+    fails "'$code'" "$screen:$line: $reason"
+done << 'EOF'
+1|!!|val a = name!!
+1|!!|val a = name!!.length
+1|!!|val a = map[key]!!
+1|!!|val a = load()!!
+1|!!|val a = """say "hi"""" + name!!
+1|!!|val a = """"quoted""""" + name!!
+1|!!|val a = x!!!=y
+1|!!|val a = x!!==y
+1|!!|val a = "${name!!}"
+1|!!|val a = "${names.first { it!!.isEmpty() }}"
+1|!!|val a = "${"${name!!}"}"
+3|!!|val a = """\n  // not a comment\n""" + name!!
+2|!!|val a = load()\n    .name!!
+1|GlobalScope|fun a() = GlobalScope.launch { }
+1|GlobalScope|import kotlinx.coroutines.GlobalScope
+1|GlobalScope|val a = kotlinx.coroutines.GlobalScope
+1|runBlocking|fun a() = runBlocking { }
+1|runBlocking|import kotlinx.coroutines.runBlocking
+1|runBlocking|val a = "${runBlocking { 1 }}"
+1|@Suppress without a reason|@Suppress("unused")\nval a = 1
+1|@Suppress without a reason|@file:Suppress("unused")
+1|@Suppress without a reason|@kotlin.Suppress("unused") val a = 1
+3|@Suppress without a reason|// Too far.\n\n@Suppress("unused")\nval a = 1
+3|@Suppress without a reason|// About a.\nval a = 1\n@Suppress("unused")\nval b = 2
+2|@Suppress without a reason|val a = 1 // About a.\n@Suppress("unused")\nval b = 2
+2|@Suppress without a reason|//\n@Suppress("unused")\nval a = 1
+1|@Suppress without a reason|@Suppress("unused") // ----\nval a = 1
+1|@Suppress without a reason|@Suppress("//not a comment")\nval a = 1
+1|@Suppress without a reason|@Suppress("unused")\n// Below is too late.\nval a = 1
+EOF
+
+new_root
+file "$screen" 'val a = x!!!=y'
+run_check kotlin-rules
+[ "$output" = "$screen:1: !!: handle the null" ] || report 'a run of ! should be reported once'
+
+new_root
+file app/build.gradle.kts '@Suppress("UnstableApiUsage")' 'val a = 1'
+file feature/day/src/test/kotlin/demo/DayTest.kt 'val a = 1' '@Suppress("unused")' 'val b = 2'
+run_check kotlin-rules
+fails 'a build script' 'app/build.gradle.kts:1: @Suppress without a reason'
+fails 'a test' 'DayTest.kt:2: @Suppress without a reason'
+
+# All tree checks
 
 new_root
 for folder in build .gradle .git .claude/worktrees/x; do
     file "$folder/feature/day/src/main/kotlin/Bad.kt" 'val gap = 12.dp'
     sized "$folder/core/domain/Big.kt" 400
-    file "$folder/core/domain/Model.kt" 'import android.util.Log'
+    file "$folder/core/domain/Model.kt" 'import android.util.Log' 'val a = name!!'
     file "$folder/feature/day/build.gradle.kts" 'implementation(project(":core:data"))'
 done
-for check in design-values file-sizes module-boundaries; do
+for check in design-values file-sizes module-boundaries kotlin-rules; do
     run_check "$check"
     passes "$check on ignored folders"
 done
 root="$root/nowhere"
-for check in design-values file-sizes module-boundaries; do
+for check in design-values file-sizes module-boundaries kotlin-rules; do
     run_check "$check"
     fails "$check on a missing root" 'not a directory'
 done
@@ -504,17 +596,19 @@ cp -R "$repo/.githooks" "$root/.githooks"
 cp -R "$repo/scripts/checks" "$root/scripts/checks"
 file "$screen" 'val gap = 12.dp'
 sized "$domain/Big.kt" 301
+file "$domain/Name.kt" 'val a = name!!'
 module feature/day '    implementation(projects.core.data)'
 git -C "$root" add -A
 pre_commit() { run "$root" "$shell" .githooks/pre-commit; }
 
 pre_commit
-for text in "$screen:1: hard-coded dimension" "$domain/Big.kt:301:" 'must not depend on :core:data'; do
-    fails 'pre-commit on three violations' "$text"
+for text in "$screen:1: hard-coded dimension" "$domain/Big.kt:301:" 'must not depend on :core:data' \
+    "$domain/Name.kt:1: !!"; do
+    fails 'pre-commit on four violations' "$text"
 done
 # A fix that is not staged does not count.
 file "$screen" 'val gap = LowCalcTheme.spacing.md'
-rm "$root/$domain/Big.kt" "$root/feature/day/build.gradle.kts"
+rm "$root/$domain/Big.kt" "$root/$domain/Name.kt" "$root/feature/day/build.gradle.kts"
 pre_commit
 fails 'pre-commit before staging the fix' "$screen:1: hard-coded dimension"
 git -C "$root" add -A

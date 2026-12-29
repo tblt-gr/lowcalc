@@ -24,8 +24,9 @@ find_files() {
     sed 's|^\./||' "$tmp/found" > "$tmp/files"
 }
 
-# tokenize <Kotlin file>: write its tokens into $tmp/tokens.
-tokenize() { awk -f "$lib/kotlin-tokens.awk" < "$1" > "$tmp/tokens"; }
+# tokenize <Kotlin file> [all]: write its tokens into $tmp/tokens. With "all",
+# also those of string templates, and a "c" token on each commented line.
+tokenize() { awk -v all="${2:+1}" -f "$lib/kotlin-tokens.awk" < "$1" > "$tmp/tokens"; }
 
 # finish: print the violations and exit with the verdict.
 finish() {

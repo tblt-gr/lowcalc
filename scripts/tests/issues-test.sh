@@ -318,13 +318,13 @@ issue_forms_set_no_area_label() {
     expect 'area labels in forms' '' "$(grep -rn 'area:' "$repo/.github/ISSUE_TEMPLATE" || true)"
 }
 
-dry_run_lists_the_ten_sprint_1_tickets_and_writes_nothing() {
+dry_run_lists_the_sprint_1_tickets_and_writes_nothing() {
     new_fixture
     rm -rf "$sprint"
     cp -R "$repo/docs/specs/issues/sprint1" "$sprint"
     output=$(publish 1 --dry)
-    expect 'tickets' 10 "$(printf '%s\n' "$output" | grep -c '^would create: ')"
-    for code in $codes; do
+    expect 'tickets' 11 "$(printf '%s\n' "$output" | grep -c '^would create: ')"
+    for code in $codes QLT-006; do
         printf '%s\n' "$output" | grep -q "^would create: $code - "
     done
     only_read_calls
@@ -348,7 +348,7 @@ run() {
 
 expect 'gh used by the tests' "$work/bin/gh" "$(command -v gh)"
 
-run dry_run_lists_the_ten_sprint_1_tickets_and_writes_nothing
+run dry_run_lists_the_sprint_1_tickets_and_writes_nothing
 run published_tickets_are_not_created_again
 run other_issues_do_not_block_publishing
 run publishing_twice_creates_nothing_the_second_time
