@@ -43,7 +43,7 @@ Button "Enregistrer". Errors appear under their field, after a first attempt to 
 
 Non-blocking warning under the energy when `energyMismatch` answers: "L’énergie ne correspond pas aux macros (environ {n} kcal). L’alcool peut l’expliquer." Saving stays possible.
 
-Locked base (`isBaseLocked`): the choice is disabled, with "Un repas utilise cet aliment : sa base ne change plus, sinon « 30 g » deviendrait « 30 pièces »." and a button "Créer une copie". The copy is a new, unsaved food: same values, name "{nom} (copie)", no barcode, free base. The original is untouched.
+Locked base (`isBaseLocked`): the choice is disabled, with "Un repas utilise cet aliment : sa base ne change plus, sinon « 30 g » deviendrait « 30 pièces »." and a button "Créer une copie". The copy is a new, unsaved food: same values, name "{nom} (copie)", no barcode, origin `MANUAL`, free base. The original is untouched.
 
 A barcode is shown read-only ("Code-barres {code}"). `BarcodeTaken`: "Ce code-barres est déjà celui de « {nom} »." with "Ouvrir", or, if that food is archived, "Restaurer", which restores it and opens it.
 

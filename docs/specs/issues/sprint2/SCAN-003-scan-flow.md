@@ -27,7 +27,7 @@ The new food form shows "Scanner le code-barres" first, above the name. Once a c
 | A food has this barcode | It opens. No network |
 | That food is archived | Sheet "« {nom} » est archivé", "Le restaurer ?", "Annuler" / "Restaurer" |
 | Unknown code | "Recherche du produit…" with "Annuler", which stops the request |
-| Found | Form prefilled with name, base and values; nothing is saved before "Enregistrer"; no free sugar choice |
+| Found | Form prefilled with name, base and values; nothing is saved before "Enregistrer"; no free sugar choice; saved with origin `OFF` |
 | `NotFound` | Empty form with the code and "Ce produit n’est pas dans Open Food Facts. Remplis la fiche à la main." |
 | `Offline` | the same, "Pas de réseau. Remplis la fiche à la main." |
 | `TimedOut` | "Open Food Facts n’a pas répondu à temps. Remplis la fiche à la main." |
