@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -42,24 +43,27 @@ internal fun SettingsScreen(
         ) {
             SectionLabel(text = stringResource(R.string.settings_theme))
             SurfaceCard {
-                IconChoice<ThemeMode?>(
+                IconChoice(
                     options = ThemeMode.entries.map { themeOption(it) },
                     selected = ready?.themeMode,
-                    onSelect = { mode -> mode?.let(onSelectTheme) },
+                    onSelect = onSelectTheme,
                 )
             }
-            if (ready?.saveFailed == true) {
-                Text(
-                    text = stringResource(R.string.settings_theme_not_saved),
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(top = LowCalcTheme.spacing.xs)
-                            .semantics { liveRegion = LiveRegionMode.Polite },
-                    color = LowCalcTheme.colors.textPrimary,
-                    textAlign = TextAlign.Center,
-                    style = LowCalcTheme.typography.caption,
-                )
+            if (ready != null && ready.saveFailures > 0) {
+                // A screen reader announces the message when it appears: each failure makes a new one.
+                key(ready.saveFailures) {
+                    Text(
+                        text = stringResource(R.string.settings_theme_not_saved),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(top = LowCalcTheme.spacing.xs)
+                                .semantics { liveRegion = LiveRegionMode.Polite },
+                        color = LowCalcTheme.colors.textPrimary,
+                        textAlign = TextAlign.Center,
+                        style = LowCalcTheme.typography.caption,
+                    )
+                }
             }
             Text(
                 text = stringResource(R.string.settings_version, versionName),
@@ -73,7 +77,7 @@ internal fun SettingsScreen(
 }
 
 @Composable
-private fun themeOption(mode: ThemeMode): IconOption<ThemeMode?> =
+private fun themeOption(mode: ThemeMode): IconOption<ThemeMode> =
     when (mode) {
         ThemeMode.SYSTEM -> {
             IconOption(mode, DesignR.drawable.ic_monitor_smartphone, stringResource(R.string.settings_theme_system))

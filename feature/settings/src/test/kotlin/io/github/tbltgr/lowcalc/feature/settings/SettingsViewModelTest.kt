@@ -7,12 +7,14 @@ import io.github.tbltgr.lowcalc.core.domain.settings.ThemeMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -89,7 +91,7 @@ class SettingsViewModelTest {
 
             viewModel.selectTheme(ThemeMode.DARK)
 
-            assertEquals(SettingsUiState.Ready(ThemeMode.SYSTEM, saveFailed = true), viewModel.state.value)
+            assertEquals(SettingsUiState.Ready(ThemeMode.SYSTEM, saveFailures = 1), viewModel.state.value)
             assertEquals(
                 "disk is full",
                 ShadowLog
@@ -108,6 +110,40 @@ class SettingsViewModelTest {
             repository.writeFailure = null
 
             viewModel.selectTheme(ThemeMode.LIGHT)
+
+            assertEquals(SettingsUiState.Ready(ThemeMode.LIGHT), viewModel.state.value)
+        }
+
+    @Test
+    fun eachFailureInARowIsCounted() =
+        runTest(UnconfinedTestDispatcher()) {
+            val viewModel = readyViewModel(backgroundScope)
+            repository.writeFailure = SQLException("disk is full")
+
+            repeat(2) { viewModel.selectTheme(ThemeMode.DARK) }
+
+            assertEquals(SettingsUiState.Ready(ThemeMode.SYSTEM, saveFailures = 2), viewModel.state.value)
+        }
+
+    @Test
+    fun aWriteThatSucceedsAfterAFailedOneClearsTheFailure() =
+        runTest(UnconfinedTestDispatcher()) {
+            repository.stored.value = ThemeMode.SYSTEM
+            val failingFirst =
+                object : ProfileRepository by repository {
+                    override suspend fun setThemeMode(mode: ThemeMode) {
+                        delay(WRITE_MILLIS)
+                        if (mode == ThemeMode.DARK) throw SQLException("disk is full")
+                        delay(WRITE_MILLIS)
+                        repository.setThemeMode(mode)
+                    }
+                }
+            val viewModel = SettingsViewModel(failingFirst)
+            viewModel.state.launchIn(backgroundScope)
+
+            viewModel.selectTheme(ThemeMode.DARK)
+            viewModel.selectTheme(ThemeMode.LIGHT)
+            advanceUntilIdle()
 
             assertEquals(SettingsUiState.Ready(ThemeMode.LIGHT), viewModel.state.value)
         }
@@ -154,5 +190,6 @@ class SettingsViewModelTest {
 
     private companion object {
         const val TAG = "SettingsViewModel"
+        const val WRITE_MILLIS = 10L
     }
 }

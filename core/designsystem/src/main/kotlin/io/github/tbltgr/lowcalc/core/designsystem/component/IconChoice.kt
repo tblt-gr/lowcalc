@@ -30,12 +30,12 @@ data class IconOption<T>(
 
 /**
  * A choice of how things are displayed, among a few options side by side. The chosen one is
- * marked by its colour alone, with no line, fill or border.
+ * marked by its colour alone, with no line, fill or border. None is while [selected] is null.
  */
 @Composable
 fun <T> IconChoice(
     options: List<IconOption<T>>,
-    selected: T,
+    selected: T?,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {

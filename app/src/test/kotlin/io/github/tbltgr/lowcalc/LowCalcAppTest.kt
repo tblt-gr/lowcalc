@@ -28,6 +28,7 @@ import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_QUALIFIERS
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_SDK
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -189,6 +190,10 @@ class LowCalcAppTest {
         message.assertIsDisplayed()
         message.assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
         compose.onNodeWithText("Appareil").assertIsSelected()
+        // A screen reader announces the message when its node appears: each failure needs a new one.
+        val first = message.fetchSemanticsNode().id
+        compose.onNodeWithText("Sombre").performClick()
+        assertNotEquals(first, message.fetchSemanticsNode().id)
         repository.writeFailure = null
         compose.onNodeWithText("Sombre").performClick()
         message.assertDoesNotExist()
@@ -226,5 +231,10 @@ class LowCalcAppTest {
         show()
 
         compose.onAllNodes(isTab).assertCountEquals(Tab.entries.size)
+        listOf("Journée", "Repas", "Aliments", "Réglages").forEach { label ->
+            val config = compose.tab(label).fetchSemanticsNode().config
+            assertEquals(listOf(label), config[SemanticsProperties.Text].map { it.text })
+            assertFalse(SemanticsProperties.ContentDescription in config)
+        }
     }
 }

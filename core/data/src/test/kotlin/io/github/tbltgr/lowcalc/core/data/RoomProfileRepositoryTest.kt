@@ -7,10 +7,14 @@ import androidx.sqlite.SQLiteException
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import app.cash.turbine.test
 import io.github.tbltgr.lowcalc.core.data.db.LowCalcDatabase
+import io.github.tbltgr.lowcalc.core.data.db.ProfileDao
+import io.github.tbltgr.lowcalc.core.data.db.ProfileEntity
 import io.github.tbltgr.lowcalc.core.domain.goal.BodyProfile
 import io.github.tbltgr.lowcalc.core.domain.settings.ThemeMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -80,6 +84,19 @@ class RoomProfileRepositoryTest {
                 repository.setThemeMode(ThemeMode.DARK)
                 assertEquals(ThemeMode.DARK, awaitItem())
             }
+        }
+
+    // Room notifies after any write of the row, and may group two of them: the rows are given here.
+    @Test
+    fun aThemeWriteIsNotABodyChange() =
+        runTest {
+            val row = ProfileEntity(1, BODY.weightKg, BODY.bodyFat, BODY.targetBodyFat, BODY.activity, "SYSTEM")
+            val dao =
+                object : ProfileDao by database.profileDao() {
+                    override fun profile() = flowOf(row, row.copy(themeMode = "DARK"))
+                }
+
+            assertEquals(listOf(BODY), RoomProfileRepository(dao).body.toList())
         }
 
     @Test

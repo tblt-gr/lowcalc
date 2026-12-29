@@ -7,7 +7,9 @@
 # the messages written by git only Revert "..." is accepted, no CI skip marker
 # is, and "#" does not start a comment. Without it:
 #
-# - Git comment lines and everything after the scissors line are ignored.
+# - Git comment lines and everything after the scissors line are ignored. They start
+#   with "#", or with COMMIT_COMMENT, which the hook takes from the git settings.
+# - The message is the subject line only. Those written by git keep their body.
 # - Messages written by git are accepted: merges, reverts, fixup!, squash! and
 #   amend!. No message may hold a Co-Authored-By line.
 # - The " (#12)" suffix of a squash merge is not counted in the 72 characters.
@@ -15,6 +17,7 @@
 #   Dependabot does not shorten package names.
 set -eu
 export LC_ALL=C
+export COMMIT_COMMENT="${COMMIT_COMMENT:-#}"
 
 case $#:${1:-} in
     0:) title_only=0 ;;
@@ -34,8 +37,11 @@ exec awk -v title_only="$title_only" '
     function check(title,    subject, characters) {
         if (title_only && tolower(title) ~ /\[(skip ci|ci skip|no ci|skip actions|actions skip)\]/)
             bad("CI skip marker, the commit on main would not be checked")
-        if (title ~ /^Revert "/) return
-        if (!title_only && title ~ /^(Merge (branch|branches|remote-tracking branch|pull request|tag|commit) |Reapply "|(fixup|squash|amend)! )/) return
+        if (title ~ /^Revert "/ ||
+            !title_only && title ~ /^(Merge (branch|branches|remote-tracking branch|pull request|tag|commit) |Reapply "|(fixup|squash|amend)! )/) {
+            written_by_git = 1
+            return
+        }
         sub(/ \(#[0-9]+\)$/, "", title)
         if (title !~ /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._\/-]+\))?!?: [^ ]/) {
             bad("not a Conventional Commits subject, type(scope): subject")
@@ -52,11 +58,14 @@ exec awk -v title_only="$title_only" '
             bad("first line has " length(characters) " characters, 72 at most")
     }
 
-    !title_only && /^# -+ >8 -+/ { exit }
-    !title_only && /^#/ { next }
+    !title_only && index($0, ENVIRON["COMMIT_COMMENT"]) == 1 {
+        if (substr($0, length(ENVIRON["COMMIT_COMMENT"]) + 1) ~ /^ -+ >8 -+/) exit
+        next
+    }
     { sub(/\r$/, "") }
     tolower($0) ~ /^[ \t]*co-authored-by[ \t]*:/ { bad("Co-Authored-By lines are not allowed") }
-    !seen && /[^ \t]/ { seen = 1; check($0) }
+    !seen && /[^ \t]/ { seen = 1; check($0); next }
+    /[^ \t]/ && !written_by_git && !body { body = 1; bad("body, the message is the subject line only") }
     END {
         if (!seen) { print "commit-message:1: empty message"; failed = 1 }
         exit failed

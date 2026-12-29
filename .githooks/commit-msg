@@ -2,4 +2,8 @@
 # Git passes the file that holds the message.
 set -eu
 
-exec sh "$(dirname -- "$0")/../scripts/checks/commit-message.sh" < "$1"
+# The last of the two settings wins. With "auto", git takes "#" unless the message holds one.
+comment=$(git config --get-regexp '^core\.comment(char|string)$' | tail -n 1 | cut -d ' ' -f 2-)
+[ "$comment" != auto ] || comment=''
+
+COMMIT_COMMENT=$comment exec sh "$(dirname -- "$0")/../scripts/checks/commit-message.sh" < "$1"

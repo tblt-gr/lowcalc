@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -25,7 +26,8 @@ sealed interface SettingsUiState {
 
     data class Ready(
         val themeMode: ThemeMode,
-        val saveFailed: Boolean = false,
+        /** Failed writes since the last one that succeeded. */
+        val saveFailures: Int = 0,
     ) : SettingsUiState
 
     /** The app module says so in place of the tabs. */
@@ -38,11 +40,11 @@ class SettingsViewModel
     constructor(
         private val repository: ProfileRepository,
     ) : ViewModel() {
-        private val saveFailed = MutableStateFlow(false)
+        private val saveFailures = MutableStateFlow(0)
 
         val state: StateFlow<SettingsUiState> =
             repository.themeMode
-                .combine<ThemeMode, Boolean, SettingsUiState>(saveFailed, SettingsUiState::Ready)
+                .combine<ThemeMode, Int, SettingsUiState>(saveFailures, SettingsUiState::Ready)
                 .catch { cause ->
                     Log.e(TAG, "The stored theme cannot be read", cause)
                     emit(SettingsUiState.Unreadable)
@@ -56,10 +58,10 @@ class SettingsViewModel
             viewModelScope.launch {
                 try {
                     repository.setThemeMode(mode)
-                    saveFailed.value = false
+                    saveFailures.value = 0
                 } catch (cause: SQLException) {
                     Log.e(TAG, "The chosen theme cannot be saved", cause)
-                    saveFailed.value = true
+                    saveFailures.update { it + 1 }
                 }
             }
         }
