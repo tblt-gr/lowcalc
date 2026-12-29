@@ -10,6 +10,8 @@ plugins {
     alias(libs.plugins.room3) apply false
     alias(libs.plugins.roborazzi) apply false
     alias(libs.plugins.spotless)
+    // Loads build-logic here too, so that its version constraints cover the plugins above.
+    id("lowcalc.jvm.library") apply false
 }
 
 val ktlintVersion = libs.versions.ktlint.get()

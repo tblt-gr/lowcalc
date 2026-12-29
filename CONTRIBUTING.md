@@ -110,6 +110,8 @@ A module gets screenshot tests by applying `lowcalc.android.screenshot` after it
 
 `check`, `build` and `dependency-submission` restore the latest Gradle cache, and only a successful `check` on `main` saves one. To start from nothing, run `gh cache delete --all`.
 
+The build tools bring some vulnerable libraries: the `patched-build` bundle of [the version catalog](gradle/libs.versions.toml) raises them. `build-logic` covers the plugin classpaths, its conventions cover `ksp` and Lint. Remove an entry, and its version, once the tools bring a patched version by themselves.
+
 A failure that the change cannot explain, such as a download error, is handled with "Re-run failed jobs".
 
 To try the app of a pull request, download `lowcalc-debug-apk` from the summary of its last CI run, or with `gh run download <run id> -n lowcalc-debug-apk`. It is kept 14 days. An APK built from a fork runs the contributor's code and can read the data of an installed debug build, so install it only after reading the diff.
