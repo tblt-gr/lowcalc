@@ -39,7 +39,7 @@ DOM-001, for `BodyProfile`.
 - [ ] A theme value `"SEPIA"` written in SQL reads as `SYSTEM`; an incomplete body reads as `null`.
 - [ ] `SchemaTest` uses `MigrationTestHelper` of `room3-testing`: `core/data/schemas/.../1.json` exists and a database created from it opens with Room.
 - [ ] Room 3 (`androidx.room3`) with KSP and its Gradle plugin exports the schema to `core/data/schemas`, which is committed.
-- [ ] The driver is `AndroidSQLiteDriver`; if it does not work with Room 3, `BundledSQLiteDriver` is used and an ADR records why.
+- [ ] The driver is `BundledSQLiteDriver`, and an ADR records why. A damaged database file makes reads fail and is not deleted or emptied. Commits are written with `synchronous = FULL`.
 - [ ] Each write is one transaction that inserts the default row if absent, then updates only its own columns.
 - [ ] `./gradlew :core:data:testDebugUnitTest` and `sh scripts/check.sh` pass.
 

@@ -5,3 +5,4 @@ One file per decision that is costly to reverse, named `NNNN-title.md`, with: st
 | Record | Status |
 |---|---|
 | [0001: native Android stack](0001-native-android-stack.md) | accepted |
+| [0002: bundled SQLite](0002-bundled-sqlite.md) | accepted |
