@@ -31,7 +31,7 @@ QLT-001.
 - [ ] `CONTRIBUTING.md` no longer marks the CI gate as future.
 - [ ] The README shows a CI status badge for `ci.yml` on `main`, linking to its runs.
 - [ ] On the pull request, `CI gate` is green and the APK can be downloaded.
-- [ ] After merge and with the maintainer's approval: `gh api repos/tblt-gr/lowcalc/rulesets --method POST --input .github/rulesets/main.json`.
+- [ ] After merge and with the maintainer's approval, `.github/rulesets/main.json` is applied. An existing ruleset is updated by its id, `gh api repos/tblt-gr/lowcalc/rulesets/<id> --method PUT --input .github/rulesets/main.json`; without one, `POST` to `repos/tblt-gr/lowcalc/rulesets`.
 - [ ] A throwaway pull request adding `Color(0xFFFF0000)` in `feature/day` turns `check` and `CI gate` red and cannot be merged; it is then closed and its branch deleted.
 
 ## Business invariants
