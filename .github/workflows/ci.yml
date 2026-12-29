@@ -42,10 +42,32 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      # Writes the cache on main only. "basic" is the open source provider.
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      # "external": the cache is restored and saved by the steps below.
+      - &setup-gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          cache-provider: basic
+          cache-provider: external
+      # A change of dependencies starts from the previous cache instead of
+      # downloading everything again.
+      - &restore-gradle
+        id: gradle-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            /home/runner/.gradle/caches
+            /home/runner/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml', 'build-logic/**/*.kt') }}
+          # The last one takes over the entries of the former cache provider.
+          restore-keys: |
+            gradle-${{ runner.os }}-
+            setup-java-Linux-x64-gradle-
+      # The Android jars Robolectric downloads by itself, outside Gradle.
+      - id: robolectric-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/runner/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', 'build-logic/**/*.kt') }}
+          restore-keys: robolectric-${{ runner.os }}-
       - run: sh scripts/check.sh
       # The screenshots that differ, side by side with their reference.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -55,6 +77,23 @@ jobs:
           path: "**/build/outputs/roborazzi/"
           retention-days: 7
           if-no-files-found: ignore
+      # The daemon writes to the folders about to be saved.
+      - if: github.event_name == 'push'
+        run: ./gradlew --stop
+      # Only a successful run on main saves. The Robolectric entry may still
+      # lack jars: tests served from the build cache download none.
+      - if: github.event_name == 'push' && steps.gradle-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            /home/runner/.gradle/caches
+            /home/runner/.gradle/wrapper
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
+      - if: github.event_name == 'push' && steps.robolectric-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/runner/.m2/repository/org/robolectric
+          key: ${{ steps.robolectric-cache.outputs.cache-primary-key }}
 
   build:
     runs-on: ubuntu-26.04
@@ -67,11 +106,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      # The check job resolves more: leave the cache to it.
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-provider: basic
-          cache-read-only: true
+      # Restores only: the check job resolves more, so it alone saves.
+      - *setup-gradle
+      - *restore-gradle
       - run: ./gradlew :app:assembleDebug
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -127,10 +164,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - *restore-gradle
       - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          cache-provider: basic
-          cache-read-only: true
+          cache-provider: external
           validate-wrappers: true
           # The graph is only complete if Gradle resolves the dependencies anew.
           additional-arguments: --no-configuration-cache

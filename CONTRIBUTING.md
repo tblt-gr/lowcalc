@@ -105,6 +105,8 @@ A module gets screenshot tests by applying `lowcalc.android.screenshot` after it
 
 `dependencies` compares only what GitHub knows before the merge, such as the actions of the workflows. It does not see Gradle libraries, whose graph is submitted from `main` only: those are covered after the merge by Dependabot alerts on `main`. In review, check the advisories of a new library by hand.
 
+`check`, `build` and `dependency-submission` restore the latest Gradle cache, and only a successful `check` on `main` saves one. To start from nothing, run `gh cache delete --all`.
+
 A failure that the change cannot explain, such as a download error, is handled with "Re-run failed jobs".
 
 To try the app of a pull request, download `lowcalc-debug-apk` from the summary of its last CI run, or with `gh run download <run id> -n lowcalc-debug-apk`. It is kept 14 days. An APK built from a fork runs the contributor's code and can read the data of an installed debug build, so install it only after reading the diff.
