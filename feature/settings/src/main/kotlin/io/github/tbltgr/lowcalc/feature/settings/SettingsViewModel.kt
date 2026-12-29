@@ -54,6 +54,8 @@ class SettingsViewModel
 
         fun selectTheme(mode: ThemeMode) {
             viewModelScope.launch {
+                // A message already there is not announced again: it goes while the write runs.
+                saveFailed.value = false
                 try {
                     repository.setThemeMode(mode)
                     saveFailed.value = false

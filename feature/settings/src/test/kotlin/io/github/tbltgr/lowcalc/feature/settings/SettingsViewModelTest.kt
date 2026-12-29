@@ -7,12 +7,15 @@ import io.github.tbltgr.lowcalc.core.domain.settings.ThemeMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -112,6 +115,55 @@ class SettingsViewModelTest {
             assertEquals(SettingsUiState.Ready(ThemeMode.LIGHT), viewModel.state.value)
         }
 
+    // The message is announced when it appears: it has to go between two failures.
+    @Test
+    fun aSecondFailureInARowIsSaidAgain() =
+        runTest(UnconfinedTestDispatcher()) {
+            repository.stored.value = ThemeMode.SYSTEM
+            val full =
+                object : ProfileRepository by repository {
+                    override suspend fun setThemeMode(mode: ThemeMode) {
+                        delay(WRITE_MILLIS)
+                        throw SQLException("disk is full")
+                    }
+                }
+            val viewModel = SettingsViewModel(full)
+            val states = mutableListOf<SettingsUiState>()
+            viewModel.state.onEach { states += it }.launchIn(backgroundScope)
+
+            repeat(2) {
+                viewModel.selectTheme(ThemeMode.DARK)
+                advanceUntilIdle()
+            }
+
+            val stored = SettingsUiState.Ready(ThemeMode.SYSTEM)
+            val failed = stored.copy(saveFailed = true)
+            assertEquals(listOf(SettingsUiState.Loading, stored, failed, stored, failed), states)
+        }
+
+    @Test
+    fun aWriteThatSucceedsAfterAFailedOneClearsTheFailure() =
+        runTest(UnconfinedTestDispatcher()) {
+            repository.stored.value = ThemeMode.SYSTEM
+            val failingFirst =
+                object : ProfileRepository by repository {
+                    override suspend fun setThemeMode(mode: ThemeMode) {
+                        delay(WRITE_MILLIS)
+                        if (mode == ThemeMode.DARK) throw SQLException("disk is full")
+                        delay(WRITE_MILLIS)
+                        repository.setThemeMode(mode)
+                    }
+                }
+            val viewModel = SettingsViewModel(failingFirst)
+            viewModel.state.launchIn(backgroundScope)
+
+            viewModel.selectTheme(ThemeMode.DARK)
+            viewModel.selectTheme(ThemeMode.LIGHT)
+            advanceUntilIdle()
+
+            assertEquals(SettingsUiState.Ready(ThemeMode.LIGHT), viewModel.state.value)
+        }
+
     @Test
     fun anErrorThatIsNotTheDatabasesIsNotSwallowed() {
         repository.writeFailure = IllegalStateException("a bug")
@@ -154,5 +206,6 @@ class SettingsViewModelTest {
 
     private companion object {
         const val TAG = "SettingsViewModel"
+        const val WRITE_MILLIS = 10L
     }
 }
