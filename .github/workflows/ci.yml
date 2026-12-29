@@ -47,6 +47,14 @@ jobs:
         with:
           cache-provider: basic
       - run: sh scripts/check.sh
+      # The screenshots that differ, side by side with their reference.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: roborazzi-differences
+          path: "**/build/outputs/roborazzi/"
+          retention-days: 7
+          if-no-files-found: ignore
 
   build:
     runs-on: ubuntu-26.04

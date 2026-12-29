@@ -36,7 +36,7 @@ Shared building blocks live in [core/designsystem/component](../core/designsyste
 - Heights are minimums: text wraps and the component grows, nothing is truncated.
 - A screen title and a section name are headings for TalkBack.
 - A section name carries only the gap to what it names; the screen sets the space between sections.
-- A display choice is a row of equal options, icon above label, each tappable over its whole share of the width.
+- A display choice is a row of equal options, icon above label, each tappable over its whole share of the width. The options stack when a word would not fit its share.
 
 ## States and accessibility
 

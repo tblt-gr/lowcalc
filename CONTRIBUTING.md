@@ -78,7 +78,7 @@ What each module holds and may depend on is in [architecture](docs/architecture.
 
 ### Screenshot tests
 
-The reference images are in `src/test/screenshots/` of the module. `check` compares them with what the code renders now, and fails when any pixel differs. They are recorded and verified on Linux x86_64; another system may render them differently.
+The reference images are in `src/test/screenshots/` of the module. `check` compares them with what the code renders now, and fails when any pixel differs. The images are verified on Linux x86_64; another system may render them differently.
 
 | Command | What it does |
 |---|---|

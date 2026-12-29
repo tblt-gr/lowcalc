@@ -19,6 +19,11 @@ roborazzi {
     outputDir.set(layout.projectDirectory.dir("src/test/screenshots"))
 }
 
+// A test names its image only: the folder above is written here alone.
+tasks.withType<Test>().configureEach {
+    systemProperty("roborazzi.record.filePathStrategy", "relativePathFromRoborazziContextOutputDirectory")
+}
+
 dependencies {
     "testImplementation"(libs.findLibrary("junit").get())
     "testImplementation"(libs.findLibrary("robolectric").get())

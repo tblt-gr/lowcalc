@@ -33,7 +33,8 @@ fun ScreenHeader(
     ) {
         Text(
             text = title,
-            modifier = Modifier.weight(1f).semantics { heading() },
+            // On the title, not the row: one line stays where it is, several keep clear of the content.
+            modifier = Modifier.weight(1f).padding(vertical = LowCalcTheme.spacing.xs).semantics { heading() },
             color = LowCalcTheme.colors.textPrimary,
             style = LowCalcTheme.typography.title,
         )

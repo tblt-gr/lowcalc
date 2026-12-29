@@ -34,7 +34,7 @@ UI-001.
 - [ ] `IconChoiceTest` (Robolectric, SDK 37) was written first and failed. It shows that tapping "Clair" calls `onSelect` once, the chosen option is `selected` with the `RadioButton` role, and each option is at least 48 dp high.
 - [ ] The selected option of `IconChoice` uses `accent` with no line, fill or border; the others use `textSecondary`.
 - [ ] `SurfaceCard` has a `surface` fill, the surface radius, a 1 dp hairline and no shadow.
-- [ ] `ComponentScreenshotTest` renders all components on a 360 dp board in light, dark, and light with 200 % text, with a 0.5 % pixel tolerance.
+- [ ] `ComponentScreenshotTest` renders all components on a 360 dp board in light, dark, and light with 200 % text, and fails when any pixel differs.
 - [ ] `verifyRoborazziDebug` is part of `check`; `recordRoborazziDebug` records.
 - [ ] Changing `accent` by one shade makes `./gradlew :core:designsystem:verifyRoborazziDebug` fail; reverting makes it pass.
 - [ ] The images were reviewed against `docs/design.md`; no text is cut at 200 %.

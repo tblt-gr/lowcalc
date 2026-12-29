@@ -6,8 +6,8 @@ import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.robolectric.RuntimeEnvironment
 
-// A screenshot test runs on Robolectric with native graphics, on this SDK and this screen:
-// the images then do not depend on the machine.
+// A screenshot test runs on Robolectric with native graphics, on this SDK and this screen, so that
+// a developer's Linux x86_64 and CI render the same pixels.
 const val SCREENSHOT_SDK = 37
 const val SCREENSHOT_QUALIFIERS = "fr-rFR-w360dp-h800dp-notlong-notround-port-notnight-xhdpi"
 
@@ -15,8 +15,8 @@ private val Options =
     RoborazziOptions(
         compareOptions =
             RoborazziOptions.CompareOptions(
-                // Share of the pixels allowed to differ.
-                changeThreshold = 0.005f,
+                // No pixel may differ: a thin line or a lighter weight changes very few of them.
+                changeThreshold = 0f,
                 // Any change of a pixel counts, however slight: the default forgives a shade.
                 imageComparator = SimpleImageComparator(maxDistance = 0f),
             ),
@@ -29,5 +29,6 @@ fun captureScreenshot(
     content: @Composable () -> Unit,
 ) {
     RuntimeEnvironment.setFontScale(fontScale)
-    captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = Options, content = content)
+    // The convention plugin makes this path relative to the folder of the images.
+    captureRoboImage("$name.png", roborazziOptions = Options, content = content)
 }

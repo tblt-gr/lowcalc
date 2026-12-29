@@ -29,6 +29,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+private const val NARROW = "fr-rFR-w320dp-h800dp-notlong-notround-port-notnight-xhdpi"
+
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [SCREENSHOT_SDK], qualifiers = SCREENSHOT_QUALIFIERS)
@@ -36,7 +38,7 @@ class IconChoiceTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val labels = listOf("Appareil", "Clair", "Sombre")
+    private var labels = listOf("Appareil", "Clair", "Sombre")
     private val calls = mutableListOf<String>()
 
     @Test
@@ -109,6 +111,46 @@ class IconChoiceTest {
         RuntimeEnvironment.setFontScale(2f)
         show()
 
+        assertLabelsOnOneLine()
+        assertEquals("side by side", 1, labels.map { bounds(it).top }.distinct().size)
+    }
+
+    @Test
+    fun labelsStartOnOneLineWhenOneOfThemWraps() {
+        labels = listOf("Comme le téléphone", "Clair", "Sombre")
+        show()
+
+        val tops =
+            labels.map {
+                compose
+                    .onNodeWithText(it, useUnmergedTree = true)
+                    .fetchSemanticsNode()
+                    .boundsInRoot.top
+            }
+
+        assertEquals("$tops", 1, tops.distinct().size)
+    }
+
+    @Test
+    @Config(qualifiers = NARROW)
+    fun optionsStackWhenAWordDoesNotFitItsShare() {
+        RuntimeEnvironment.setFontScale(2f)
+        show(selected = "Clair")
+
+        assertLabelsOnOneLine()
+        val bounds = labels.map { bounds(it) }
+        val group = checkNotNull(compose.onNodeWithText("Clair").fetchSemanticsNode().parent)
+        assertEquals(true, SemanticsProperties.SelectableGroup in group.config)
+        bounds.zipWithNext().forEach { (upper, lower) -> assertEquals(upper.bottom, lower.top, 1f) }
+        bounds.forEach { assertEquals(group.boundsInRoot.width, it.width, 1f) }
+        compose.onNodeWithText("Clair").assertIsSelected()
+        compose.onNodeWithText("Sombre").assertHeightIsAtLeast(48.dp).performClick()
+        assertEquals(listOf("Sombre"), calls)
+    }
+
+    private fun bounds(label: String) = compose.onNodeWithText(label).fetchSemanticsNode().boundsInRoot
+
+    private fun assertLabelsOnOneLine() =
         labels.forEach { label ->
             val layouts = mutableListOf<TextLayoutResult>()
             compose
@@ -121,7 +163,6 @@ class IconChoiceTest {
             assertEquals("$label is cut at the bottom", false, layout.didOverflowHeight)
             assertEquals("$label is shortened", false, layout.isLineEllipsized(0))
         }
-    }
 
     // As on the settings screen: in a card, between the margins of the screen.
     private fun show(selected: String = "Appareil") {
