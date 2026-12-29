@@ -2,12 +2,12 @@
 
 ## Tickets
 
-Ticket format and codes are described in [docs/specs/issues](specs/issues/README.md). At the start of a sprint, the validated tickets are committed to its folder and published as issues. Only the current sprint has issues. Progress is read from the milestone of the sprint.
+A ticket is a GitHub issue: [tickets](tickets.md) says how it is written and which issues count. It is corrected by editing the issue, never in a comment.
 
 ## Life of a ticket
 
-1. **Read** the ticket, the documents it names and [the Definition of Done](../.github/DEFINITION_OF_DONE.md).
-2. **Check dependencies**: every ticket in `depends_on` is merged.
+1. **Read** the body of the ticket's issue, the documents it names and [the Definition of Done](../.github/DEFINITION_OF_DONE.md).
+2. **Check dependencies**: the issues of the tickets named under Dependencies are closed.
 3. **Branch** in your own git worktree, from an up-to-date `main`, named as in [CONTRIBUTING.md](../CONTRIBUTING.md#branches).
 4. **Test first**: write the test, run it, see it fail for the expected reason.
 5. **Code** what the ticket asks, nothing more.

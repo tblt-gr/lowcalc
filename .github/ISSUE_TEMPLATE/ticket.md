@@ -1,11 +1,7 @@
 ---
-id: CODE-000
-title: Short title
-sprint: 1
-release: v0.1.0
-order: 1
-area: docs
-depends_on: []
+name: Ticket (maintainer only)
+about: One unit of work for one pull request. To report a problem or propose a change, use the other forms.
+title: CODE-000 - Title
 ---
 
 ## Problem and scope

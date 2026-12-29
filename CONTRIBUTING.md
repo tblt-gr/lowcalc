@@ -39,9 +39,8 @@ An Android Studio install with those three packages works too.
 
 ```text
 .github/        CI, ruleset of main, ownership, templates, Definition of Done, Dependabot
-docs/           architecture, design, calculations, workflow, review, decisions
-docs/specs/     tickets
-scripts/        checks, CI gate, release, issue script and their tests
+docs/           architecture, design, calculations, workflow, tickets, review, decisions
+scripts/        checks, CI gate, release and their tests
 .githooks/      git hooks
 app/            application module
 core/           domain, data and design system modules
@@ -59,7 +58,6 @@ What each module holds and may depend on is in [architecture](docs/architecture.
 |---|---|---|
 | All checks, as CI runs them | `sh scripts/check.sh` | now |
 | Tests of the checks and hooks | `sh scripts/tests/checks-test.sh` | now |
-| Issue script | `sh scripts/tests/issues-test.sh` | now |
 | Release script and workflow | `sh scripts/tests/release-test.sh` | now |
 | Format, build, lint and tests | `./gradlew spotlessCheck check` | now |
 | CI gate on pull requests | `CI gate` status | now |
@@ -149,7 +147,7 @@ The title follows the commit rules, since it becomes the squash commit. Of the m
 
 ## Releases and versions
 
-- A release is a `vX.Y.Z` tag and an APK in a GitHub Release, signed with the permanent key from sprint 2 on. The releases planned are listed with the [tickets](docs/specs/issues/README.md#releases).
+- A release is a `vX.Y.Z` tag and an APK in a GitHub Release, signed with the permanent key from sprint 2 on. The releases planned are listed with the [tickets](docs/tickets.md#versions).
 - The application id is `io.github.tbltgr.lowcalc`. Test builds from pull requests carry the `.debug` suffix and install alongside a release.
 - `v0.1.0` is a test build signed with the shared debug key. It has the `.debug` id, so installing the APK of a pull request replaces it. Put no real data in it and uninstall it before installing the next one.
 - The permanent signing key is created before any real data is imported. Every later version uses it, or Android refuses the update: the release job refuses to publish a debug build of any version but 0.1.x. The maintainer keeps it, with an offline copy, and gives it to CI as secrets. It is never committed.

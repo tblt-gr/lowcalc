@@ -1,18 +1,17 @@
 # Orchestration
 
-One session, the orchestrator, hands out the tickets of a sprint to agents, checks their work and merges it. The maintainer starts it with one sentence, "Orchestrate the next wave", which delegates to it the merges and the publication of the issues. An agent that was given a ticket or a review does not orchestrate.
+One session, the orchestrator, hands out the tickets of a sprint to agents, checks their work and merges it. The maintainer starts it with one sentence, "Orchestrate the next wave", which delegates to it the merges. An agent that was given a ticket or a review does not orchestrate.
 
 Use a new session for each wave: a long conversation is read again at every step.
 
 ## Find what comes next
 
-Update `main`, read [AGENTS.md](../AGENTS.md) and [the workflow](workflow.md), then look at the open pull requests and the issues of the oldest open milestone, with their comments, the `README.md` of that sprint and the worktrees. Take the first case that applies:
+Update `main`, read [AGENTS.md](../AGENTS.md) and [the workflow](workflow.md), then look at the open pull requests, the description of the oldest open milestone, which gives the waves, its [tickets](tickets.md) with their comments, and the worktrees. Take the first case that applies:
 
 | State | Next step |
 |---|---|
 | Unfinished work of this sprint that does not wait for the maintainer: a pull request, a branch, a worktree, or a merged ticket, other than the release one, whose issue is still open | Finish it. Ask first if another session may still be on it. A worktree whose pull request is merged is only a leftover |
-| No open milestone, or no ticket of its sprint on `main` | Ask for the specification, write the tickets in waves, have them reviewed and merged |
-| Tickets without an issue | [Publish them](specs/issues/README.md#publishing-and-progress) |
+| No open milestone, or no ticket in it | Ask for the specification, write the tickets as [issues](tickets.md) in waves, and have them reviewed before any code starts. Publishing is public: the maintainer approves the list first |
 | A ticket other than the release one can start | Run its wave. A ticket that waits for the maintainer holds back only those that depend on it |
 | Only the release ticket is left | [End the sprint](#end-the-sprint) |
 
@@ -51,4 +50,4 @@ Stop at the end of the wave with one report of ten lines at most: merged, in pro
 
 ## Disturb the maintainer only for
 
-A release, a trial on a phone, the signing key, an SDK licence, a repository setting, or a change of the specification or the product. Group the questions and go on with what they do not block.
+A release, a trial on a phone, the signing key, the list of tickets to publish, an SDK licence, a repository setting, or a change of the specification or the product. Group the questions and go on with what they do not block.

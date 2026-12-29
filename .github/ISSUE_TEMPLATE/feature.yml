@@ -1,5 +1,5 @@
 name: Feature request
-description: Propose a change. Accepted requests become tickets in docs/specs/issues.
+description: Propose a change. Accepted requests become tickets, as described in docs/tickets.md.
 labels:
   - enhancement
 body:
