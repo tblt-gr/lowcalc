@@ -105,7 +105,7 @@ A module gets screenshot tests by applying `lowcalc.android.screenshot` after it
 
 `dependencies` compares only what GitHub knows before the merge, such as the actions of the workflows. It does not see Gradle libraries, whose graph is submitted from `main` only: those are covered after the merge by Dependabot alerts on `main`. In review, check the advisories of a new library by hand.
 
-Every job restores the latest Gradle cache, and only a successful `check` on `main` saves one. To start from nothing, rename the `gradle-` key prefix in `ci.yml` and remove the `setup-java-` fallback.
+`check`, `build` and `dependency-submission` restore the latest Gradle cache, and only a successful `check` on `main` saves one. To start from nothing, run `gh cache delete --all`.
 
 A failure that the change cannot explain, such as a download error, is handled with "Re-run failed jobs".
 

@@ -77,20 +77,11 @@ jobs:
           path: "**/build/outputs/roborazzi/"
           retention-days: 7
           if-no-files-found: ignore
-      # Lock files must not be copied. Past the limit, what Gradle rebuilds
-      # without the network is dropped, so that the entry cannot grow for ever.
-      - name: Tidy the Gradle home
-        run: |
-          ./gradlew --stop
-          cd /home/runner/.gradle
-          find caches -type f \( -name '*.lock' -o -name gc.properties \) -delete
-          if [ "$(du -sm caches | cut -f1)" -gt 5000 ]; then
-            rm -rf caches/build-cache-1 caches/jars-* caches/[0-9]*
-          fi
-          # A listing only: Robolectric's folder is absent when its tests come
-          # from the build cache.
-          du -shc caches/* wrapper /home/runner/.m2/repository/org/robolectric || true
-      # Only a successful run on main saves, so no entry is ever incomplete.
+      # The daemon writes to the folders about to be saved.
+      - if: github.event_name == 'push'
+        run: ./gradlew --stop
+      # Only a successful run on main saves. The Robolectric entry may still
+      # lack jars: tests served from the build cache download none.
       - if: github.event_name == 'push' && steps.gradle-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
