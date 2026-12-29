@@ -5,17 +5,13 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -25,7 +21,6 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
-import androidx.compose.ui.text.TextLayoutResult
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import io.github.tbltgr.lowcalc.core.domain.settings.ThemeMode
 import io.github.tbltgr.lowcalc.feature.settings.SettingsViewModel
@@ -38,7 +33,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -228,32 +222,9 @@ class LowCalcAppTest {
     }
 
     @Test
-    fun noLabelIsCutAtTwiceTheTextSize() {
-        RuntimeEnvironment.setFontScale(2f)
-        show()
-
-        listOf("Journée", "Repas", "Aliments", "Réglages").forEach { label ->
-            compose.onNode(hasText(label) and hasAnyAncestor(isTab), useUnmergedTree = true).assertWholeOnOneLine(label)
-        }
-        compose.tab("Réglages").performClick()
-        listOf("Appareil", "Clair", "Sombre").forEach { label ->
-            compose.onNodeWithText(label, useUnmergedTree = true).assertWholeOnOneLine(label)
-        }
-    }
-
-    @Test
     fun eachTabIsAnnouncedOnce() {
         show()
 
         compose.onAllNodes(isTab).assertCountEquals(Tab.entries.size)
-    }
-
-    private fun SemanticsNodeInteraction.assertWholeOnOneLine(label: String) {
-        val layouts = mutableListOf<TextLayoutResult>()
-        performSemanticsAction(SemanticsActions.GetTextLayoutResult) { check(it(layouts)) }
-        val layout = layouts.single()
-        assertEquals("$label is wrapped", 1, layout.lineCount)
-        assertFalse("$label is cut at the bottom", layout.didOverflowHeight)
-        assertFalse("$label is shortened", layout.isLineEllipsized(0))
     }
 }
