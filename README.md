@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/tblt-gr/lowcalc/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/tblt-gr/lowcalc/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://github.com/tblt-gr/lowcalc/releases"><img src="https://img.shields.io/github/v/release/tblt-gr/lowcalc?include_prereleases" alt="Latest release"></a>
   <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin"></a>
   <a href="https://developer.android.com/compose"><img src="https://img.shields.io/badge/Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white" alt="Jetpack Compose"></a>
   <a href="https://developer.android.com/about/versions/pie"><img src="https://img.shields.io/badge/Android-9%2B-3DDC84?logo=android&logoColor=white" alt="Android 9+"></a>
@@ -19,7 +20,7 @@
 <hr>
 
 <p align="center">
-  <a href="#status">Status</a> &bull; <a href="#features">Features</a> &bull; <a href="#privacy">Privacy</a> &bull;
+  <a href="#screenshots">Screenshots</a> &bull; <a href="#status">Status</a> &bull; <a href="#features">Features</a> &bull; <a href="#privacy">Privacy</a> &bull;
   <a href="#stack">Stack</a> &bull; <a href="#installation">Installation</a> &bull; <a href="#development">Development</a> &bull;
   <a href="#how-agents-work-on-this-repository">Agents</a> &bull; <a href="#documentation">Documentation</a> &bull; <a href="#license">License</a>
 </p>
@@ -28,9 +29,16 @@
 
 LowCalc shows at a glance whether the day fits the goal, and lets you adjust it in a few gestures. An unknown value stays unknown: it is never shown as zero.
 
+## Screenshots
+
+<p align="center">
+  <img src="app/src/test/screenshots/day_light.png" alt="Journée tab in the light theme, with nothing tracked yet" width="260">
+  <img src="app/src/test/screenshots/settings_dark.png" alt="Réglages tab in the dark theme, with the theme choice" width="260">
+</p>
+
 ## Status
 
-Early development, with no installable version yet: see the [milestone `v0.1.0`](https://github.com/tblt-gr/lowcalc/milestone/1).
+Early development. `v0.1.0` is a test build with the four tabs and the theme choice: nothing can be tracked yet. Put no real data in it, and uninstall it before installing the next version ([why](CONTRIBUTING.md#releases-and-versions)).
 
 ## Features
 
