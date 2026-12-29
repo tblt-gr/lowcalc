@@ -124,6 +124,54 @@ done << EOF
 3|Co-Authored-By|Merge branch x\n\nCo-authored-by: A
 EOF
 
+# commit-message.sh --title: a pull request title, which becomes the commit on main.
+
+# pr_title <title>
+pr_title() {
+    status=0
+    output=$(printf '%s\n' "$1" | "$shell" "$repo/scripts/checks/commit-message.sh" --title 2>&1) || status=$?
+}
+
+while IFS= read -r text; do
+    pr_title "$text"
+    passes "title '$text'"
+done << EOF
+feat(day): add recap card
+$a72
+Revert "feat: add a very long subject that is quoted by git, whatever its length"
+chore(deps): bump io.github.takahirom.roborazzi:roborazzi-compose from 1.84.0 to 1.85.0
+docs: explain why CI may skip a job
+EOF
+
+while IFS='|' read -r reason text; do
+    pr_title "$text"
+    fails "title '$text'" "commit-message:1: $reason"
+done << EOF
+not a Conventional Commits|fixup! feat: add stuff
+not a Conventional Commits|squash! feat: add stuff
+not a Conventional Commits|amend! feat: add stuff
+not a Conventional Commits|Merge branch 'main' into feat/DOM-001-targets
+not a Conventional Commits|Merge remote-tracking branch 'origin/main'
+not a Conventional Commits|Merge pull request #3 from a/b
+not a Conventional Commits|Reapply "feat: add stuff"
+not a Conventional Commits|# feat: add stuff
+empty message|
+CI skip marker|feat: add stuff [skip ci]
+CI skip marker|feat: add stuff [ci skip]
+CI skip marker|feat: add stuff [no ci]
+CI skip marker|feat: add [skip actions] stuff
+CI skip marker|feat: add stuff [actions skip]
+CI skip marker|feat: add stuff [Skip CI] (#12)
+CI skip marker|Revert "feat: add stuff [skip ci]"
+EOF
+
+status=0
+output=$("$shell" "$repo/scripts/checks/commit-message.sh" --titel < /dev/null 2>&1) || status=$?
+case $status:$output in
+    2:*usage*) ;;
+    *) report 'an unknown option should be refused' ;;
+esac
+
 # design-values.sh
 
 new_root
