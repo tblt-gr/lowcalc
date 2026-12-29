@@ -110,7 +110,7 @@ A module gets screenshot tests by applying `lowcalc.android.screenshot` after it
 
 `check`, `build` and `dependency-submission` restore the latest Gradle cache, and only a successful `check` on `main` saves one. To start from nothing, run `gh cache delete --all`.
 
-The build tools bring some vulnerable libraries: the `patched-build` bundle of [the version catalog](gradle/libs.versions.toml) raises them. `build-logic` covers the plugin classpaths, its conventions cover `ksp` and Lint. Remove an entry, and its version, once the tools bring a patched version by themselves.
+The build tools bring some vulnerable libraries: the `patched-build` bundle of [the version catalog](gradle/libs.versions.toml) raises them. `build-logic` covers the plugin classpaths, its conventions cover `ksp` and Lint. A constraint is dropped, with its version, once the Android Gradle Plugin, or another tool that brings the library, brings that version itself.
 
 A failure that the change cannot explain, such as a download error, is handled with "Re-run failed jobs".
 
