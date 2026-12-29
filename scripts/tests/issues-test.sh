@@ -330,6 +330,46 @@ dry_run_lists_the_sprint_1_tickets_and_writes_nothing() {
     only_read_calls
 }
 
+dry_run_lists_the_sprint_2_tickets_and_writes_nothing() {
+    new_fixture
+    cp -R "$repo/docs/specs/issues/sprint2" "$fixture/docs/specs/issues/sprint2"
+    output=$(publish 2 --dry)
+    expected='FOOD-001 UI-004 SCAN-001 QLT-009 DAT-002 MEAL-001 ARC-002 DAT-003 SCAN-002
+        FOOD-002 FOOD-003 MEAL-002 BAK-001 SCAN-003 SET-001 QLT-004 MEAL-003 FOOD-004 QLT-005'
+    # shellcheck disable=SC2086
+    expect 'tickets in order' "$(printf '%s ' $expected)" "$(printf '%s\n' "$output" |
+        sed -n 's/^would create: \([A-Z]*-[0-9]*\) - .*/\1/p' | tr '\n' ' ')"
+    printf '%s\n' "$output" | grep -qx 'would create milestone: v0.2.0'
+    only_read_calls
+}
+
+# A dependency is a ticket of an earlier sprint, or one published earlier in the same sprint.
+dependencies_come_before_the_tickets_that_need_them() {
+    for file in "$repo"/docs/specs/issues/sprint*/[A-Z]*-[0-9][0-9][0-9]*.md; do
+        awk '
+            $1 == "id:" { id = $2 }
+            $1 == "sprint:" { sprint = $2 }
+            $1 == "order:" { order = $2 }
+            /^depends_on:/ { sub(/^depends_on:/, ""); gsub(/[][,]/, " "); needs = $0 }
+            NR > 1 && $0 == "---" { print id, sprint, order, needs; exit }
+        ' "$file"
+    done > "$work/graph"
+    expect 'dependencies out of order' '' "$(awk '
+        { sprint[$1] = $2; order[$1] = $3; for (i = 4; i <= NF; i++) needs[$1] = needs[$1] " " $i }
+        END {
+            for (id in needs) {
+                count = split(needs[id], list, " ")
+                for (i = 1; i <= count; i++) {
+                    need = list[i]
+                    if (!(need in sprint) || sprint[need] + 0 > sprint[id] + 0 ||
+                        (sprint[need] == sprint[id] && order[need] + 0 >= order[id] + 0))
+                        printf "%s needs %s; ", id, need
+                }
+            }
+        }
+    ' "$work/graph")"
+}
+
 run() {
     # Each test runs in a subshell where the first failing command stops it.
     set +e
@@ -349,6 +389,8 @@ run() {
 expect 'gh used by the tests' "$work/bin/gh" "$(command -v gh)"
 
 run dry_run_lists_the_sprint_1_tickets_and_writes_nothing
+run dry_run_lists_the_sprint_2_tickets_and_writes_nothing
+run dependencies_come_before_the_tickets_that_need_them
 run published_tickets_are_not_created_again
 run other_issues_do_not_block_publishing
 run publishing_twice_creates_nothing_the_second_time
