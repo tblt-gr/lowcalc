@@ -58,6 +58,8 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel)
+    // Renders the previews. The debug manifest removes its activity, which Lint has to find here.
+    debugImplementation(libs.compose.ui.tooling)
     ksp(libs.hilt.compiler)
 
     testImplementation(libs.compose.ui.test.junit4)
