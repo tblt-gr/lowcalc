@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">LowCalc</string>
+    <string name="tab_day">Journée</string>
+    <string name="tab_meals">Repas</string>
+    <string name="tab_foods">Aliments</string>
+    <string name="tab_settings">Réglages</string>
+    <string name="read_failure_title">Lecture impossible</string>
+    <string name="read_failure_message">Tes données n’ont pas pu être lues. Ferme l’application puis rouvre-la. Ne la désinstalle pas et n’efface pas ses données\u00A0: elles seraient perdues.</string>
 </resources>

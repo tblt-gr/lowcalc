@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The background of the theme of core/designsystem, for the window drawn before the app. -->
+    <color name="app_background">#f1f1ef</color>
+</resources>

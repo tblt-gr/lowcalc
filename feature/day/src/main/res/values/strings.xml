@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="day_title">Journée</string>
+    <string name="day_empty_title">Pas encore de suivi</string>
+    <string name="day_empty_message">Le suivi de la journée arrive bientôt.</string>
+</resources>
