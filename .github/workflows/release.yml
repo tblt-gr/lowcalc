@@ -30,6 +30,7 @@ jobs:
     outputs:
       version: ${{ steps.plan.outputs.version }}
       prerelease: ${{ steps.plan.outputs.prerelease }}
+      commit: ${{ steps.plan.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,7 +42,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
         run: |
-          plan=$(TAG="$GITHUB_REF_NAME" SHA="$GITHUB_SHA" sh scripts/ci/release.sh plan)
+          plan=$(TAG="$GITHUB_REF_NAME" sh scripts/ci/release.sh plan)
           printf '%s\n' "$plan" | tee -a "$GITHUB_OUTPUT"
       - name: Write the notes
         env:
@@ -90,11 +91,13 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
           PRERELEASE: ${{ needs.build.outputs.prerelease }}
+          COMMIT: ${{ needs.build.outputs.commit }}
         run: |
           sha256sum -c "lowcalc-$TAG.apk.sha256"
-          tagged=$(gh api "repos/$GH_REPO/commits/tags/$TAG" --jq .sha)
-          if [ "$tagged" != "$GITHUB_SHA" ]; then
-              echo "release: tag $TAG no longer points to $GITHUB_SHA" >&2
+          # The full ref: "tags/$TAG" is not found when the tag is annotated.
+          tagged=$(gh api "repos/$GH_REPO/commits/refs/tags/$TAG" --jq .sha)
+          if [ "$tagged" != "$COMMIT" ]; then
+              echo "release: tag $TAG no longer points to $COMMIT" >&2
               exit 1
           fi
           # With write access the list also shows drafts, left by a failed run.

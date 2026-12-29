@@ -10,9 +10,9 @@ depends_on: [QLT-002]
 
 ## Problem and scope
 
-A release made by hand can publish an APK built from the wrong commit, under the wrong version or before CI passed. This ticket adds a job that publishes the GitHub Release from a version tag, and refuses when something is off.
+A release made by hand can publish an APK built from the wrong commit, under the wrong version or before CI passed. This ticket adds a job that publishes the GitHub Release from a version tag, and refuses when something is off. It also checks the Kotlin code conventions that ktlint and its Compose rules do not cover.
 
-Files: `.github/workflows/release.yml`, `scripts/ci/release.sh`, `scripts/tests/release-test.sh`, `CONTRIBUTING.md`.
+Files: `.github/workflows/release.yml`, `scripts/ci/release.sh`, `scripts/tests/release-test.sh`, `scripts/checks/kotlin-rules.sh`, `scripts/checks/lib/`, `scripts/tests/checks-test.sh`, `.githooks/pre-commit`, `CONTRIBUTING.md`, `AGENTS.md`.
 
 Left out: the permanent signing key, which comes in sprint 2. Until then the APK is the debug build signed with the shared debug key.
 
@@ -30,6 +30,7 @@ QLT-002: the job requires its `CI gate` status.
 - [ ] Actions are pinned by SHA, the job writes no cache, and no value of a tag, branch or commit message is interpolated in a shell line.
 - [ ] The refusals and the publishing step are tested without reaching GitHub: `sh scripts/tests/release-test.sh`.
 - [ ] `CONTRIBUTING.md` says how to make a release and what to do when one fails half-way.
+- [ ] `scripts/checks/kotlin-rules.sh` refuses `!!`, `GlobalScope` and `runBlocking` outside test sources, and a `@Suppress` without a reason in a comment on its line or alone above. Comments and strings are not code. `check.sh` and the `pre-commit` hook run it, and `sh scripts/tests/checks-test.sh` shows what it accepts and refuses.
 
 ## Business invariants
 

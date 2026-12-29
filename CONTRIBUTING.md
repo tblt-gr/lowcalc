@@ -147,20 +147,23 @@ The title follows the commit rules, since it becomes the squash commit. Of the m
 
 - A release is a `vX.Y.Z` tag and an APK in a GitHub Release, signed with the permanent key from sprint 2 on. The releases planned are listed with the [tickets](docs/specs/issues/README.md#releases).
 - The application id is `io.github.tbltgr.lowcalc`. Test builds from pull requests carry the `.debug` suffix and install alongside a release.
-- `v0.1.0` is a test build signed with the shared debug key. Put no real data in it and uninstall it before installing the next one.
+- `v0.1.0` is a test build signed with the shared debug key. It has the `.debug` id, so installing the APK of a pull request replaces it. Put no real data in it and uninstall it before installing the next one.
 - The permanent signing key is created before any real data is imported. Every later version uses it, or Android refuses the update. The maintainer keeps it, with an offline copy, and gives it to CI as secrets. It is never committed.
 
 ### Making a release
 
 1. Merge the preparation: `versionName` and `versionCode` in `app/build.gradle.kts`, and a `## [X.Y.Z]` section in `CHANGELOG.md`.
 2. Once `CI gate` is green on `main`, try the job: `gh workflow run release.yml --ref main`. This dry run builds the APK, shows the notes in the run summary and creates nothing.
-3. With the maintainer's approval, and never without it, tag that commit of `main` and push the tag:
+3. With the maintainer's approval, and never without it, tag the commit of that dry run, which `main` may have left behind, and push the tag:
 
    ```sh
+   commit=$(gh run list --workflow release.yml --event workflow_dispatch --branch main --status success -L 1 --json headSha --jq '.[0].headSha')
    git fetch origin
-   git tag vX.Y.Z origin/main
+   git tag vX.Y.Z "$commit"
    git push origin vX.Y.Z
    ```
+
+   An annotated or signed tag works too; git asks for a message if it signs tags.
 
 [`release.yml`](.github/workflows/release.yml) then builds the APK and publishes it with its SHA-256 file and the changelog section. A `v0.*` version is a pre-release. Check a download with `sha256sum -c lowcalc-vX.Y.Z.apk.sha256`.
 
@@ -172,6 +175,7 @@ A run uses the workflow and the scripts of the tagged commit: a fix to them need
 |---|---|
 | The tag is refused | Fix what the message names. If it needs a new commit, delete the tag with `git push origin :refs/tags/vX.Y.Z` and `git tag -d vX.Y.Z`, then tag again, with the maintainer's approval |
 | `CI gate` was not green yet, or a download failed | `gh run rerun <run id> --failed` |
+| `publish` failed and left nothing | `gh run rerun <run id> --failed` |
 | `publish` failed and left a draft or a release without all its files | `gh release delete vX.Y.Z`, which keeps the tag, then `gh run rerun <run id> --failed` |
 
-The files of a run are kept 14 days: after that, use `gh run rerun <run id>` to build them again. A release that people may have downloaded is not replaced: publish the next patch version.
+The files of a run are kept 14 days: after that, use `gh run rerun <run id>` to build them again. GitHub refuses a re-run 30 days after the first run: then, with the maintainer's approval, delete the tag as above, tag the same commit again and push it, which starts a new run. A release that people may have downloaded is not replaced: publish the next patch version.

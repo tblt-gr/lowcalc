@@ -10,8 +10,14 @@ trap 'rm -rf "$work"' EXIT
 trap 'exit 1' INT TERM
 shell=${SHELL_UNDER_TEST:-sh}
 failed=0
-# The repository names its commits with SHA-256.
-sha=0123456789012345678901234567890123456789012345678901234567890123
+# Throwaway repositories, apart from this one and from the settings of its user.
+# A hook that runs these tests must not lend its repository to them.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.org
+GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.org
+export GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL \
+    GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
 
 command -v jq > /dev/null || {
     echo 'jq is required: the fake gh uses it to apply --jq' >&2
@@ -44,7 +50,7 @@ while [ "$#" -gt 0 ]; do
 done
 case $path in
     repos/o/r/compare/main...*) file=compare ;;
-    repos/o/r/commits/tags/*) file=commit ;;
+    repos/o/r/commits/refs/tags/*) file=commit ;;
     repos/o/r/commits/*/check-runs\?*check_name=CI%20gate*) file=checks ;;
     repos/o/r/releases\?*) file=releases ;;
     *) echo "fake gh: unexpected path: $path" >&2 && exit 1 ;;
@@ -80,8 +86,14 @@ echo "$*" >> "$FAKE_STATE/gradle"
 [ ! -f "$FAKE_STATE/gradle-fails" ] || exit 1
 mkdir -p app/build/outputs/apk/debug
 echo apk > app/build/outputs/apk/debug/app-debug.apk
+[ -f "$FAKE_STATE/no-metadata" ] || echo "{\"elements\": [{\"versionName\": \"$(cat "$FAKE_STATE/built")\"}]}" \
+    > app/build/outputs/apk/debug/output-metadata.json
 GRADLE
     chmod +x "$fixture/gradlew"
+    echo 0.1.0 > "$FAKE_STATE/built"
+    git -C "$fixture" init -q
+    git -C "$fixture" commit -q --allow-empty -m 'chore: fixture'
+    sha=$(git -C "$fixture" rev-parse HEAD)
     echo '{"status": "identical"}' > "$FAKE_STATE/compare.json"
     check_runs '["completed", "success", "github-actions"]'
     releases v0.0.1
@@ -111,8 +123,8 @@ run() {
 
 release() { "$shell" "$fixture/scripts/ci/release.sh" "$@"; }
 
-# plan [tag] [commit]: as on a pushed tag.
-plan() { run env EVENT=push TAG="${1-v0.1.0}" SHA="${2-$sha}" GH_REPO=o/r "$shell" "$fixture/scripts/ci/release.sh" plan; }
+# plan [tag]: as on a pushed tag, checked out.
+plan() { run env EVENT=push TAG="${1-v0.1.0}" GH_REPO=o/r "$shell" "$fixture/scripts/ci/release.sh" plan; }
 
 report() {
     failed=$((failed + 1))
@@ -133,23 +145,24 @@ refuses() {
     esac
 }
 
-allowed=$(printf 'version=0.1.0\nprerelease=true')
+# allowed [version] [prerelease]: the output of plan for the current fixture.
+allowed() { printf 'version=%s\nprerelease=%s\ncommit=%s' "${1-0.1.0}" "${2-true}" "$sha"; }
 
 # plan on a pushed tag
 
 new_fixture
 plan
-gives 'a releasable tag' "$allowed"
+gives 'a releasable tag' "$(allowed)"
 echo '{"status": "behind"}' > "$FAKE_STATE/compare.json"
 plan
-gives 'an older commit of main' "$allowed"
+gives 'an older commit of main' "$(allowed)"
 
 new_fixture
 sed 's/"0.1.0"/"1.0.0"/' "$fixture/app/build.gradle.kts" > "$fixture/build"
 cp "$fixture/build" "$fixture/app/build.gradle.kts"
 changelog '## [1.0.0]' '- First.'
 plan v1.0.0
-gives 'a stable version' "$(printf 'version=1.0.0\nprerelease=false')"
+gives 'a stable version' "$(allowed 1.0.0 false)"
 
 for tag in '' v1 v0.1 0.1.0 v0.1.0-rc1 v0.1.0.1 v00.1.0 v0.01.0 'v0.1.0 ' vx.y.z \
     "$(printf 'v0.1.0\nv0.1.0')" 'v0.1.0;id'; do
@@ -181,15 +194,22 @@ rm "$fixture/CHANGELOG.md"
 plan
 refuses 'a missing changelog' 'CHANGELOG.md has no section for 0.1.0'
 
+# The commit is the one checked out, whatever the event names: with an annotated
+# or signed tag, GITHUB_SHA may be the tag object.
 new_fixture
-plan v0.1.0 0123456789012345678901234567890123456789
-gives 'a SHA-1 commit id' "$allowed"
+git -C "$fixture" tag -a -m 'v0.1.0' v0.1.0
+object=$(git -C "$fixture" rev-parse v0.1.0)
+[ "$object" != "$sha" ] || report 'the fixture tag should be annotated'
+run env EVENT=push TAG=v0.1.0 GITHUB_SHA="$object" GH_REPO=o/r "$shell" "$fixture/scripts/ci/release.sh" plan
+gives 'an annotated tag' "$(allowed)"
+grep -q "compare/main...$sha " "$FAKE_STATE/calls" && ! grep -q "$object" "$FAKE_STATE/calls" ||
+    report 'the checks should be about the commit, not the tag object'
 
-for commit in '' main 0123456 "${sha}0" "${sha%?}"; do
-    new_fixture
-    plan v0.1.0 "$commit"
-    refuses "commit '$commit'" 'is not a commit id'
-done
+new_fixture
+rm -rf "$fixture/.git"
+git -C "$fixture" init -q
+plan
+refuses 'a tree without commit' 'could not read the commit'
 
 for answer in '{"status": "ahead"}' '{"status": "diverged"}' '{}'; do
     new_fixture
@@ -231,14 +251,14 @@ plan
 refuses 'a failed release listing' 'could not list the releases'
 
 new_fixture
-run env EVENT=pull_request TAG=v0.1.0 SHA=$sha GH_REPO=o/r "$shell" "$fixture/scripts/ci/release.sh" plan
+run env EVENT=pull_request TAG=v0.1.0 GH_REPO=o/r "$shell" "$fixture/scripts/ci/release.sh" plan
 refuses 'another event' 'unexpected event'
 
 # plan on a manual run: nothing is asked to GitHub, nothing will be published.
 
 new_fixture
 run env EVENT=workflow_dispatch "$shell" "$fixture/scripts/ci/release.sh" plan
-gives 'a dry run' "$allowed"
+gives 'a dry run' "$(allowed)"
 [ ! -s "$FAKE_STATE/calls" ] || report 'a dry run should not call GitHub'
 
 # notes
@@ -257,6 +277,12 @@ notes 0.1.0 push release
 gives 'the notes of a signed build' "$section"
 notes 0.0.1 push release
 gives 'the last section, without link definitions' '- Older.'
+changelog '## [0.1.0]' '```' '## Not a section' '```' '[Breaking]: the theme resets.' \
+    '[1]: see below.' '- Last.' '[0.1.0]: <https://example.org/v0.1.0>' 'Not notes.'
+notes 0.1.0 push release
+gives 'notes with lines that look like an end' "$(printf '%s\n' '```' '## Not a section' '```' \
+    '[Breaking]: the theme resets.' '[1]: see below.' '- Last.')"
+new_fixture
 notes 0.2.0 push
 refuses 'notes of an unknown version' 'CHANGELOG.md has no section for 0.2.0'
 notes 0.2.0 workflow_dispatch release
@@ -285,6 +311,18 @@ package 0.1.0
 [ "$status" -ne 0 ] && [ ! -e "$fixture/build/release/lowcalc-v0.1.0.apk" ] ||
     report 'a failed build should leave no APK'
 
+# The APK says its own version, which the build could set otherwise.
+new_fixture
+echo 0.1.0-debug > "$FAKE_STATE/built"
+package 0.1.0
+refuses 'an APK with another version' "the APK has versionName '0.1.0-debug', not 0.1.0"
+[ ! -e "$fixture/build/release/lowcalc-v0.1.0.apk" ] || report 'a refused APK should not be kept'
+new_fixture
+package 0.1.0
+touch "$FAKE_STATE/no-metadata"
+package 0.1.0
+refuses 'an APK without metadata' 'could not read the versionName of the APK'
+
 new_fixture
 package 0.1.0 nightly
 refuses 'packaging an unknown variant' 'unknown variant'
@@ -300,10 +338,11 @@ step=$(awk '
 ' "$workflow")
 [ -n "$step" ] || { echo 'FAIL no publishing step found in release.yml'; exit 1; }
 
-# publish [prerelease]
+# publish [prerelease] [GITHUB_SHA]
 publish() {
     run sh -c 'cd "$1" && shift && env "$@"' sh "$fixture/dist" \
-        TAG=v0.1.0 PRERELEASE="${1-true}" GITHUB_SHA=$sha GH_REPO=o/r "$shell" -e -c "$step"
+        TAG=v0.1.0 PRERELEASE="${1-true}" COMMIT="$sha" GITHUB_SHA="${2-$sha}" GH_REPO=o/r \
+        "$shell" -e -c "$step"
 }
 
 new_publication() {
@@ -327,6 +366,12 @@ for prerelease in true false; do
     expected="release create v0.1.0 lowcalc-v0.1.0.apk lowcalc-v0.1.0.apk.sha256 --verify-tag --title v0.1.0 --notes-file notes.md --prerelease=$prerelease"
     [ "$status" -eq 0 ] && [ "$(created)" = "$expected" ] || report "publishing with prerelease=$prerelease"
 done
+
+# With an annotated tag, the event may name the tag object: the commit that was
+# built is what counts.
+new_publication
+publish true 9999999999999999999999999999999999999999
+[ "$status" -eq 0 ] && [ -n "$(created)" ] || report 'publishing an annotated tag'
 
 new_publication
 echo changed > "$fixture/dist/lowcalc-v0.1.0.apk"
@@ -357,8 +402,27 @@ job() {
     awk -v name="  $1:" '$0 == name { on = 1; next } on && /^  [a-z-]+:$/ { exit } on' "$workflow"
 }
 
-[ "$(grep -c 'contents: write' "$workflow")" -eq 1 ] && job publish | grep -q 'contents: write' ||
+[ "$(job publish | grep '^    if:')" = "    if: github.event_name == 'push' && github.ref_type == 'tag'" ] ||
+    report 'only a pushed tag may reach the publishing job'
+granted=$(grep -E 'write-all|: write *$' "$workflow" || true)
+[ "$granted" = '      contents: write' ] && job publish | grep -qx '      contents: write' &&
+    [ "$(awk '/^permissions:$/ { getline; print }' "$workflow")" = '  contents: read' ] ||
     report 'only the publishing job may write'
+[ "$(grep -c 'actions/checkout@' "$workflow")" -eq "$(grep -c 'persist-credentials: false$' "$workflow")" ] ||
+    report 'no checkout should keep the token'
+# artifact <action>: the artifact name given to it.
+artifact() {
+    awk -v action="actions/$1-artifact@" '
+        /^      - / { step = 0 }
+        index($0, action) { step = 1 }
+        step && /^          name: / { print $2 }
+    ' "$workflow"
+}
+[ -n "$(artifact upload)" ] && [ "$(artifact upload)" = "$(artifact download)" ] ||
+    report 'publish should download the artifact that build uploads'
+grep -q '^          COMMIT: ${{ needs.build.outputs.commit }}$' "$workflow" &&
+    grep -q '^      commit: ${{ steps.plan.outputs.commit }}$' "$workflow" ||
+    report 'publish should compare the tag with the commit that was built'
 ! job publish | grep -q -e 'actions/checkout' -e gradle -e 'scripts/' ||
     report 'the publishing job should run no Gradle and no project code'
 unpinned=$(grep 'uses:' "$workflow" | grep -v 'uses: [^@]*@[0-9a-f]\{40\} # v' || true)
