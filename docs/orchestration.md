@@ -1,84 +1,60 @@
 # Orchestration
 
-How a sprint is run with coding agents: one orchestrator hands out the tickets, checks the work and merges it. What each ticket goes through is in the [workflow](workflow.md); this page adds only what the orchestrator does around it.
+One session, the orchestrator, hands out the tickets of a sprint to agents, checks their work and merges it. The maintainer starts it with one sentence, "Orchestrate the next wave", which delegates to it the merges and the publication of the issues. An agent that was given a ticket or a review does not orchestrate.
 
-## Roles
+Use a new session for each wave: a long conversation is read again at every step.
 
-A role is given to a new agent, which starts with no memory of the others. Nobody reviews their own work.
+## Find what comes next
 
-| Role | Model and effort | Rights |
-|---|---|---|
-| Orchestrator | The session of the maintainer | Hands out, verifies, merges. Writes no ticket code |
-| Author | Sonnet, medium | One ticket, in its own worktree, up to an open pull request with a green `CI gate` |
-| Reviewer | Sonnet, high | Read only, one pull request at an exact commit |
-| Sprint reviewer | Opus, high | Read only, the whole sprint |
-| Helper | Haiku | Simple work with a clear answer: find files, list, count, summarise a log, gather the state |
-| Maintainer | | Decides on the product, tries the app on a phone, approves each release, alone holds the signing key |
+Update `main`, read [AGENTS.md](../AGENTS.md) and [the workflow](workflow.md), then look at the open pull requests with their comments, the issues of the oldest open milestone, the `README.md` of that sprint and the worktrees. Take the first case that applies:
 
-Use the cheapest role that is enough. A helper saves the context of the orchestrator when there is much to read; for one search or one short file, run the command directly. A helper never judges: no review, no ticket code, no decision to merge, and a fact that a decision rests on is checked again.
-
-## Starting a sprint
-
-1. Write the tickets from the approved specification, in waves: domain contracts and tables first, screens next. Each one must be enough for an author who has only the repository.
-2. Have them reviewed like code, and merge them.
-3. Create the milestone and [publish the issues](specs/issues/README.md#publishing-and-progress), once the maintainer approves.
-
-## Running a wave
-
-Start a new session for each wave, or when a session has grown long. Everything needed is in the repository and on GitHub, so nothing depends on what a session remembers, and the maintainer only has to say:
-
-> Orchestrate the next wave.
-
-The orchestrator finds the rest by itself, before it launches anything:
-
-1. **Read** [AGENTS.md](../AGENTS.md), this page, the [workflow](workflow.md), the [review grid](review.md), then the `README.md` of the current sprint in [the tickets](specs/issues/README.md): the sprint is that of the oldest open milestone. Read them on an up-to-date `origin/main`.
-2. **Look at the real state**: `main` and its CI, open pull requests, issues of the milestone, worktrees and their uncommitted work.
-3. **Finish** what is unfinished. The next wave is the first one of the sprint with a ticket that is not merged. When none is left, [end the sprint](#ending-a-sprint).
-4. **Say** in five lines what is about to start and what is expected from the maintainer, then start without waiting.
-
-Then, for each ticket whose dependencies are merged, three at most at a time and never two that change the same files:
-
-1. **Hand out** the ticket to a new author, with [the brief](#what-a-brief-contains).
-2. **Verify** the result yourself: read the diff, look at the screenshots, check the numbers. A report is not a proof.
-3. **Review** with a new agent, on the exact commit. The orchestrator does not tell it what to conclude.
-4. **Fix**: Critical and Warning findings go back to the author, then to the same reviewer, which repeats the test that failed. After two rounds without success, the orchestrator settles it.
-5. **Merge** under the [merge rule](workflow.md#merge-rule), one pull request at a time. Before it, check that:
-   - the head is the commit that was reviewed, or a rebase of it with the same patches (`git range-diff`);
-   - `CI gate` is green on that commit and on `main`. A run cancelled because a newer one replaced it does not count;
-   - the author of the commits, the `area:` label and the milestone are right.
-6. **Watch `main`** until its own run is green. Nothing is merged on a red `main`.
-
-Stop at the end of the wave, with a report of ten lines at most: merged, in progress, blocked, expected from the maintainer.
-
-## What a brief contains
-
-| For the author | For the reviewer |
+| State | Next step |
 |---|---|
-| The ticket, the documents to read, the files it may change | The exact commit and its base |
-| What is out of scope, and who else is working on what | The points where a mistake would cost most |
-| The commands to run, and how to run them on this machine | Leave to change the code to prove a doubt, then restore it |
-| What to report: commit, CI run, each criterion with its proof, what was not verified | What to report: verdict, findings by [severity](review.md#severity), proved or inferred, what was not verified |
+| Work of this sprint is unfinished: a pull request, a branch, a worktree | Finish it. Ask first if another session may still be on it. A worktree whose pull request is merged is only a leftover |
+| No open milestone, or no ticket of its sprint on `main` | Ask for the specification, write the tickets in waves, have them reviewed and merged |
+| Tickets without an issue | [Publish them](specs/issues/README.md#publishing-and-progress) |
+| A ticket other than the release one can start | Run its wave. A ticket that waits for the maintainer holds back only those that depend on it |
+| Only the release ticket is left | [End the sprint](#end-the-sprint) |
 
-## Ending a sprint
+## Choose the agents
 
-1. **Review the whole sprint** with the sprint reviewer: figures, data loss, architecture, consistency between tickets done in parallel, code quality, accessibility, vulnerable libraries.
-2. **Fix** every Critical and Warning finding in a ticket of its own, and the suggestions that make the code simpler. Review the fixes.
-3. **Merge the release ticket last**, then follow [Making a release](../CONTRIBUTING.md#making-a-release). The maintainer approves the version, then tries the published APK.
-4. **Close** the issue of the release and the milestone after that trial.
+Each role goes to a new agent. Nobody reviews their own work.
 
-## The maintainer decides
+| Work | Author | Reviewer |
+|---|---|---|
+| Find, count, summarise a long log | Haiku, changes nothing | |
+| Documents, texts, small settings | Sonnet, medium | The orchestrator |
+| Screens and ordinary features | Sonnet, medium | Sonnet, high |
+| Sensitive: calculations, database, backup, import, network, signing, tickets | Sonnet, high | Opus, high |
 
-- Anything that changes the specification or the product.
-- Publishing the issues of a sprint, and each version.
-- The signing key and the secrets: nobody else sees them or asks for them.
-- Licences to accept and trials on a phone.
+An agent costs more than it saves for one search or one short file: run the command instead.
 
-Group the questions, and continue with what they do not block.
+## Run a wave
 
-## Traps
+At most three tickets at a time, under the rules of [parallel work](workflow.md#parallel-work). For each one:
 
-- **A green CI proves only what the tests look at.** Reviews of sprint 1 found faults behind passing tests. See each new test fail, and test what the user gets, not only the state behind it.
-- **Parallel builds can exhaust the memory** and stop the machine. Run one Gradle build at a time, with a limit on its memory.
-- **A session can stop at any time.** Authors commit early. After a stop, read the state of the worktrees before relaunching anything.
-- **Parallel pull requests go out of date** at each merge. Merge the one that others wait for first.
-- **A failed download is not a bug**: re-run the job, and find out why it was not cached if it happens again.
+1. **Hand it out**: the ticket, the files it may change, what is out of scope, how to build on this machine, and a report that gives a proof for each criterion and says what was not verified.
+2. **Look for yourself**: read the diff and the screenshots. A report is not a proof.
+3. **Have it reviewed** on the exact commit. A reviewer may change the code to prove a doubt, then restores it. Ask for faults with a consequence, not for matters of style.
+4. **Write the result on the pull request**: commit reviewed, open findings, what was not verified. Without this comment, a pull request is not reviewed.
+5. **Send Critical and Warning findings back** to the author, then to the reviewer. After two rounds, hand the ticket to a new author or make it smaller. The orchestrator never closes a finding itself.
+6. **Merge** under the [merge rule](workflow.md#merge-rule), then wait for `main` to be green before the next one.
+
+Stop at the end of the wave with one report of ten lines at most: merged, in progress, blocked, expected from the maintainer. No message for each step.
+
+## End the sprint
+
+1. An Opus agent, high effort, reviews the whole sprint for what a single review cannot see: consistency between tickets, duplicated code, data loss, accessibility, vulnerable libraries. Its result goes on the release issue.
+2. Fix the Critical and Warning findings in one ticket, reviewed like any other.
+3. Merge the release ticket last and follow [Making a release](../CONTRIBUTING.md#making-a-release).
+4. Once the maintainer has tried the published app, close the release issue and the milestone.
+
+## Disturb the maintainer only for
+
+A release, a trial on a phone, the signing key, an SDK licence, or a change of the specification or the product. Group the questions and go on with what they do not block.
+
+## Learned in sprint 1
+
+- Reviews found real faults behind green tests: test what the user gets, not only the state behind it.
+- Parallel builds exhausted the memory of the machine: one Gradle build at a time, with a limit.
+- Sessions stop without warning: commit early.

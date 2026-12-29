@@ -24,6 +24,12 @@ Ticket format and codes are described in [docs/specs/issues](specs/issues/README
 
 ## Merge rule
 
-Squash merge, once the `CI gate` status is green and the review has no open Critical or Warning finding. A check that CI does not run is run locally and reported in the pull request. Never push to `main` directly.
+Squash merge, one pull request at a time, once:
+
+- `CI gate` is green on its last commit and on `main`;
+- the review has no open Critical or Warning finding, on that commit or on one with the same patches (`git range-diff`);
+- the commit author, the `area:` label and the milestone are right.
+
+A check that CI does not run is run locally and reported in the pull request. Never push to `main` directly.
 
 The agent that wrote a pull request never merges it. The maintainer merges, or the orchestrator they delegate to.

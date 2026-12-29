@@ -49,21 +49,14 @@ One fact has one owner. Link to it, do not copy it.
 - No custom skill or agent definition files in the repository.
 - Never push to `main`. Squash merge only, under the [merge rule](docs/workflow.md#merge-rule).
 - Never push a `v*` tag without the maintainer's approval: it publishes a [release](CONTRIBUTING.md#making-a-release).
-- The agent that wrote a pull request never merges it: the maintainer merges, or the orchestrator they delegate to.
 - Replies to the maintainer are in French.
 - Commit, pull request and issue text describe the change only: no attribution trailers, no mention of the tools used to write it.
 
 ## Agent workflow
 
-Asked to continue, to run a wave or to orchestrate? Follow [docs/orchestration.md](docs/orchestration.md). It says how to find what comes next. For a single ticket:
-
-1. Read the ticket and the documents it names. Check that its dependencies are done.
-2. Work on one branch in your own git worktree. Touch only what the ticket covers.
-3. Write the test first and watch it fail.
-4. Run the checks, then review your diff with the review grid.
-5. Open the pull request with the template. State what you did not verify.
-
-Details: [docs/workflow.md](docs/workflow.md).
+- Given a ticket: follow [the life of a ticket](docs/workflow.md#life-of-a-ticket), and touch only what it covers.
+- Given a review: read only, with [the review grid](docs/review.md).
+- Asked to orchestrate, to run a wave, or to continue with no ticket of your own: follow [docs/orchestration.md](docs/orchestration.md).
 
 ## Traps
 
