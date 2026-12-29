@@ -37,7 +37,8 @@ class AppScreenshotTest {
         dark: Boolean,
         fontScale: Float = 1f,
     ) {
-        val pages = fakedPages(SettingsViewModel(FakeProfileRepository()))
+        // The images are also shown in the README, so they carry a released version.
+        val pages = fakedPages(SettingsViewModel(FakeProfileRepository()), versionName = "0.1.0")
         captureScreenshot(name, fontScale) {
             LowCalcTheme(dark) {
                 AppShell(initialTab = tab, page = pages)

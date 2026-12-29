@@ -45,8 +45,13 @@ internal class FakeProfileRepository(
 }
 
 /** The pages of the app, with the settings backed by a fake. */
-internal fun fakedPages(settings: SettingsViewModel): @Composable (Tab) -> Unit =
-    { tab -> TabPage(tab) { SettingsRoute(versionName = TEST_VERSION, viewModel = settings) } }
+internal fun fakedPages(
+    settings: SettingsViewModel,
+    versionName: String = TEST_VERSION,
+): @Composable (
+    Tab,
+) -> Unit =
+    { tab -> TabPage(tab) { SettingsRoute(versionName = versionName, viewModel = settings) } }
 
 /**
  * Lets a test launch a bare [ComponentActivity]. An application module does not merge the test
