@@ -26,6 +26,7 @@ One fact has one owner. Link to it, do not copy it.
 | [docs/calculations.md](docs/calculations.md) | Formulas, rounding, nutrient rules, reference data set |
 | [docs/design.md](docs/design.md) | Visual rules, gestures, accessibility |
 | [docs/workflow.md](docs/workflow.md) | Life of a ticket, parallel work, merge rule |
+| [docs/orchestration.md](docs/orchestration.md) | Running a sprint with several agents: roles, waves, sprint review |
 | [docs/review.md](docs/review.md) | Review grid and severity levels |
 | [docs/adr/](docs/adr/README.md) | Decisions and their reasons |
 | [docs/specs/issues/](docs/specs/issues/README.md) | Tickets |
