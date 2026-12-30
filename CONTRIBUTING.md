@@ -64,7 +64,7 @@ What each module holds and may depend on is in [architecture](docs/architecture.
 
 A new home-made check is written only when the same fault has come back twice and no existing tool finds it.
 
-`check.sh` takes one argument. `tests` runs the unit, screen and screenshot tests, `static` everything else, and `all`, the default, the whole. In CI the job `tests` runs `tests` and the job `check` runs `static`.
+`check.sh` takes an optional argument. `tests` runs the unit, screen and screenshot tests, `static` everything else, and `all`, the default, the whole.
 
 `all` and `static` run every script of `scripts/checks/` except `commit-message.sh`, which needs a message, and every script of `scripts/tests/`, then Gradle. `static` leaves out of `spotlessCheck check`, with `-x`, the tasks that `tests` runs. `check.sh` needs the Android SDK.
 
