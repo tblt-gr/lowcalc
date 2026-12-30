@@ -17,6 +17,8 @@ data class LowCalcSizes(
     val indicator: Dp,
     /** Thickness of the line that separates surfaces. */
     val hairline: Dp,
+    /** How far a row is dragged, at least, for its action to fire. */
+    val swipeThreshold: Dp,
 )
 
 internal val Sizes =
@@ -29,4 +31,5 @@ internal val Sizes =
         iconSmall = 16.dp,
         indicator = 2.dp,
         hairline = 1.dp,
+        swipeThreshold = 96.dp,
     )
