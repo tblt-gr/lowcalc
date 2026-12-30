@@ -11,7 +11,7 @@ set -eu
 # One "job result" line for each job expected or listed in NEEDS.
 results=$(printf '%s' "$NEEDS" | jq -r '
     . as $needs
-    | (keys + ["pr-title", "check", "build", "secrets", "dependencies"] | unique)[]
+    | (keys + ["pr-title", "check", "tests", "build", "secrets", "dependencies"] | unique)[]
     | "\(.) \($needs[.].result // "missing")"
 ')
 
