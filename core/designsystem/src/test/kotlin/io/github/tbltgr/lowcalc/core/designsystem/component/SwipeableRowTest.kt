@@ -203,7 +203,23 @@ class SwipeableRowTest {
         RuntimeEnvironment.setFontScale(2f)
         show()
 
-        compose.onNodeWithTag("row").assertHeightIsAtLeast(60.dp)
+        // A row of one line, made taller by the icon and label of its actions.
+        compose.onNodeWithTag("row").assertHeightIsAtLeast(70.dp)
+    }
+
+    @Test
+    fun aLongLabelMustBeFullyUncoveredBeforeItsActionFires() {
+        RuntimeEnvironment.setFontScale(2f)
+        show()
+
+        // Past the set distance, short of the width of "Remplacer" at this size.
+        drag(110f)
+        release()
+        assertEquals(emptyList<String>(), fired)
+        drag(220f)
+        release()
+
+        assertEquals(listOf("start"), fired)
     }
 
     @Test

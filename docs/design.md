@@ -37,6 +37,11 @@ Shared building blocks live in [core/designsystem/component](../core/designsyste
 - A screen title and a section name are headings for TalkBack.
 - A section name carries only the gap to what it names; the screen sets the space between sections.
 - A display choice is a row of equal options, icon above label, each tappable over its whole share of the width. The options stack when a word would not fit its share.
+- The search field shows a clear button while it holds text. The add button is a plus in the accent colour.
+- A swipeable row follows the finger and uncovers the icon and label of the action of that side: in the destructive colour if the action is destructive, neutral otherwise. The action fires on release once its label is fully uncovered, and no sooner than a set distance; otherwise the row settles back. A side without action does not move. A horizontal drag that starts on a row never reaches the screen around it.
+- The undo message inverts the colours of the theme, appears and goes without moving, and stays 5 s, or longer when the accessibility settings ask for it. A new message replaces the one shown.
+- A confirmation is a bottom sheet with two buttons side by side, stacked when a label does not fit. The confirm button has the destructive colour, or the accent colour when nothing is lost. Back and a tap outside dismiss it.
+- A figure is written with a comma and a narrow space between thousands; an unknown one is "–". Tabular figures apply to digits only.
 
 ## States and accessibility
 

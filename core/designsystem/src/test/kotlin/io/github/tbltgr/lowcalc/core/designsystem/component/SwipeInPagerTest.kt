@@ -18,7 +18,6 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -45,16 +44,6 @@ import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
 
 private const val START_PAGE = 1
-
-/** A drag of [fraction] of the width in [millis], to the right when positive. */
-private data class Drag(
-    val fraction: Float,
-    val millis: Long,
-)
-
-private val Short = listOf(Drag(0.15f, 600), Drag(-0.15f, 600))
-private val Long = listOf(Drag(0.8f, 600), Drag(-0.8f, 600), Drag(3f, 600), Drag(-3f, 600))
-private val Flung = listOf(Drag(0.2f, 40), Drag(-0.2f, 40), Drag(0.8f, 60), Drag(-0.8f, 60))
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -135,6 +124,25 @@ class SwipeInPagerTest {
         assertEquals(emptyList<String>(), fired)
     }
 
+    // The list takes the touch that stops it: the pager must not get what is left.
+    @Test
+    fun aHorizontalDragOnAListStillFlingingKeepsThePageStill() {
+        show()
+        compose.mainClock.autoAdvance = false
+        compose.onRoot().performTouchInput { swipe(center, center.copy(y = center.y - 600f), 100) }
+        repeat(3) { compose.mainClock.advanceTimeByFrame() }
+        assertTrue("the list is not flinging", list.isScrollInProgress)
+
+        compose.onRoot().performTouchInput {
+            swipe(Offset(width * 0.9f, height * 0.3f), Offset(width * 0.1f, height * 0.3f), 60)
+        }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+
+        assertStill("after the drag")
+        assertEquals(emptyList<String>(), fired)
+    }
+
     @Test
     fun aTapOnARowStillClicks() {
         show()
@@ -181,12 +189,6 @@ class SwipeInPagerTest {
         }
         compose.waitForIdle()
     }
-
-    // A fifth in from the edge the drag leaves, so that a long one ends outside the screen.
-    private fun TouchInjectionScope.start(fraction: Float) =
-        Offset(if (fraction > 0) width * 0.1f else width * 0.9f, centerY)
-
-    private fun TouchInjectionScope.distance(fraction: Float) = Offset(width * fraction, 0f)
 
     private fun goBackToStart() {
         compose.runOnIdle { scope.launch { pager.scrollToPage(START_PAGE) } }

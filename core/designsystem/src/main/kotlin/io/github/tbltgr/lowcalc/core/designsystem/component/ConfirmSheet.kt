@@ -2,6 +2,7 @@ package io.github.tbltgr.lowcalc.core.designsystem.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -97,6 +98,8 @@ private fun SheetButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = LowCalcTheme.sizes.touchTarget),
         shape = LowCalcTheme.shapes.control,
+        // Less than the default of Material, so that more labels fit side by side.
+        contentPadding = PaddingValues(horizontal = LowCalcTheme.spacing.sm, vertical = LowCalcTheme.spacing.xs),
         colors = ButtonDefaults.buttonColors(containerColor = fill, contentColor = content),
     ) {
         Text(text = label, textAlign = TextAlign.Center, style = LowCalcTheme.typography.body)
