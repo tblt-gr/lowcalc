@@ -16,7 +16,7 @@ fun normalizeName(name: String): String {
             .replace("æ", "ae")
             .replace('’', '\'')
     return plain
-        .map { if (it.isAnySpace()) ' ' else it }
+        .map { if (it.isWhitespace()) ' ' else it }
         .joinToString("")
         .split(' ')
         .filter { it.isNotEmpty() }

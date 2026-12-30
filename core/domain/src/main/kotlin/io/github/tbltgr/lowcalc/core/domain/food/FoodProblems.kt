@@ -3,7 +3,6 @@ package io.github.tbltgr.lowcalc.core.domain.food
 import io.github.tbltgr.lowcalc.core.domain.isAbove
 import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
-import io.github.tbltgr.lowcalc.core.domain.text.isAnySpace
 
 private const val WEIGHT_LIMIT_G = 100.0
 private const val ENERGY_LIMIT_KCAL = 900.0
@@ -36,7 +35,7 @@ fun FoodBase.limitFor(nutrient: Nutrient): Double? =
 /** Everything that keeps this draft from being saved as typed, all at once. */
 fun FoodDraft.problems(): Set<FoodProblem> =
     buildSet {
-        if (name.all { it.isAnySpace() }) add(FoodProblem.BlankName)
+        if (name.isBlank()) add(FoodProblem.BlankName)
         for (nutrient in REQUIRED_NUTRIENTS) {
             if (nutrients[nutrient] == null) add(FoodProblem.Missing(nutrient))
         }

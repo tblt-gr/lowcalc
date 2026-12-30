@@ -21,7 +21,7 @@ sealed interface DecimalInput {
  * only: "5," and ",5" are what is on screen while a number is typed.
  */
 fun parseDecimal(text: String): DecimalInput {
-    val typed = text.trim { it.isAnySpace() }
+    val typed = text.trim()
     if (typed.isEmpty()) return DecimalInput.Empty
     val value =
         typed
