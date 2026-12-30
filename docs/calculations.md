@@ -85,5 +85,25 @@ With no adjustment, the target is reached when the rounded energy eaten differs 
 
 ## Food form checks
 
-- Free sugar is none (0), all (equal to total sugar) or a value. With no choice it is unknown. It cannot exceed total sugar.
-- A non-blocking warning appears when `4 × protein + 4 × carbs + 9 × fat + 2 × fibre` differs from the stated energy by more than 20 % and by more than 40 kcal. Alcohol can explain it.
+- The name (not blank once trimmed), energy, protein, carbs and fat are required. Fibre, salt, sugar and free sugar may stay unknown. A food is incomplete when energy, protein, carbs or fat is unknown.
+- For a food given per 100 g or 100 ml, each weight is at most 100 g and energy at most 900 kcal. A food given per piece has no upper limit.
+- A barcode is absent or 8 to 14 digits, `0` to `9`.
+- Free sugar is none (0), all (equal to total sugar) or a value. With no choice it is unknown. It cannot exceed total sugar. A stored 0 reads back as none, a value equal to a known total sugar as all, any other as a value.
+- A non-blocking warning appears when `4 × protein + 4 × carbs + 9 × fat + 2 × fibre` differs from the stated energy by more than 20 % and by more than 40 kcal. Alcohol can explain it. Nothing is judged when energy, protein, carbs or fat is unknown; an unknown fibre leaves its term out.
+
+A value equal to a limit is accepted. The limits, free sugar against total sugar and the two thresholds of the warning are compared with the `1e-9` tolerance of the rounding: 94.9 + 0.2 + 4.9 g is 100 g, not more.
+
+## Display rounding
+
+Salt is displayed to 0.1 g, energy and every other nutrient to a whole number, with `round(x, step)`.
+
+## Name normalisation
+
+Names are compared and searched in one form: trimmed, lower case whatever the language of the phone, without accents, with `œ` as `oe`, `æ` as `ae` and `’` as `'`, and with each run of spaces, no-break spaces included, as one space.
+
+## Number input
+
+- A number is typed with the digits `0` to `9` and at most one separator, a comma or a point. A digit on one side of it is enough: "5," is 5 and ",5" is 0.5.
+- Surrounding spaces are ignored. An empty field is no value, never 0.
+- Anything else is invalid: a sign, a letter, a second separator, a space inside the number.
+- A stored value is written back for editing with a comma, no grouping, no trailing zero and no loss.
