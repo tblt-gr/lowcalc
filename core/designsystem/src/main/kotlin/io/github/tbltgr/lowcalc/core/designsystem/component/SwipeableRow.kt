@@ -4,7 +4,6 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,20 +59,17 @@ fun SwipeableRow(
     val gesture =
         Modifier.pointerInput(swipe) {
             val width = { size.width.toFloat() }
-            detectHorizontalDragGestures(
-                onDragStart = { swipe.grab(offset(width())) },
-                onDragEnd = {
+            detectClaimedSwipe(
+                onStart = { swipe.grab(offset(width())) },
+                onDrag = swipe::drag,
+                onRelease = {
                     val released = offset(width())
                     val action = swipe.reached(released, start, end)
                     swipe.settle(scope, released, animation)
                     action?.onAction?.invoke()
                 },
                 // Taken over, by the back gesture of the system for instance: not a release.
-                onDragCancel = { swipe.settle(scope, offset(width()), animation) },
-                onHorizontalDrag = { change, amount ->
-                    change.consume()
-                    swipe.drag(amount)
-                },
+                onCancel = { swipe.settle(scope, offset(width()), animation) },
             )
         }
     SwipeLayout(

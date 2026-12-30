@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.dismiss
@@ -65,6 +66,8 @@ private fun UndoMessage(
                 .padding(LowCalcTheme.spacing.md)
                 .clip(LowCalcTheme.shapes.control)
                 .background(inverse.inverseSurface)
+                // Takes the touches, so that none reaches what the message covers.
+                .pointerInput(Unit) {}
                 .padding(start = LowCalcTheme.spacing.md, end = LowCalcTheme.spacing.xxs)
                 .semantics {
                     liveRegion = LiveRegionMode.Polite

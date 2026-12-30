@@ -41,6 +41,27 @@ class ContrastTest {
     }
 
     @Test
+    fun textOnAFillOfItsOwnReachesTheMinimum() {
+        themes.forEach { (theme, colors) ->
+            // The neutral action behind a row, the button that dismisses a sheet.
+            assertReadable("$theme textPrimary on track", colors.textPrimary, colors.track)
+            // The destructive action and button.
+            assertReadable("$theme surface on destructive", colors.surface, colors.destructive)
+        }
+    }
+
+    // The undo message, in the colours of the Material theme that it takes.
+    @Test
+    fun invertedTextReachesTheMinimum() {
+        listOf("dark" to (DarkColors to LightColors), "light" to (LightColors to DarkColors)).forEach { (theme, pair) ->
+            val scheme = materialColorScheme(pair.first, inverse = pair.second)
+            val fill = scheme.inverseSurface
+            assertReadable("$theme inverseOnSurface on inverseSurface", scheme.inverseOnSurface, fill)
+            assertReadable("$theme inversePrimary on inverseSurface", scheme.inversePrimary, fill)
+        }
+    }
+
+    @Test
     fun eachThemeHasFourMealShades() {
         themes.values.forEach { assertEquals(4, it.meals.size) }
     }

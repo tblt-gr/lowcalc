@@ -212,8 +212,8 @@ class SwipeableRowTest {
         RuntimeEnvironment.setFontScale(2f)
         show()
 
-        // Past the set distance, short of the width of "Remplacer" at this size.
-        drag(110f)
+        // Past the set distance even without the touch slop, short of the width of "Remplacer" at this size.
+        drag(140f)
         release()
         assertEquals(emptyList<String>(), fired)
         drag(220f)

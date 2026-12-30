@@ -1,41 +1,12 @@
 package io.github.tbltgr.lowcalc.core.designsystem.component
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.click
-import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipe
-import androidx.compose.ui.unit.Velocity
-import androidx.compose.ui.unit.dp
-import io.github.tbltgr.lowcalc.core.designsystem.R
-import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_QUALIFIERS
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_SDK
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -43,50 +14,21 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
 
-private const val START_PAGE = 1
-
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [SCREENSHOT_SDK], qualifiers = SCREENSHOT_QUALIFIERS)
-class SwipeInPagerTest {
-    @get:Rule
-    val compose = createComposeRule()
-
-    private lateinit var pager: PagerState
-    private lateinit var scope: CoroutineScope
-    private val list = LazyListState()
-    private val fired = mutableListOf<String>()
-    private var taps = 0
-    private var leaked = 0f
-
-    private val spy =
-        object : NestedScrollConnection {
-            override fun onPostScroll(
-                consumed: Offset,
-                available: Offset,
-                source: NestedScrollSource,
-            ): Offset {
-                leaked += abs(available.x) + abs(consumed.x)
-                return Offset.Zero
-            }
-
-            override suspend fun onPreFling(available: Velocity): Velocity {
-                leaked += abs(available.x)
-                return Velocity.Zero
-            }
-        }
+class SwipeInPagerTest : PagerOfRows() {
+    @Test
+    fun aRowWithBothActionsKeepsThePageStill() = assertPageNeverMoves("both", hasStart = true, hasEnd = true)
 
     @Test
-    fun aRowWithBothActionsKeepsThePageStill() = assertPageNeverMoves("both")
+    fun aRowWithoutActionKeepsThePageStill() = assertPageNeverMoves("none", hasStart = false, hasEnd = false)
 
     @Test
-    fun aRowWithoutActionKeepsThePageStill() = assertPageNeverMoves("none")
+    fun aRowWithAStartActionOnlyKeepsThePageStill() = assertPageNeverMoves("start", hasStart = true, hasEnd = false)
 
     @Test
-    fun aRowWithAStartActionOnlyKeepsThePageStill() = assertPageNeverMoves("start")
-
-    @Test
-    fun aRowWithAnEndActionOnlyKeepsThePageStill() = assertPageNeverMoves("end")
+    fun aRowWithAnEndActionOnlyKeepsThePageStill() = assertPageNeverMoves("end", hasStart = false, hasEnd = true)
 
     // Proves that the drags above would have moved the pager, had the rows let them through.
     @Test
@@ -95,8 +37,10 @@ class SwipeInPagerTest {
 
         (Short + Long + Flung).forEach { drag ->
             goBackToStart()
-            compose.onNodeWithTag("outside").performTouchInput { down(start(drag.fraction)) }
-            compose.onNodeWithTag("outside").performTouchInput { moveBy(distance(drag.fraction), drag.millis) }
+            compose.onNodeWithTag("outside").performTouchInput {
+                down(start(drag.fraction))
+                creep(distance(drag.fraction), drag.millis)
+            }
             compose.waitForIdle()
             assertNotEquals("$drag is ignored", 0f, pager.currentPageOffsetFraction + pager.currentPage - START_PAGE)
             // A long drag has taken the node away: the root lifts the finger.
@@ -104,132 +48,57 @@ class SwipeInPagerTest {
         }
         (Long + Flung).forEach { drag ->
             goBackToStart()
-            gesture("outside", drag)
+            compose.onNodeWithTag("outside").performTouchInput {
+                down(start(drag.fraction))
+                creep(distance(drag.fraction), drag.millis)
+            }
+            compose.onRoot().performTouchInput { up() }
+            compose.waitForIdle()
             val expected = if (drag.fraction > 0) START_PAGE - 1 else START_PAGE + 1
             assertEquals("$drag", expected, pager.settledPage)
         }
     }
 
-    @Test
-    fun aVerticalDragOnARowStillScrollsTheList() {
-        show()
-
-        compose.onNodeWithTag("both").performTouchInput {
-            swipe(center, center.copy(y = center.y - 1000f), 300)
-        }
-        compose.waitForIdle()
-
-        assertTrue("the list did not scroll", list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0)
-        assertEquals(START_PAGE, pager.settledPage)
-        assertEquals(emptyList<String>(), fired)
-    }
-
-    // The list takes the touch that stops it: the pager must not get what is left.
-    @Test
-    fun aHorizontalDragOnAListStillFlingingKeepsThePageStill() {
-        show()
-        compose.mainClock.autoAdvance = false
-        compose.onRoot().performTouchInput { swipe(center, center.copy(y = center.y - 600f), 100) }
-        repeat(3) { compose.mainClock.advanceTimeByFrame() }
-        assertTrue("the list is not flinging", list.isScrollInProgress)
-
-        compose.onRoot().performTouchInput {
-            swipe(Offset(width * 0.9f, height * 0.3f), Offset(width * 0.1f, height * 0.3f), 60)
-        }
-        compose.mainClock.autoAdvance = true
-        compose.waitForIdle()
-
-        assertStill("after the drag")
-        assertEquals(emptyList<String>(), fired)
-    }
-
-    @Test
-    fun aTapOnARowStillClicks() {
-        show()
-
-        compose.onNodeWithTag("both").performTouchInput { click() }
-        compose.waitForIdle()
-
-        assertEquals(1, taps)
-        assertEquals(emptyList<String>(), fired)
-    }
-
-    private fun assertPageNeverMoves(row: String) {
+    private fun assertPageNeverMoves(
+        row: String,
+        hasStart: Boolean,
+        hasEnd: Boolean,
+    ) {
         show()
 
         (Short + Long + Flung).forEach { drag ->
-            compose.onNodeWithTag(row).performTouchInput { down(start(drag.fraction)) }
-            compose.onNodeWithTag(row).performTouchInput { moveBy(distance(drag.fraction), drag.millis) }
-            compose.waitForIdle()
-            assertStill("$drag before release")
-            compose.onNodeWithTag(row).performTouchInput { up() }
-            compose.waitForIdle()
-            assertStill("$drag after release")
-
-            gesture(row, drag)
-            assertStill("$drag")
+            listOf(false, true).forEach { hesitant -> assertStillThrough(row, drag, hesitant) }
+            val past = abs(drag.fraction) >= 0.8f
+            val side = if (drag.fraction > 0) "start".takeIf { hasStart } else "end".takeIf { hasEnd }
+            val once = listOfNotNull(side?.takeIf { past }?.let { "$row $it" })
+            assertEquals("$drag", once + once, fired)
+            fired.clear()
         }
         assertEquals("velocity or scroll reached a parent", 0f, leaked)
         assertEquals(0, taps)
     }
 
-    private fun assertStill(step: String) {
-        assertEquals(step, START_PAGE, pager.currentPage)
-        assertEquals(step, START_PAGE, pager.settledPage)
-        assertEquals(step, 0f, pager.currentPageOffsetFraction)
-    }
-
-    private fun gesture(
-        tag: String,
+    private fun assertStillThrough(
+        row: String,
         drag: Drag,
+        hesitant: Boolean,
     ) {
-        compose.onNodeWithTag(tag).performTouchInput {
-            val from = start(drag.fraction)
-            swipe(from, from + distance(drag.fraction), drag.millis)
+        val half = drag.fraction / 2
+        compose.onNodeWithTag(row).performTouchInput {
+            down(start(drag.fraction))
+            creep(distance(half), drag.millis)
+            if (hesitant) hesitate()
         }
         compose.waitForIdle()
-    }
-
-    private fun goBackToStart() {
-        compose.runOnIdle { scope.launch { pager.scrollToPage(START_PAGE) } }
+        assertStill("$drag $hesitant half way")
+        compose.onNodeWithTag(row).performTouchInput {
+            creep(distance(half), drag.millis)
+            if (hesitant) hesitate()
+        }
         compose.waitForIdle()
-    }
-
-    private fun show() {
-        compose.setContent {
-            scope = rememberCoroutineScope()
-            pager = rememberPagerState(initialPage = START_PAGE) { 3 }
-            LowCalcTheme(darkTheme = false) {
-                Box(Modifier.nestedScroll(spy)) {
-                    HorizontalPager(state = pager, beyondViewportPageCount = 0) { page ->
-                        if (page == START_PAGE) Rows() else Box(Modifier.fillMaxSize())
-                    }
-                }
-            }
-        }
-    }
-
-    @Composable
-    private fun Rows() {
-        LazyColumn(Modifier.fillMaxSize(), state = list) {
-            item("outside") { Box(Modifier.fillMaxWidth().height(100.dp).testTag("outside")) }
-            items(ROWS.size, key = { ROWS[it] }) { index ->
-                val name = ROWS[index]
-                SwipeableRow(
-                    modifier = Modifier.testTag(name),
-                    onClick = { taps++ },
-                    startAction = action("$name start").takeIf { name == "both" || name == "start" },
-                    endAction = action("$name end").takeIf { name == "both" || name == "end" },
-                ) {
-                    Text(name)
-                }
-            }
-        }
-    }
-
-    private fun action(name: String) = RowAction(name, R.drawable.ic_pencil) { fired += name }
-
-    private companion object {
-        val ROWS = listOf("both", "none", "start", "end") + List(30) { "filler $it" }
+        assertStill("$drag $hesitant before release")
+        compose.onNodeWithTag(row).performTouchInput { up() }
+        compose.waitForIdle()
+        assertStill("$drag $hesitant after release")
     }
 }

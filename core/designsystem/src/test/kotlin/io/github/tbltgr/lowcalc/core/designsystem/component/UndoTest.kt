@@ -1,16 +1,24 @@
 package io.github.tbltgr.lowcalc.core.designsystem.component
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.AccessibilityManager
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import io.github.tbltgr.lowcalc.core.designsystem.R
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_QUALIFIERS
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_SDK
@@ -138,6 +146,39 @@ class UndoTest {
         ask("Pomme retirée")
 
         compose.onNodeWithText("Annuler").assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun aTouchOnTheMessageDoesNotReachTheRowUnderIt() {
+        val touched = mutableListOf<String>()
+        compose.setContent {
+            scope = rememberCoroutineScope()
+            LowCalcTheme(darkTheme = false) {
+                Box {
+                    // Tall enough to lie under the whole message.
+                    SwipeableRow(
+                        onClick = { touched += "tap" },
+                        endAction = RowAction("Archiver", R.drawable.ic_archive) { touched += "archive" },
+                    ) { Box(Modifier.fillMaxWidth().height(200.dp)) }
+                    UndoHost(state)
+                }
+            }
+        }
+        compose.mainClock.autoAdvance = false
+        ask("Pomme retirée")
+
+        compose.onNodeWithText("Pomme retirée").performTouchInput { click() }
+        compose.onNodeWithText("Pomme retirée").performTouchInput {
+            down(centerRight)
+            repeat(60) { moveBy(Offset(-8f, 0f)) }
+            up()
+        }
+        frames()
+        assertEquals(emptyList<String>(), touched)
+
+        compose.onNodeWithText("Annuler").performTouchInput { click() }
+        frames()
+        assertEquals(listOf("Pomme retirée" to true), answers)
     }
 
     private fun ask(message: String) {
