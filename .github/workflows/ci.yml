@@ -47,8 +47,9 @@ jobs:
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-provider: external
-      # A change of dependencies starts from the previous cache instead of
-      # downloading everything again.
+      # In a pull request, a change of dependencies starts from the previous
+      # cache instead of downloading everything again. On main it starts empty,
+      # so that the entry saved there holds nothing older.
       - &restore-gradle
         id: gradle-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -57,15 +58,30 @@ jobs:
             /home/runner/.gradle/caches
             /home/runner/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml', 'build-logic/**/*.kt') }}
-          restore-keys: gradle-${{ runner.os }}-
+          restore-keys: ${{ github.event_name == 'pull_request' && format('gradle-{0}-', runner.os) || '' }}
+      - run: sh scripts/check.sh static
+
+  tests:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - *setup-gradle
+      - *restore-gradle
       # The Android jars Robolectric downloads by itself, outside Gradle.
       - id: robolectric-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: /home/runner/.m2/repository/org/robolectric
           key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', 'build-logic/**/*.kt') }}
-          restore-keys: robolectric-${{ runner.os }}-
-      - run: sh scripts/check.sh
+          restore-keys: ${{ github.event_name == 'pull_request' && format('robolectric-{0}-', runner.os) || '' }}
+      - run: sh scripts/check.sh tests
       # The screenshots that differ, side by side with their reference.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
@@ -74,6 +90,10 @@ jobs:
           path: "**/build/outputs/roborazzi/"
           retention-days: 7
           if-no-files-found: ignore
+      # A new entry starts empty, and this job alone saves: before that, it also
+      # resolves what the check and build jobs need.
+      - if: github.event_name == 'push' && steps.gradle-cache.outputs.cache-hit != 'true'
+        run: ./gradlew spotlessCheck check :app:assembleDebug
       # The daemon writes to the folders about to be saved.
       - if: github.event_name == 'push'
         run: ./gradlew --stop
@@ -103,7 +123,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      # Restores only: the check job resolves more, so it alone saves.
+      # Restores only: the tests job alone saves.
       - *setup-gradle
       - *restore-gradle
       - run: ./gradlew :app:assembleDebug
@@ -173,7 +193,7 @@ jobs:
   ci-gate:
     name: CI gate
     if: always()
-    needs: [pr-title, check, build, secrets, dependencies]
+    needs: [pr-title, check, tests, build, secrets, dependencies]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
