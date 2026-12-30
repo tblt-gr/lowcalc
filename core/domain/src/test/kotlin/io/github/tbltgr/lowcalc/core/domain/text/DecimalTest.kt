@@ -92,6 +92,14 @@ class DecimalTest {
         assertParses(DecimalInput.Invalid, "1" + "0".repeat(400))
     }
 
+    // An imported file can hold anything. The timeout is far above what a linear reading takes, even on a slow machine.
+    @Test(timeout = 10_000)
+    fun `a very long invalid input is read quickly`() {
+        val digits = "1".repeat(200_000)
+
+        assertParses(DecimalInput.Invalid, digits + "a", "$digits,${digits}a")
+    }
+
     @Test
     fun `the editable form has a comma, no grouping and no trailing zero`() {
         val cases =

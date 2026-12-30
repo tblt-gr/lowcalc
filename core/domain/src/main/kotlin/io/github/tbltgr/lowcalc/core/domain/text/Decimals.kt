@@ -1,7 +1,10 @@
 package io.github.tbltgr.lowcalc.core.domain.text
 
-/** ASCII digits with at most one separator. At least one digit is checked apart. */
-private val DECIMAL = Regex("[0-9]*[.,]?[0-9]*")
+/**
+ * ASCII digits with at most one separator. At least one digit is checked apart. The second run of digits needs
+ * the separator: two runs side by side would make a long invalid input quadratic.
+ */
+private val DECIMAL = Regex("[0-9]*(?:[.,][0-9]*)?")
 
 sealed interface DecimalInput {
     data object Empty : DecimalInput
