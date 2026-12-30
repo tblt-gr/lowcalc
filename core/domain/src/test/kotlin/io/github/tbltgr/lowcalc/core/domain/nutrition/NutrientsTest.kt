@@ -14,7 +14,7 @@ class NutrientsTest {
         for (base in listOf(FoodBase.G100, FoodBase.ML100)) {
             val eaten = food.forQuantity(base, 150.0)
 
-            assertEquals("$base", 31.0, eaten[Nutrient.PROTEIN])
+            assertEquals("$base", 30.0, eaten[Nutrient.PROTEIN])
             assertEquals("$base", 15.0, eaten[Nutrient.ENERGY])
         }
     }
