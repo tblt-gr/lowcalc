@@ -1,5 +1,6 @@
 package io.github.tbltgr.lowcalc.core.domain.goal
 
+
 import io.github.tbltgr.lowcalc.core.domain.requireWithin
 
 /** Body fat rates are fractions: 0.20 for 20 %. */
