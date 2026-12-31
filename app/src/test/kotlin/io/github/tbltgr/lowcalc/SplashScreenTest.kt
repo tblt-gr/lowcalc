@@ -139,7 +139,7 @@ class SplashScreenTest {
         launch(state, saved, shell)
 
         assertTrue(activity.isSelected("Aliments"))
-        assertNotNull(activity.node("Tes aliments seront ici."))
+        assertNotNull(activity.node("Aucun aliment"))
     }
 
     private companion object {

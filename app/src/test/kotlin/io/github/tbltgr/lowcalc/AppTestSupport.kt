@@ -9,18 +9,28 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.compose.rememberNavController
 import androidx.test.core.app.ApplicationProvider
+import io.github.tbltgr.lowcalc.core.domain.food.Food
+import io.github.tbltgr.lowcalc.core.domain.food.FoodDraft
+import io.github.tbltgr.lowcalc.core.domain.food.FoodRepository
+import io.github.tbltgr.lowcalc.core.domain.food.SaveFoodResult
 import io.github.tbltgr.lowcalc.core.domain.goal.BodyProfile
 import io.github.tbltgr.lowcalc.core.domain.settings.ProfileRepository
 import io.github.tbltgr.lowcalc.core.domain.settings.ThemeMode
+import io.github.tbltgr.lowcalc.feature.foods.FoodsRoute
+import io.github.tbltgr.lowcalc.feature.foods.FoodsViewModel
 import io.github.tbltgr.lowcalc.feature.settings.SettingsRoute
 import io.github.tbltgr.lowcalc.feature.settings.SettingsViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import org.junit.rules.ExternalResource
 import org.robolectric.Shadows.shadowOf
+import java.time.Instant
 
 internal const val TEST_VERSION = "9.9.9"
 
@@ -45,17 +55,53 @@ internal class FakeProfileRepository(
     override suspend fun setBody(body: BodyProfile) = error("Not used yet")
 }
 
-/** The pages of the app, with the settings backed by a fake. */
+/** Holds [foods] in memory, for a test that shows the Aliments tab. */
+internal class FakeFoodRepository(
+    vararg foods: Food,
+) : FoodRepository {
+    private val stored = MutableStateFlow(foods.toList())
+
+    override fun foods(query: String): Flow<List<Food>> =
+        stored.map { all -> all.filter { it.archivedAt == null && query in it.name } }
+
+    override suspend fun archive(id: Long) = setArchived(id, Instant.EPOCH)
+
+    override suspend fun restore(id: Long) = setArchived(id, null)
+
+    private fun setArchived(
+        id: Long,
+        at: Instant?,
+    ) = stored.update { all -> all.map { if (it.id == id) it.copy(archivedAt = at) else it } }
+
+    override fun archivedFoods(): Flow<List<Food>> = error("Not used yet")
+
+    override suspend fun food(id: Long): Food? = error("Not used yet")
+
+    override suspend fun foodByBarcode(barcode: String): Food? = error("Not used yet")
+
+    override suspend fun isBaseLocked(id: Long): Boolean = error("Not used yet")
+
+    override suspend fun save(
+        id: Long?,
+        draft: FoodDraft,
+    ): SaveFoodResult = error("Not used yet")
+}
+
+/** The pages of the app, with the foods and the settings backed by a fake. */
 internal fun fakedPages(
     settings: SettingsViewModel,
     versionName: String = TEST_VERSION,
+    foods: FoodsViewModel = FoodsViewModel(FakeFoodRepository(), SavedStateHandle()),
 ): @Composable (
     Tab,
 ) -> Unit =
     { tab ->
-        TabPage(tab, rememberNavController(), settings = {
-            SettingsRoute(versionName = versionName, viewModel = settings)
-        })
+        TabPage(
+            tab = tab,
+            navController = rememberNavController(),
+            foods = { FoodsRoute(viewModel = foods) },
+            settings = { SettingsRoute(versionName = versionName, viewModel = settings) },
+        )
     }
 
 /**
