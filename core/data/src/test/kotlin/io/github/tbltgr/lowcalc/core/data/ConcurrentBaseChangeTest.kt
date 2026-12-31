@@ -1,5 +1,7 @@
 package io.github.tbltgr.lowcalc.core.data
 
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.execSQL
 import io.github.tbltgr.lowcalc.core.domain.food.SaveFoodResult
 import io.github.tbltgr.lowcalc.core.domain.meal.SavedMealDraft
 import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
@@ -7,52 +9,53 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import java.util.concurrent.CopyOnWriteArrayList
 
-/** How long the other write is given to slip in. */
-private const val CHANCE_MS = 500L
+// A file, so that another connection can ask for its lock.
+private const val FILE = "concurrent.db"
 
-/** A meal saved at the same moment as a base changes: the other write starts in the middle of the first. */
+/** What a save does from its check on, when both are in one transaction. */
+private val ONE_TRANSACTION = listOf("checked under the lock", "written", "transaction ended")
+
+/**
+ * A meal saved at the same moment as a base changes. The other save starts just after the check of the first
+ * one: the database must then be locked, and stay so until the first one has written.
+ */
 @RunWith(RobolectricTestRunner::class)
 class ConcurrentBaseChangeTest {
     private val driver = HookedDriver()
 
     @get:Rule
-    internal val store = FoodStore(driver)
+    internal val store = FoodStore(driver, FILE)
 
     @Test
     fun aMealSavedAfterTheUsageCheckWaitsForTheBaseChange() =
         runTest {
             val id = store.create(draft())
             val ingredient = store.ingredient(id)
-            // The database itself refuses the base change if the meal got in before the write.
-            store.execute(
-                "CREATE TRIGGER used_base BEFORE UPDATE ON food WHEN new.base <> old.base AND " +
-                    "EXISTS(SELECT 1 FROM saved_meal_item WHERE food_id = old.id) " +
-                    "BEGIN SELECT RAISE(ABORT, 'the base of a used food changed'); END",
-            )
 
-            val (change, meal) =
-                raced(
-                    after = "FROM saved_meal_item WHERE food_id",
+            val race =
+                race(
+                    check = "FROM saved_meal_item WHERE food_id",
+                    write = "UPDATE OR ABORT `food`",
                     first = { store.repository.save(id, draft(base = FoodBase.PIECE)) },
                     second = {
                         runCatching { store.meals.save(null, SavedMealDraft("Porridge", listOf(ingredient))) }
                     },
                 )
 
-            assertEquals(SaveFoodResult.Saved(id), change)
+            assertEquals(ONE_TRANSACTION, race.steps)
+            assertEquals(SaveFoodResult.Saved(id), race.first)
             // Judged after the change, on a base that is no longer the one of the draft.
-            assertTrue("$meal", meal.exceptionOrNull() is IllegalArgumentException)
+            assertTrue("${race.second}", race.second.exceptionOrNull() is IllegalArgumentException)
             assertEquals(emptyList<Any>() to emptyList<Any>(), store.mealRows())
         }
 
@@ -62,30 +65,66 @@ class ConcurrentBaseChangeTest {
             val id = store.create(draft())
             val ingredient = store.ingredient(id)
 
-            val (_, change) =
-                raced(
-                    after = "SELECT * FROM food WHERE id",
+            val race =
+                race(
+                    check = "SELECT * FROM food WHERE id",
+                    write = "INSERT OR ABORT INTO `saved_meal`",
                     first = { store.meals.save(null, SavedMealDraft("Porridge", listOf(ingredient))) },
                     second = { store.repository.save(id, draft(base = FoodBase.PIECE)) },
                 )
 
-            assertEquals(SaveFoodResult.BaseLocked, change)
+            assertEquals(ONE_TRANSACTION, race.steps)
+            assertEquals(SaveFoodResult.BaseLocked, race.second)
             assertEquals(FoodBase.G100, store.repository.food(id)?.base)
         }
 
-    /** Runs [first], starts [second] once a statement holding [after] has run, and returns both results. */
-    private suspend fun <A, B> raced(
-        after: String,
+    private class Race<A, B>(
+        val first: A,
+        val second: B,
+        val steps: List<String>,
+    )
+
+    /** Runs [first], and starts [second] once the statement holding [check] has run. */
+    private suspend fun <A, B> race(
+        check: String,
+        write: String,
         first: suspend () -> A,
         second: suspend () -> B,
-    ): Pair<A, B> {
+    ): Race<A, B> {
+        val steps = CopyOnWriteArrayList<String>()
         var other: Deferred<B>? = null
-        driver.runAfter(after) {
-            val started = CoroutineScope(Dispatchers.IO).async { second() }
-            other = started
-            runBlocking { assertNull("ran in between", withTimeoutOrNull(CHANCE_MS) { started.await() }) }
+        driver.onStep = { sql ->
+            when {
+                steps.isEmpty() -> {
+                    if (check in sql) {
+                        steps += if (isLocked()) "checked under the lock" else "checked without the lock"
+                        other = CoroutineScope(Dispatchers.IO).async { second() }
+                    }
+                }
+
+                write in sql -> {
+                    steps += "written"
+                }
+
+                sql.startsWith("END") -> {
+                    steps += "transaction ended"
+                }
+            }
         }
         val result = first()
-        return result to requireNotNull(other) { "no statement holds $after" }.await()
+        val otherResult = requireNotNull(other) { "no statement holds $check" }.await()
+        // What follows the end of the first transaction belongs to the other save.
+        return Race(result, otherResult, steps.take(ONE_TRANSACTION.size))
+    }
+
+    /** Whether another connection is refused the write lock, at once. */
+    private fun isLocked(): Boolean {
+        val path = RuntimeEnvironment.getApplication().getDatabasePath(FILE).path
+        val failure =
+            BundledSQLiteDriver().open(path).use {
+                it.execSQL("PRAGMA busy_timeout = 0")
+                runCatching { it.execSQL("BEGIN IMMEDIATE") }.exceptionOrNull()
+            }
+        return "database is locked" in failure?.message.orEmpty()
     }
 }

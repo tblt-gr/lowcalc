@@ -53,9 +53,10 @@ internal class TestClock(
     override fun withZone(zone: ZoneId): Clock = this
 }
 
-/** The repositories of foods and meals over an empty database in memory. */
+/** The repositories of foods and meals over an empty database, in memory unless a [file] is named. */
 internal class FoodStore(
     private val driver: SQLiteDriver = BundledSQLiteDriver(),
+    private val file: String? = null,
 ) : ExternalResource() {
     val clock = TestClock()
     lateinit var database: LowCalcDatabase
@@ -66,11 +67,15 @@ internal class FoodStore(
         private set
 
     override fun before() {
-        database =
-            Room
-                .inMemoryDatabaseBuilder<LowCalcDatabase>(RuntimeEnvironment.getApplication())
-                .setDriver(driver)
-                .build()
+        val context = RuntimeEnvironment.getApplication()
+        val builder =
+            if (file == null) {
+                Room.inMemoryDatabaseBuilder<LowCalcDatabase>(context)
+            } else {
+                // One connection, as in the app.
+                Room.databaseBuilder<LowCalcDatabase>(context, file).setSingleConnectionPool()
+            }
+        database = builder.setDriver(driver).build()
         repository = RoomFoodRepository(database, clock)
         meals = RoomSavedMealRepository(database, clock)
     }

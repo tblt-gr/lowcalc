@@ -5,18 +5,11 @@ import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.SQLiteStatement
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 
-/** The bundled driver, with a hook that runs once, when the first statement holding [after] is done with. */
+/** The bundled driver, which tells [onStep] the SQL of each statement it has stepped. */
 internal class HookedDriver(
     private val driver: SQLiteDriver = BundledSQLiteDriver(),
 ) : SQLiteDriver by driver {
-    private var hook: Pair<String, () -> Unit>? = null
-
-    fun runAfter(
-        after: String,
-        block: () -> Unit,
-    ) {
-        hook = after to block
-    }
+    var onStep: (String) -> Unit = {}
 
     override fun open(fileName: String): SQLiteConnection {
         val connection = driver.open(fileName)
@@ -24,15 +17,7 @@ internal class HookedDriver(
             override fun prepare(sql: String): SQLiteStatement {
                 val statement = connection.prepare(sql)
                 return object : SQLiteStatement by statement {
-                    // Room caches its statements: it resets them when done, and does not close them.
-                    override fun reset() {
-                        statement.reset()
-                        val (after, block) = hook ?: return
-                        if (after in sql) {
-                            hook = null
-                            block()
-                        }
-                    }
+                    override fun step(): Boolean = statement.step().also { onStep(sql) }
                 }
             }
         }
