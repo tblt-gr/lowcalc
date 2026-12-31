@@ -11,10 +11,13 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import io.github.tbltgr.lowcalc.core.data.RoomFoodRepository
 import io.github.tbltgr.lowcalc.core.data.RoomProfileRepository
 import io.github.tbltgr.lowcalc.core.data.db.LowCalcDatabase
 import io.github.tbltgr.lowcalc.core.data.db.MIGRATION_1_2
+import io.github.tbltgr.lowcalc.core.domain.food.FoodRepository
 import io.github.tbltgr.lowcalc.core.domain.settings.ProfileRepository
+import java.time.Clock
 import javax.inject.Singleton
 
 @Module
@@ -44,4 +47,7 @@ internal object DataModule {
 
     @Provides
     fun profileRepository(database: LowCalcDatabase): ProfileRepository = RoomProfileRepository(database.profileDao())
+
+    @Provides
+    fun foodRepository(database: LowCalcDatabase): FoodRepository = RoomFoodRepository(database, Clock.systemUTC())
 }
