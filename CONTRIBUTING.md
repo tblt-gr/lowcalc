@@ -64,9 +64,11 @@ What each module holds and may depend on is in [architecture](docs/architecture.
 
 A new home-made check is written only when the same fault has come back twice and no existing tool finds it.
 
-`check.sh` runs every script of `scripts/checks/` except `commit-message.sh`, which needs a message, and every script of `scripts/tests/`, then Gradle. It needs the Android SDK.
+`check.sh` takes an optional argument. `tests` runs the unit, screen and screenshot tests, `static` everything else, and `all`, the default, the whole.
 
-Last, it fails if `core/data/schemas` differs from git, since the build rewrites the schemas and would hide a wrong one. It compares with the index: `git add` the schema of a new database version, then run it.
+`all` and `static` run every script of `scripts/checks/` except `commit-message.sh`, which needs a message, and every script of `scripts/tests/`, then Gradle. `static` leaves out of `spotlessCheck check`, with `-x`, the tasks that `tests` runs. `check.sh` needs the Android SDK.
+
+Last, `all` and `static` fail if `core/data/schemas` differs from git, since the build rewrites the schemas and would hide a wrong one. It compares with the index: `git add` the schema of a new database version, then run it.
 
 | Script in `scripts/checks/` | Refuses |
 |---|---|
@@ -90,7 +92,7 @@ The reference images are in `src/test/screenshots/` of the module. `check` compa
 | `./gradlew verifyRoborazziDebug` | Compare. Differences are drawn in `build/outputs/roborazzi/` of the module |
 | `./gradlew recordRoborazziDebug` | Record the images again. Open each one before committing it |
 
-A module gets screenshot tests by applying `lowcalc.android.screenshot` after its Compose convention. A test captures with `captureScreenshot`, and runs on Robolectric with native graphics, `SCREENSHOT_SDK` and `SCREENSHOT_QUALIFIERS`. When the `check` job fails, the differences are in its `roborazzi-differences` artifact.
+A module gets screenshot tests by applying `lowcalc.android.screenshot` after its Compose convention. A test captures with `captureScreenshot`, and runs on Robolectric with native graphics, `SCREENSHOT_SDK` and `SCREENSHOT_QUALIFIERS`. When the `tests` job fails, the differences are in its `roborazzi-differences` artifact.
 
 ## CI
 
@@ -99,7 +101,8 @@ A module gets screenshot tests by applying `lowcalc.android.screenshot` after it
 | Failed job | What to do |
 |---|---|
 | `pr-title` | Edit the title so that it follows the [pull request rules](#pull-requests); the run starts again |
-| `check` | Run `sh scripts/check.sh`, fix and push |
+| `check` | Run `sh scripts/check.sh static`, fix and push |
+| `tests` | Run `sh scripts/check.sh tests`, fix and push |
 | `build` | Run `./gradlew :app:assembleDebug`, fix and push |
 | `secrets` | Revoke the secret first, then remove it from the history of the branch |
 | `dependencies` | Move to a version without the reported vulnerability |
@@ -108,7 +111,7 @@ A module gets screenshot tests by applying `lowcalc.android.screenshot` after it
 
 `dependencies` compares only what GitHub knows before the merge, such as the actions of the workflows. It does not see Gradle libraries, whose graph is submitted from `main` only: those are covered after the merge by Dependabot alerts on `main`. In review, check the advisories of a new library by hand.
 
-`check`, `build` and `dependency-submission` restore the latest Gradle cache, and only a successful `check` on `main` saves one. To start from nothing, run `gh cache delete --all`.
+`check`, `tests`, `build` and `dependency-submission` restore the Gradle cache, and only a successful `tests` on `main` saves one. After a change of libraries, a pull request starts from an earlier entry, while `main` starts empty, so that the new entry holds nothing older. Before saving it, `tests` also runs what `check` and `build` need. The Robolectric jars have an entry of their own, handled the same way. To start from nothing, run `gh cache delete --all`.
 
 The build tools bring some vulnerable libraries: the `patched-build` bundle of [the version catalog](gradle/libs.versions.toml) raises them. `build-logic` covers the plugin classpaths, its conventions cover `ksp` and Lint. A constraint is dropped, with its version, once the Android Gradle Plugin, or another tool that brings the library, brings that version itself.
 

@@ -516,16 +516,42 @@ file scripts/tests/some-test.sh 'echo ran test'
 file gradlew '#!/bin/sh' 'echo "gradle $*"'
 chmod +x "$root/gradlew"
 git -C "$root" init -q
-check_sh() { run / "$shell" "$root/scripts/check.sh"; }
+check_sh() { run / "$shell" "$root/scripts/check.sh" "$@"; }
 
-check_sh
-ran=$(printf '%s\n' "$output" | grep -v '^==' | tr '\n' ' ')
-[ "$status:$ran" = '0:ran one ran two ran test gradle spotlessCheck check ' ] ||
-    report 'check.sh should run scripts, tests, then Gradle'
+# runs <label> <what ran> <argument>...: check.sh succeeds and runs exactly this.
+runs() {
+    label=$1 expected=$2
+    shift 2
+    check_sh "$@"
+    ran=$(printf '%s\n' "$output" | grep -v '^==' | tr '\n' ' ')
+    [ "$status:$ran" = "0:$expected " ] || report "$label should run '$expected'"
+}
+
+scripts='ran one ran two ran test'
+runs 'check.sh' "$scripts gradle spotlessCheck check"
+runs 'check.sh all' "$scripts gradle spotlessCheck check" all
+# "static" leaves out with -x exactly the tasks that "tests" runs.
+runs 'check.sh static' "$scripts gradle spotlessCheck check -x test -x verifyRoborazziDebug" static
+runs 'check.sh tests' 'gradle test verifyRoborazziDebug' tests
+
+# usage <argument>...: refused before anything runs.
+usage() {
+    check_sh "$@"
+    case $status:$output in
+        '2:usage: sh scripts/check.sh [all|static|tests]') ;;
+        *) report "check.sh $* should print its usage alone" ;;
+    esac
+}
+
+usage lint
+usage ''
+usage static tests
 
 file gradlew '#!/bin/sh' 'exit 3'
-check_sh
-[ "$status" -ne 0 ] || report 'check.sh should fail with Gradle'
+for mode in all static tests; do
+    check_sh "$mode"
+    [ "$status" -ne 0 ] || report "check.sh $mode should fail with Gradle"
+done
 
 file gradlew '#!/bin/sh' 'echo gradle ran'
 file scripts/checks/one.sh 'echo one broke; exit 1'
@@ -550,8 +576,15 @@ check_sh
 [ "$status" -eq 0 ] || report 'check.sh should pass with a schema that the build leaves as it was'
 
 gradle_writes "$schema" 'another version 1'
-check_sh
-fails 'check.sh with a schema rewritten by the build' "$schema"
+for mode in all static; do
+    file "$schema" 'version 1'
+    check_sh "$mode"
+    fails "check.sh $mode with a schema rewritten by the build" "$schema"
+done
+# The schemas are compared by "static" alone, not by both halves.
+file "$schema" 'version 1'
+check_sh tests
+[ "$status" -eq 0 ] || report 'check.sh tests should leave the schemas to static'
 
 file "$schema" 'version 1'
 gradle_writes "${schema%1.json}2.json" 'version 2'

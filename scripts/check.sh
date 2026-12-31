@@ -3,27 +3,54 @@
 # tests and those of the other scripts, then Spotless and Gradle's checks, and
 # last that the build left the exported database schemas as git has them.
 #
-# Usage: sh scripts/check.sh
+# Usage: sh scripts/check.sh [all|static|tests]
 #
-# Every failing script is reported before stopping. commit-message.sh is left to
-# the commit-msg hook, as it needs a message.
+# "tests" runs the unit, screen and screenshot tests, and "static" everything
+# else. "all", the default, runs the whole. Every failing script is reported
+# before stopping. commit-message.sh is left to the commit-msg hook, as it needs
+# a message.
 set -eu
+
+mode=${1-all}
+case $#:$mode in
+    0:all | 1:all | 1:static | 1:tests) ;;
+    *)
+        echo 'usage: sh scripts/check.sh [all|static|tests]' >&2
+        exit 2
+        ;;
+esac
 
 CDPATH='' cd -- "$(dirname -- "$0")/.."
 
-failed=''
-for script in scripts/checks/*.sh scripts/tests/*.sh; do
-    [ "$script" != scripts/checks/commit-message.sh ] || continue
-    echo "== $script"
-    sh "$script" || failed="$failed $script"
-done
-if [ -n "$failed" ]; then
-    echo "failed:$failed" >&2
-    exit 1
+if [ "$mode" != tests ]; then
+    failed=''
+    for script in scripts/checks/*.sh scripts/tests/*.sh; do
+        [ "$script" != scripts/checks/commit-message.sh ] || continue
+        echo "== $script"
+        sh "$script" || failed="$failed $script"
+    done
+    if [ -n "$failed" ]; then
+        echo "failed:$failed" >&2
+        exit 1
+    fi
 fi
 
-echo '== ./gradlew spotlessCheck check'
-./gradlew spotlessCheck check
+# "static" leaves out with -x exactly what "tests" runs: a task of "check" can
+# then not fall out of both, in a new module either.
+test_tasks='test verifyRoborazziDebug'
+case $mode in
+    all) set -- spotlessCheck check ;;
+    static)
+        set -- spotlessCheck check
+        for task in $test_tasks; do set -- "$@" -x "$task"; done
+        ;;
+    tests) set -- $test_tasks ;;
+esac
+
+echo "== ./gradlew $*"
+./gradlew "$@"
+
+[ "$mode" != tests ] || exit 0
 
 # The build rewrites the schemas before the tests read them, so a wrong one would
 # pass them. Compared with the index, not HEAD: a new schema is accepted once it

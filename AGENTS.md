@@ -9,6 +9,7 @@ Personal Android calorie and nutrition tracker: Kotlin, Jetpack Compose, Room. D
 | `./gradlew check` | Compile, Lint and unit tests of every module |
 | `./gradlew :app:assembleDebug` | Debug APK, in `app/build/outputs/apk/debug/` |
 | `sh scripts/check.sh` | Every check, same as CI. Run it before a pull request |
+| `sh scripts/check.sh tests` | The tests alone, as the CI job `tests`. `static` runs the rest, as `check` |
 | `sh scripts/tests/checks-test.sh` | Test the repository checks and git hooks |
 | `sh scripts/tests/release-test.sh` | Test the release script and workflow, without touching GitHub |
 | `./gradlew spotlessApply` | Format the Kotlin code |

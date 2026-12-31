@@ -4,7 +4,7 @@ set -eu
 
 repo=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
 shell=${SHELL_UNDER_TEST:-sh}
-jobs='pr-title check build secrets dependencies'
+jobs='pr-title check tests build secrets dependencies'
 failed=0
 
 # needs <job> <result>: every required job succeeded, except that one. The
@@ -45,8 +45,8 @@ for event in pull_request push; do
 done
 
 # A push to main skips both pull request jobs at once.
-both='{"pr-title":{"result":"skipped"},"check":{"result":"success"},"build":{"result":"success"},
-"secrets":{"result":"success"},"dependencies":{"result":"skipped"}}'
+both='{"pr-title":{"result":"skipped"},"check":{"result":"success"},"tests":{"result":"success"},
+"build":{"result":"success"},"secrets":{"result":"success"},"dependencies":{"result":"skipped"}}'
 gate pass push "$both"
 gate fail pull_request "$both"
 
