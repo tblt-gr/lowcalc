@@ -15,14 +15,17 @@ interface SavedMealRepository {
      * A null [id] creates the meal. Returns the id of the meal.
      *
      * Throws, and writes nothing, when [draft] has a [MealProblem], judged on its foods as they are stored and
-     * not as the draft holds them, or when [id] is that of no meal.
+     * not as the draft holds them, when one of its foods does not exist or no longer has the base it has in
+     * [draft], or when [id] is that of no meal.
      */
     suspend fun save(
         id: Long?,
         draft: SavedMealDraft,
     ): Long
 
+    /** Throws, and writes nothing, when [id] is that of no meal. */
     suspend fun archive(id: Long)
 
+    /** Throws, and writes nothing, when [id] is that of no meal. */
     suspend fun restore(id: Long)
 }
