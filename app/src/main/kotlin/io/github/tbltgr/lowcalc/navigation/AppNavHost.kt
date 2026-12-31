@@ -5,6 +5,8 @@ import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -60,8 +63,26 @@ internal fun AppNavHost(
         predictivePopEnterTransition = { fadeIn(fade) },
         predictivePopExitTransition = { fadeOut(fade) },
     ) {
-        composable(TABS) { AppShell(page = page) }
+        screen(navController, TABS) { AppShell(page = page) }
         graphs()
+    }
+}
+
+/**
+ * A destination of the app: the tabs, or a sub-screen above them. Its screen fills the window and
+ * takes a touch only while it is the current one: a back gesture, held or given up, draws the screen
+ * behind, and none of the touches that the one in front leaves may reach it.
+ */
+internal fun NavGraphBuilder.screen(
+    navController: NavHostController,
+    route: String,
+    arguments: List<NamedNavArgument> = emptyList(),
+    content: @Composable (NavBackStackEntry) -> Unit,
+) {
+    composable(route, arguments) { entry ->
+        // Taking the pointer over the whole window also keeps it from what is drawn behind.
+        val behind = { navController.currentBackStackEntry?.id != entry.id }
+        Box(Modifier.fillMaxSize().ignoringTouches(entry.id, behind)) { content(entry) }
     }
 }
 
@@ -107,8 +128,8 @@ private fun changingScreens(
         }
         settled = current
     }
-    // The entry is asked at the touch itself, which may come before the next frame.
-    return { settled != null && settled != navController.currentBackStackEntry?.id }
+    // Empty while the screen changes. Before the first frame of that, [screen] closes the one left.
+    return { settled == "" }
 }
 
 /** Consumes, before any child sees them, the touches that come while [ignored] says so. */

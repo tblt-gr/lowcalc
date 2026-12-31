@@ -13,17 +13,19 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.composable
+import androidx.navigation.NavType
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import io.github.tbltgr.lowcalc.navigation.AppNavHost
 import io.github.tbltgr.lowcalc.navigation.close
+import io.github.tbltgr.lowcalc.navigation.screen
 
 /** Reads its food once, as the form of one will. */
 internal class FoodFormModel(
     handle: SavedStateHandle,
 ) : ViewModel() {
-    val id: String = checkNotNull(handle["id"])
+    val id: Int = checkNotNull(handle["id"])
 }
 
 @Composable
@@ -50,7 +52,8 @@ internal fun FoodFormsApp(
         AppNavHost(
             navController,
             graphs = {
-                composable("foods/{id}") { entry ->
+                val id = navArgument("id") { type = NavType.IntType }
+                screen(navController, "foods/{id}", listOf(id)) { entry ->
                     val model = viewModel { FoodFormModel(createSavedStateHandle()) }
                     Column(Modifier.fillMaxSize()) {
                         Text("Fiche ${model.id}")
