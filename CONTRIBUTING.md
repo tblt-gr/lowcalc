@@ -164,7 +164,7 @@ Every version from `v0.2.0` on is signed with one permanent key and has a greate
 [`release.yml`](.github/workflows/release.yml) keeps the key apart from the build. `build` runs Gradle, gets no secret and leaves an unsigned APK. `sign` checks out nothing and runs no Gradle: with `zipalign` and `apksigner` of the runner, it aligns and signs that APK, then refuses it unless the certificate is the one in `config/release-certificate.sha256`. `publish` takes only those bytes, and checks the `versionCode` against the published releases again. The secrets `LOWCALC_KEYSTORE_BASE64` and `LOWCALC_KEYSTORE_PASSWORD` belong to the environment `release`, which:
 
 - serves the branch `main` and the tags `v*` only, so a workflow changed on another branch or in a pull request gets no secret;
-- waits for the maintainer's approval at each run, which gives the key to `release.yml` as it is at the commit of that run ([step 5](#setting-up-the-signing-once)).
+- waits for the maintainer's approval at each run, which gives the key to the workflow as it is at the commit of that run ([step 5](#setting-up-the-signing-once)).
 
 The [ruleset of the release tags](.github/rulesets/release-tags.json) lets only the repository administrator create, move or delete a `v*` tag.
 
@@ -217,14 +217,14 @@ keytool -genkeypair -keystore lowcalc-release.keystore -alias lowcalc -keyalg RS
 
 `keytool` asks `Enter keystore password:` then `Re-enter new password:`, shows nothing while you type, and then says `Generating 4,096 bit RSA key pair`. It is the only password: a PKCS12 keystore has the same for the key. `-dname` answers the questions about a name, which would be public in every APK.
 
-**2. Keep a copy, and check it.** Copy `lowcalc-release.keystore` off this computer, for instance as an attachment in the password manager or on a USB stick kept elsewhere, with its password. Losing either means that every user reinstalls and restores a backup. In WSL, `explorer.exe .`, run in `~/lowcalc-key`, opens that folder in the Windows file manager. Then check what you stored: get the file back from where you put it, into the same folder, under the name `copy.keystore`, and run:
+**2. Keep two copies, and check each.** Copy `lowcalc-release.keystore` to two different places off this computer that would not be lost together, for instance an attachment in the password manager and a USB stick kept elsewhere. Keep the password in two places as well, such as the password manager and paper. Losing every copy of the key, or the password, means that every user reinstalls and restores a backup. In WSL, `explorer.exe .`, run in `~/lowcalc-key`, opens that folder in the Windows file manager. Then check what you stored, one place after the other: get the file back from that place, into the same folder, under the name `copy.keystore`, and run:
 
 ```sh
 keytool -list -v -keystore lowcalc-release.keystore -alias lowcalc
 keytool -list -v -keystore copy.keystore -alias lowcalc
 ```
 
-At both prompts, paste the password from where you keep it (in Windows Terminal, a right click pastes). Both must show the same `SHA256:` line. `keystore password was incorrect`, or a `WARNING` and no `SHA256:` line, means that what you pasted is not the password of the key. Then remove the file you got back with `rm copy.keystore`.
+At both prompts, paste or type the password from where you keep it (in Windows Terminal, a right click pastes). Both must show the same `SHA256:` line. `keystore password was incorrect`, or a `WARNING` and no `SHA256:` line, means that what you entered is not the password of the key. Then remove the file you got back with `rm copy.keystore`, and do the same for the second place.
 
 **3. Give both to CI.** The first command says nothing but that the secret is set. The second asks `Paste your secret`: type or paste the password and press Enter. It shows as stars at most.
 
@@ -237,19 +237,19 @@ gh secret set LOWCALC_KEYSTORE_PASSWORD --env release --repo tblt-gr/lowcalc
 
 **4. Give the fingerprint.** The `SHA256:` line of step 2, under `Certificate fingerprints`, holds 32 pairs such as `AB:CD`. It is public: it goes, alone on one line, into `config/release-certificate.sha256`, by a pull request. Keep `~/lowcalc-key` for now.
 
-**5. Check, then approve each signing.** Approving gives the key to `release.yml` as it is at the commit of the run. The waiting run shows "Review deployments", and its page names that commit. Before approving, in a clone, with the commit of the run for `COMMIT` and that of the last run you approved for `LAST`:
+**5. Check, then approve each signing.** Approving gives the key to the workflow as it is at the commit of the run. The waiting run shows "Review deployments", and its page names that commit, here `COMMIT`. `LAST` is the commit of the last run whose `sign` job succeeded, never the waiting run or a rejected one: the Deployments page of the repository, environment `release`, lists those too, so open the run and check that `sign` is green. Before approving, in a clone:
 
 ```sh
 git fetch origin
 git merge-base --is-ancestor COMMIT origin/main && echo 'on main' || echo 'NOT on main: do not approve'
-git diff LAST COMMIT -- .github/workflows/release.yml
+git diff LAST COMMIT -- .github/workflows
 ```
 
-The Deployments page of the repository, environment `release`, lists the commits approved before. No output from the last command means that the file did not change; otherwise read every change. The first time there is no `LAST`: read the whole file with `git show COMMIT:.github/workflows/release.yml`. The run summary shows the version, `versionCode`, commit and SHA-256 of the unsigned APK: the build writes it, so judge the commit that GitHub names, not that one. If all is as expected, tick `release`, then "Approve and deploy"; otherwise reject.
+No output from the last command means that no workflow changed; otherwise read every change, in every file, since any workflow can name the environment `release`. The first time there is no `LAST`: read each file that `git ls-tree --name-only COMMIT .github/workflows/` lists, with `git show COMMIT:FILE`. The run summary shows the version, `versionCode`, commit and SHA-256 of the unsigned APK: the build writes it, so judge the commit that GitHub names, not that one. If all is as expected, tick `release`, then "Approve and deploy"; otherwise reject.
 
-Once a first dry run on `main` has signed, the secrets are proven: delete the original with `rm -r ~/lowcalc-key`, and any copy left on this computer, the recycle bin included. Nothing here needs the key.
+Once a first dry run on `main` has signed, the secrets are proven. Then, and only if both copies of step 2 exist and were checked, delete the original with `rm -r ~/lowcalc-key`, and any copy left on this computer, the recycle bin included. Nothing here needs the key.
 
-**After a mistake.** Running step 1 again answers `alias <lowcalc> already exists`: `keytool` does not replace a key. As long as no release has been signed with it, remove it with `rm ~/lowcalc-key/lowcalc-release.keystore` and redo steps 1 to 4: a new copy in place of the old one, new secrets, a new fingerprint. Once a release is signed with the key, never delete it or its copies.
+**After a mistake.** Running step 1 again answers `alias <lowcalc> already exists`: `keytool` does not replace a key. As long as no release has been signed with it, remove it with `rm ~/lowcalc-key/lowcalc-release.keystore` and redo steps 1 to 4: two new copies in place of the old ones, new secrets, a new fingerprint. Once a release is signed with the key, never delete it or its copies.
 
 A lost or leaked key cannot be replaced for an installed app: its users save a backup, uninstall, install a version signed with a new key and restore. Delete the secrets of a leaked key, then redo steps 1 to 4.
 
