@@ -83,6 +83,17 @@ With no adjustment, the target is reached when the rounded energy eaten differs 
 - Each total carries the number of foods whose value is unknown. The day view shows no mark; the nutrient's detail sheet says, for example, "Total partiel : 3 aliments sans valeur". The composer marks "inconnu" on the expanded ingredient.
 - If every food is unknown for a nutrient, the total shows "–", not 0. With no food at all, the total is 0.
 
+## Saved meals
+
+| Food given per | Default quantity | Step |
+|---|---|---|
+| 100 g | 100 g | 10 g |
+| 100 ml | 100 ml | 10 ml |
+| Piece | 1 piece | 1 piece |
+
+- A meal needs a name (not blank once trimmed) and at least one ingredient. An incomplete food cannot be in it, and a food may appear twice.
+- A meal refers to its foods and copies nothing: editing a food changes the totals of the meals that use it, and an archived food stays in them and keeps counting.
+
 ## Food form checks
 
 - The name (not blank once trimmed), energy, protein, carbs and fat are required. Fibre, salt, sugar and free sugar may stay unknown. A food is incomplete when energy, protein, carbs or fat is unknown.
