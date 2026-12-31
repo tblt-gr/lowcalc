@@ -135,6 +135,8 @@ check_tag() {
 
     released=$(gh api "repos/$GH_REPO/releases?per_page=100" --paginate --jq '.[].tag_name') ||
         refuse 'could not list the releases'
+    # v0.1.0 is published: an empty list is a wrong answer.
+    [ -n "$released" ] || refuse 'no published release was listed'
     ! printf '%s\n' "$released" | grep -qxF -- "$TAG" ||
         refuse "a release already exists for $TAG"
 

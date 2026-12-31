@@ -124,10 +124,17 @@ check_runs() {
 
 # releases [tag]...: published releases, each of an app with versionCode 1.
 releases() {
-    printf '%s\n' "$@" | jq -R 'select(. != "")' | jq -s 'map({tag_name: .})' > "$FAKE_STATE/releases.json"
+    printf '%s\n' "$@" | jq -R 'select(. != "")' | jq -s 'map({tag_name: ., draft: false})' > "$FAKE_STATE/releases.json"
     for released in "$@"; do
         released_code "$released" 1
     done
+}
+
+# draft <tag>: that release is a draft.
+draft() {
+    jq --arg tag "$1" 'map(if .tag_name == $tag then .draft = true else . end)' \
+        "$FAKE_STATE/releases.json" > "$FAKE_STATE/drafts.json"
+    mv "$FAKE_STATE/drafts.json" "$FAKE_STATE/releases.json"
 }
 
 # gradle_file <versionCode>: the build.gradle.kts of the app at 0.1.0.
@@ -342,7 +349,7 @@ plan
 new_fixture
 releases
 plan
-gives 'the first release' "$(allowed)"
+refuses 'an empty list of releases' 'no published release was listed'
 new_fixture
 rm "$FAKE_STATE/source-v0.0.1"
 plan
@@ -668,11 +675,11 @@ new_signing
 rm "$fixture/sdk/build-tools/$build_tools/apksigner"
 signing_refused 'a runner without apksigner' "no apksigner in build-tools $build_tools"
 
-# publish [prerelease] [GITHUB_SHA] [SHA256]
+# publish [prerelease] [GITHUB_SHA] [SHA256] [VERSION_CODE]
 publish() {
     run sh -c 'cd "$1" && shift && env "$@"' sh "$fixture/dist" \
         TAG=v0.1.0 PRERELEASE="${1-true}" COMMIT="$sha" GITHUB_SHA="${2-$sha}" GH_REPO=o/r \
-        SHA256="${3-$signed_sha}" \
+        SHA256="${3-$signed_sha}" VERSION_CODE="${4-2}" \
         "$shell" -e -c "$publish_step"
 }
 
@@ -736,6 +743,64 @@ for answer in commit releases; do
     publish
     not_published "a failed request for $answer"
 done
+
+# The versionCode again: an approval or a re-run may come after a later release,
+# and plan does not run again.
+
+# publish_refused <label> <reason>
+publish_refused() {
+    publish
+    not_published "$1"
+    case $errors in
+        *"release: "*"$2"*) ;;
+        *) report "$1 should be refused with '$2'" ;;
+    esac
+}
+
+new_publication
+releases v0.0.1 v0.2.0
+released_code v0.2.0 3
+publish_refused 'a later release since the plan' 'versionCode 2 is not greater than the 3 of release v0.2.0'
+released_code v0.2.0 2
+publish_refused 'the versionCode of a release' 'versionCode 2 is not greater than the 2 of release v0.2.0'
+# A draft was never published.
+draft v0.2.0
+publish
+[ "$status" -eq 0 ] && [ -n "$(created)" ] || report 'the draft of another version should not count'
+new_publication
+releases
+publish_refused 'an empty list of releases' 'no published release was listed'
+new_publication
+draft v0.0.1
+publish_refused 'a list of drafts only' 'no published release was listed'
+new_publication
+rm "$FAKE_STATE/source-v0.0.1"
+publish_refused 'a release whose app cannot be read' 'could not read the app of release v0.0.1'
+for code in '' name "1
+        versionCode = 1"; do
+    new_publication
+    released_code v0.0.1 "$code"
+    publish_refused "a release with versionCode '$code'" 'could not read the versionCode of release v0.0.1'
+done
+for code in '' name; do
+    new_publication
+    publish true "$sha" "$signed_sha" "$code"
+    not_published "a build with versionCode '$code'"
+done
+
+# What the run summary says about the APK to be signed.
+summary_step=$(step_script 'Show what is left to sign')
+[ -n "$summary_step" ] || report 'release.yml should show in the summary what is left to sign'
+new_fixture
+: > "$fixture/summary"
+run env VERSION=0.1.0 VERSION_CODE=2 COMMIT="$sha" SHA256="$fingerprint" \
+    GITHUB_STEP_SUMMARY="$fixture/summary" "$shell" -e -c "$summary_step"
+[ "$status" -eq 0 ] && [ "$(cat "$fixture/summary")" = "### Unsigned APK
+
+- version: 0.1.0
+- versionCode: 2
+- commit: $sha
+- SHA-256: $fingerprint" ] || report 'the summary should show version, versionCode, commit and SHA-256'
 
 # The same signing step with the real tools and a throwaway key, when the SDK is
 # here. On GitHub it must be: a runner image without these tools fails CI, not
@@ -806,70 +871,162 @@ fi
 
 # Guard rails of the workflow.
 
-# job <name>: the lines of one job.
-job() {
-    awk -v name="  $1:" '$0 == name { on = 1; next } on && /^  [a-z-]+:$/ { exit } on' "$workflow"
+# The whole workflow, but its comments, the versions of the actions and the two
+# scripts run above, compared line by line: what starts it, who gets which right
+# and secret, on which runner, every step and every file handed over. A change of
+# the workflow is made here too.
+outline() {
+    awk '
+        script && /[^ ]/ && !/^          / { script = 0 }
+        script || /^[ \t]*(#|$)/ { next }
+        /^      - name: / { tested = /: (Sign the APK|Publish the release)$/ }
+        /^  [a-z]/ { tested = 0 }
+        { sub(/@[0-9a-f]+ # v[0-9.]+$/, "@PINNED"); print }
+        tested && /^        run: \|$/ { script = 1 }
+    ' "$workflow"
 }
-# job_line <job> <line>: the job has exactly that line.
-job_line() { job "$1" | grep -qxF -- "$2"; }
-
-job_line publish "    if: github.event_name == 'push' && github.ref_type == 'tag'" &&
-    job_line publish '    needs: [build, sign]' ||
-    report 'only a pushed tag may reach the publishing job, after signing'
-job_line sign "    if: (github.event_name == 'push' && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')" &&
-    job_line sign '    needs: build' ||
-    report 'only a tag or a dry run of main may reach the signing job'
-! job build | grep -q '^    if:' || report 'a dry run of any branch should build'
-[ "$(grep -c '^ *environment:' "$workflow")" -eq 1 ] && job_line sign '    environment: release' ||
-    report 'the signing job alone should run in the release environment'
-job_line sign '    permissions: {}' || report 'the signing job should get no permission'
-granted=$(grep -E 'write-all|: write *$' "$workflow" || true)
-[ "$granted" = '      contents: write' ] && job_line publish '      contents: write' &&
-    [ "$(awk '/^permissions:$/ { getline; print }' "$workflow")" = '  contents: read' ] ||
-    report 'only the publishing job may write'
-# The secrets: named in the signing job only, and only as the environment of a step.
-read_secrets=$(grep -E 'secrets[.[]|secrets: *inherit|toJSON\(secrets' "$workflow" | sed 's/^ *//' || true)
-[ "$read_secrets" = 'LOWCALC_KEYSTORE_BASE64: ${{ secrets.LOWCALC_KEYSTORE_BASE64 }}
-LOWCALC_KEYSTORE_PASSWORD: ${{ secrets.LOWCALC_KEYSTORE_PASSWORD }}' ] &&
-    [ "$(job sign | grep -c 'secrets\.')" -eq 2 ] ||
-    report 'only the signing job may read the secrets'
+cat > "$work/expected-outline" <<'OUTLINE'
+name: Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  VARIANT: release
+  BUILD_TOOLS: 36.0.0
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      version_code: ${{ steps.plan.outputs.version_code }}
+      prerelease: ${{ steps.plan.outputs.prerelease }}
+      commit: ${{ steps.plan.outputs.commit }}
+      certificate: ${{ steps.plan.outputs.certificate }}
+      sha256: ${{ steps.package.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@PINNED
+        with:
+          persist-credentials: false
+      - name: Refuse a tag that must not be released
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          plan=$(TAG="$GITHUB_REF_NAME" sh scripts/ci/release.sh plan)
+          printf '%s\n' "$plan" | tee -a "$GITHUB_OUTPUT"
+      - name: Write the notes
+        env:
+          EVENT: ${{ github.event_name }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          sh scripts/ci/release.sh notes "$VERSION"
+          cat build/release/notes.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@PINNED
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@PINNED
+        with:
+          cache-provider: basic
+          cache-disabled: true
+      - name: Build the APK
+        id: package
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          sh scripts/ci/release.sh package "$VERSION"
+          echo "sha256=$(cut -d ' ' -f 1 build/release/*.apk.sha256)" >> "$GITHUB_OUTPUT"
+      - name: Show what is left to sign
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          VERSION_CODE: ${{ steps.plan.outputs.version_code }}
+          COMMIT: ${{ steps.plan.outputs.commit }}
+          SHA256: ${{ steps.package.outputs.sha256 }}
+        run: |
+          printf '%s\n' '### Unsigned APK' '' "- version: $VERSION" "- versionCode: $VERSION_CODE" \
+              "- commit: $COMMIT" "- SHA-256: $SHA256" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@PINNED
+        with:
+          name: lowcalc-unsigned
+          path: build/release/
+          retention-days: 14
+          if-no-files-found: error
+          overwrite: true
+  sign:
+    if: (github.event_name == 'push' && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    environment: release
+    permissions: {}
+    outputs:
+      sha256: ${{ steps.sign.outputs.sha256 }}
+    steps:
+      - uses: actions/download-artifact@PINNED
+        with:
+          name: lowcalc-unsigned
+      - name: Sign the APK
+        id: sign
+        env:
+          LOWCALC_KEYSTORE_BASE64: ${{ secrets.LOWCALC_KEYSTORE_BASE64 }}
+          LOWCALC_KEYSTORE_PASSWORD: ${{ secrets.LOWCALC_KEYSTORE_PASSWORD }}
+          VERSION: ${{ needs.build.outputs.version }}
+          VERSION_CODE: ${{ needs.build.outputs.version_code }}
+          CERTIFICATE: ${{ needs.build.outputs.certificate }}
+          UNSIGNED_SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+      - uses: actions/upload-artifact@PINNED
+        with:
+          name: lowcalc-release
+          path: release/
+          retention-days: 14
+          if-no-files-found: error
+          overwrite: true
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [build, sign]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@PINNED
+        with:
+          name: lowcalc-release
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          PRERELEASE: ${{ needs.build.outputs.prerelease }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+          VERSION_CODE: ${{ needs.build.outputs.version_code }}
+          SHA256: ${{ needs.sign.outputs.sha256 }}
+        run: |
+OUTLINE
+outline > "$work/outline"
+if ! diff "$work/expected-outline" "$work/outline" > "$work/outline-diff"; then
+    failed=$((failed + 1))
+    echo 'FAIL release.yml is not the workflow expected (<), but has (>):'
+    sed 's/^/     /' "$work/outline-diff"
+fi
+# The two scripts left out of the outline.
 ! printf '%s\n' "$sign_step" | grep -q -e '^set -[a-z]*x' -e 'set -o xtrace' ||
     report 'the signing step should not trace its commands'
-! job sign | grep -v '^ *#' | grep -qi -e 'actions/checkout' -e gradle -e 'scripts/' ||
-    report 'the signing job should run no Gradle and no project code'
-! job publish | grep -q -e 'actions/checkout' -e gradle -e 'scripts/' ||
-    report 'the publishing job should run no Gradle and no project code'
-[ "$(grep -c 'actions/checkout@' "$workflow")" -eq "$(grep -c 'persist-credentials: false$' "$workflow")" ] ||
-    report 'no checkout should keep the token'
-! grep -q 'actions/cache' "$workflow" && job_line build '          cache-disabled: true' ||
-    report 'no cache should be read or written'
-# artifacts <job> <action>: the artifact names given to it.
-artifacts() {
-    job "$1" | awk -v action="actions/$2-artifact@" '
-        /^      - / { step = 0 }
-        index($0, action) { step = 1 }
-        step && /^          name: / { print $2 }
-    '
-}
-[ "$(artifacts build upload)" = lowcalc-unsigned ] && [ "$(artifacts sign download)" = lowcalc-unsigned ] &&
-    [ "$(artifacts sign upload)" = lowcalc-release ] && [ "$(artifacts publish download)" = lowcalc-release ] ||
-    report 'sign should take the artifact of build, and publish the artifact of sign'
-# Set once for the whole workflow: a job or a step must not override it.
-grep -q '^  VARIANT: release$' "$workflow" && [ "$(grep -c 'VARIANT:' "$workflow")" -eq 1 ] ||
-    report 'the workflow should publish the signed build, the same in every step'
-# wired <job> <line>: what one job hands to the next.
-wired() { job_line "$1" "$2" || report "$1 should have '$2'"; }
-for name in version version_code prerelease commit certificate; do
-    wired build "      $name: \${{ steps.plan.outputs.$name }}"
-done
-wired build '      sha256: ${{ steps.package.outputs.sha256 }}'
-wired sign '          VERSION: ${{ needs.build.outputs.version }}'
-wired sign '          VERSION_CODE: ${{ needs.build.outputs.version_code }}'
-wired sign '          CERTIFICATE: ${{ needs.build.outputs.certificate }}'
-wired sign '          UNSIGNED_SHA256: ${{ needs.build.outputs.sha256 }}'
-wired sign '      sha256: ${{ steps.sign.outputs.sha256 }}'
-wired publish '          SHA256: ${{ needs.sign.outputs.sha256 }}'
-wired publish '          COMMIT: ${{ needs.build.outputs.commit }}'
+! printf '%s\n%s\n' "$sign_step" "$publish_step" | grep -qiE 'gradlew|scripts/' ||
+    report 'the signing and publishing steps should run no Gradle and no project code'
 unpinned=$(grep 'uses:' "$workflow" | grep -v 'uses: [^@]*@[0-9a-f]\{40\} # v' || true)
 [ -z "$unpinned" ] || report "actions not pinned: $unpinned"
 # Expressions belong to "env" and "with", never to a shell line.
