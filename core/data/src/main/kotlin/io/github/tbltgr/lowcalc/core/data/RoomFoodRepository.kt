@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.map
 import java.time.Clock
 import java.time.Instant
 
-/** A write to an id that no food has fails: no food is ever deleted, so the caller is wrong. */
+/** A write to an id that no food has, one that a restored backup removed for instance, throws. */
 internal class RoomFoodRepository(
     private val database: LowCalcDatabase,
     private val clock: Clock,
