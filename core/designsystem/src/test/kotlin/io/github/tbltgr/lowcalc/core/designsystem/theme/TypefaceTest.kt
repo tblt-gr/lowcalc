@@ -1,6 +1,7 @@
 package io.github.tbltgr.lowcalc.core.designsystem.theme
 
 import android.app.Application
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.ParagraphIntrinsics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.createFontFamilyResolver
@@ -45,22 +46,46 @@ class TypefaceTest {
     }
 
     @Test
-    fun theTabularVariantGivesEveryFigureTheSameWidth() {
-        with(Typography) { listOf(figure, title, body, bodyRegular, label, caption) }.forEach { style ->
-            val tabular = style.tabularFigures()
-
+    fun tabularDigitsGivesEveryDigitTheSameWidth() {
+        styles().forEach { style ->
             assertNotEquals(width("1111111111", style), width("0000000000", style), 0.01f)
-            assertEquals(width("1111111111", tabular), width("0000000000", tabular), 0.01f)
+            assertEquals(
+                width(tabularDigits("1111111111"), style),
+                width(tabularDigits("0000000000"), style),
+                0.01f,
+            )
         }
     }
+
+    @Test
+    fun tabularDigitsLeavesPunctuationAndSpacesAsTheyAre() {
+        styles().forEach { style ->
+            listOf(",", ".", " ", "\u202F").forEach { mark ->
+                val marks = mark.repeat(10)
+                assertEquals(width(marks, style), width(tabularDigits(marks), style), 0.01f)
+            }
+        }
+        assertEquals("1\u202F040,08 g", tabularDigits("1\u202F040,08 g").text)
+        assertEquals(
+            listOf("1", "040", "08"),
+            tabularDigits("1\u202F040,08 g").run { spanStyles.map { text.substring(it.start, it.end) } },
+        )
+    }
+
+    private fun styles() = with(Typography) { listOf(figure, title, body, bodyRegular, label, caption) }
 
     private fun width(
         text: String,
         style: TextStyle,
+    ) = width(AnnotatedString(text), style)
+
+    private fun width(
+        text: AnnotatedString,
+        style: TextStyle,
     ) = ParagraphIntrinsics(
-        text = text,
+        text = text.text,
         style = style,
-        annotations = emptyList(),
+        annotations = text.spanStyles,
         placeholders = emptyList(),
         softWrap = false,
         defaultLocaleList = LocaleList("fr-FR"),

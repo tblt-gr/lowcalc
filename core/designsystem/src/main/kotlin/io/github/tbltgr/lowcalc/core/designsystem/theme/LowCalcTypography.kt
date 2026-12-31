@@ -1,7 +1,10 @@
 package io.github.tbltgr.lowcalc.core.designsystem.theme
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
@@ -41,12 +44,6 @@ private fun style(
     fontWeight = weight,
 )
 
-/**
- * The variant for figures that line up in a column, where every figure takes the same width.
- * Not for sentences: in this font it widens `,` `.` `:` and `;` to the width of a figure too.
- */
-fun TextStyle.tabularFigures(): TextStyle = copy(fontFeatureSettings = "tnum")
-
 internal val Typography =
     LowCalcTypography(
         figure = style(30.sp, FontWeight.SemiBold),
@@ -56,3 +53,17 @@ internal val Typography =
         label = style(13.sp, FontWeight.Normal),
         caption = style(11.sp, FontWeight.Normal),
     )
+
+private val Digits = Regex("[0-9]+")
+
+/**
+ * For figures that line up in a column: every digit takes the same width. Only the digits, since
+ * in this font the tabular feature widens `,` `.` `:` and `;` to the width of a digit too.
+ */
+fun tabularDigits(text: String): AnnotatedString =
+    buildAnnotatedString {
+        append(text)
+        Digits.findAll(text).forEach {
+            addStyle(SpanStyle(fontFeatureSettings = "tnum"), it.range.first, it.range.last + 1)
+        }
+    }
