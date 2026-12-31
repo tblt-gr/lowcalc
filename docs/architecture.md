@@ -24,12 +24,14 @@ A feature never depends on another feature or on `core/data`. Where one screen o
 - A screen is a route that connects the `ViewModel`, and a stateless composable that can be previewed.
 - One immutable state object per screen, exposed as a Kotlin flow. Events go back as function calls.
 - All nutrition calculation comes from `core/domain`, never from a composable or a `ViewModel`.
+- The four tabs, a `HorizontalPager` and its bottom bar, are one `navigation-compose` destination. A sub-screen is another one above them, without the bar, with a string route that starts with the name of its tab (`foods/`). It keeps clear of the system bars itself.
+- Routes are declared in [app/.../navigation](../app/src/main/kotlin/io/github/tbltgr/lowcalc/navigation), one file per tab. A sub-screen is opened with `NavHostController.open`, which stacks it once. Features take lambdas and do not know the library.
 
 Code conventions are in [CONTRIBUTING.md](../CONTRIBUTING.md#kotlin-and-compose).
 
 ## Libraries
 
-Compose, Room 3 with KSP, Hilt, Coroutines, kotlinx.serialization, OkHttp, and CameraX with zxing-cpp for barcodes ([ADR 0003](adr/0003-barcode-scanner.md)). Tabs are a `HorizontalPager`; a navigation library is used only once there are sub-screens. Stable versions only, all declared in `gradle/libs.versions.toml`.
+Compose, Room 3 with KSP, Hilt, Coroutines, kotlinx.serialization, OkHttp, and CameraX with zxing-cpp for barcodes ([ADR 0003](adr/0003-barcode-scanner.md)). Tabs are a `HorizontalPager`, sub-screens are reached with `navigation-compose`. Stable versions only, all declared in `gradle/libs.versions.toml`.
 
 ## Network and privacy
 
