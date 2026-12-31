@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.navigation.NavHostController
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_QUALIFIERS
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_SDK
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -73,6 +74,8 @@ class NavigationMotionTest {
         compose.onNodeWithText("Touché 1").assertExists()
     }
 
+    private fun subScreenBounds() = compose.onNodeWithText(SUB_TEXT).fetchSemanticsNode().boundsInRoot
+
     private fun assertTakesTheLongDuration(sub: Boolean) {
         compose.mainClock.advanceTimeBy(BEFORE_THE_END)
         assertBothShown()
@@ -96,16 +99,19 @@ class NavigationMotionTest {
     fun aBackGestureShowsTheTabsAndGivesThemUpWhenCancelled() {
         showFoods()
         openFully()
+        val before = subScreenBounds()
 
         compose.startGesture()
         assertBothShown()
+        // The same fade as the rest, not the shrinking of the library.
+        assertEquals(before, subScreenBounds())
 
         compose.cancelGesture()
         compose.assertShown(sub = true)
     }
 
     @Test
-    fun aBackGestureCarriedThroughClosesTheSubScreenWithinTheDuration() {
+    fun aBackGestureCarriedThroughClosesTheSubScreen() {
         showFoods()
         openFully()
         compose.startGesture()
