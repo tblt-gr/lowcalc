@@ -2,10 +2,12 @@ package io.github.tbltgr.lowcalc.core.data
 
 import androidx.room3.testing.MigrationTestHelper
 import androidx.room3.useReaderConnection
+import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.tbltgr.lowcalc.core.data.db.LowCalcDatabase
+import io.github.tbltgr.lowcalc.core.data.db.MIGRATION_1_2
 import io.github.tbltgr.lowcalc.core.data.di.DataModule
 import io.github.tbltgr.lowcalc.core.domain.settings.ThemeMode
 import kotlinx.coroutines.flow.first
@@ -26,6 +28,7 @@ import java.security.MessageDigest
 private val SCHEMAS =
     mapOf(
         1 to "2d09cfe0848682e7bfdcc8fd0567a9e769a1978f9b619b09b8470413b4d331fe",
+        2 to "b41d710bf1eb9f68a8a44cd08609d978412e95eb6d473cdd354a451ce74239f0",
     )
 
 @RunWith(RobolectricTestRunner::class)
@@ -81,6 +84,29 @@ class SchemaTest {
 
             assertEquals(ThemeMode.DARK, repository.themeMode.first())
             database.close()
+        }
+
+    @Test
+    fun aFilledVersionOneMigratesWithItsProfileAndNoFood() =
+        runTest {
+            helper.createDatabase(1).run {
+                execSQL("INSERT INTO profile VALUES (1, 80.0, 0.2, 0.15, 1.4, 'DARK')")
+                close()
+            }
+
+            // Also checks the migrated tables against the exported schema of version 2.
+            val migrated = helper.runMigrationsAndValidate(2, listOf(MIGRATION_1_2))
+
+            assertEquals(listOf("1", "80.0", "0.2", "0.15", "1.4", "DARK"), migrated.row("SELECT * FROM profile"))
+            assertEquals(listOf("1"), migrated.row("SELECT COUNT(*) FROM profile"))
+            assertEquals(listOf("0"), migrated.row("SELECT COUNT(*) FROM food"))
+            migrated.close()
+        }
+
+    private fun SQLiteConnection.row(sql: String): List<String> =
+        prepare(sql).use { statement ->
+            check(statement.step())
+            List(statement.getColumnCount()) { statement.getText(it) }
         }
 
     private fun sha256(file: File): String =

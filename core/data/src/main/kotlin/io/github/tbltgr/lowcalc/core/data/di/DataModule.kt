@@ -13,6 +13,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.tbltgr.lowcalc.core.data.RoomProfileRepository
 import io.github.tbltgr.lowcalc.core.data.db.LowCalcDatabase
+import io.github.tbltgr.lowcalc.core.data.db.MIGRATION_1_2
 import io.github.tbltgr.lowcalc.core.domain.settings.ProfileRepository
 import javax.inject.Singleton
 
@@ -32,6 +33,7 @@ internal object DataModule {
             // One connection, so that the callback reaches the one that writes.
             .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
             .setSingleConnectionPool()
+            .addMigrations(MIGRATION_1_2)
             .addCallback(
                 object : RoomDatabase.Callback() {
                     override suspend fun onOpen(connection: SQLiteConnection) {
