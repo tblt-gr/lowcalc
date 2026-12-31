@@ -29,7 +29,7 @@ Code conventions are in [CONTRIBUTING.md](../CONTRIBUTING.md#kotlin-and-compose)
 
 ## Libraries
 
-Compose, Room 3 with KSP, Hilt, Coroutines, kotlinx.serialization, OkHttp and the Google code scanner. Tabs are a `HorizontalPager`; a navigation library is used only once there are sub-screens. Stable versions only, all declared in `gradle/libs.versions.toml`.
+Compose, Room 3 with KSP, Hilt, Coroutines, kotlinx.serialization, OkHttp, and CameraX with zxing-cpp for barcodes ([ADR 0003](adr/0003-barcode-scanner.md)). Tabs are a `HorizontalPager`; a navigation library is used only once there are sub-screens. Stable versions only, all declared in `gradle/libs.versions.toml`.
 
 ## Network and privacy
 
