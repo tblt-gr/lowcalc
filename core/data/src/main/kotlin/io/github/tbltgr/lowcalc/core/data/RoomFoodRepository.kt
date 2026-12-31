@@ -98,7 +98,7 @@ private fun requireFound(
 
 private fun List<FoodEntity>.toFoods() = map { it.toFood() }
 
-private fun FoodEntity.toFood() =
+internal fun FoodEntity.toFood() =
     Food(
         id = id,
         name = name,

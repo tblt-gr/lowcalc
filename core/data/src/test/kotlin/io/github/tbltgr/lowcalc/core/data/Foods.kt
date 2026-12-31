@@ -3,12 +3,16 @@ package io.github.tbltgr.lowcalc.core.data
 import androidx.room3.Room
 import androidx.room3.executeSQL
 import androidx.room3.useWriterConnection
+import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import io.github.tbltgr.lowcalc.core.data.db.LowCalcDatabase
 import io.github.tbltgr.lowcalc.core.domain.food.FoodDraft
 import io.github.tbltgr.lowcalc.core.domain.food.FoodOrigin
 import io.github.tbltgr.lowcalc.core.domain.food.FoodRepository
 import io.github.tbltgr.lowcalc.core.domain.food.SaveFoodResult
+import io.github.tbltgr.lowcalc.core.domain.meal.MealIngredient
+import io.github.tbltgr.lowcalc.core.domain.meal.SavedMealDraft
+import io.github.tbltgr.lowcalc.core.domain.meal.SavedMealRepository
 import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrients
@@ -49,33 +53,52 @@ internal class TestClock(
     override fun withZone(zone: ZoneId): Clock = this
 }
 
-/** The food repository over an empty database in memory. */
-internal class FoodStore : ExternalResource() {
+/** The repositories of foods and meals over an empty database in memory. */
+internal class FoodStore(
+    private val driver: SQLiteDriver = BundledSQLiteDriver(),
+) : ExternalResource() {
     val clock = TestClock()
     lateinit var database: LowCalcDatabase
         private set
     lateinit var repository: FoodRepository
+        private set
+    lateinit var meals: SavedMealRepository
         private set
 
     override fun before() {
         database =
             Room
                 .inMemoryDatabaseBuilder<LowCalcDatabase>(RuntimeEnvironment.getApplication())
-                .setDriver(BundledSQLiteDriver())
+                .setDriver(driver)
                 .build()
         repository = RoomFoodRepository(database, clock)
+        meals = RoomSavedMealRepository(database, clock)
     }
 
     override fun after() = database.close()
 
     suspend fun create(draft: FoodDraft): Long = (repository.save(null, draft) as SaveFoodResult.Saved).id
 
+    /** A meal ingredient of the stored food [foodId]. */
+    suspend fun ingredient(
+        foodId: Long,
+        quantity: Double = 100.0,
+    ) = MealIngredient(requireNotNull(repository.food(foodId)), quantity)
+
+    suspend fun createMeal(
+        name: String,
+        vararg foodIds: Long,
+    ): Long = meals.save(null, SavedMealDraft(name, foodIds.map { ingredient(it) }))
+
     suspend fun execute(sql: String) = database.useWriterConnection { it.executeSQL(sql) }
 
     /** Every row of the table, with every column, as SQL sees it. */
-    suspend fun rows(columns: String = "*"): List<List<String?>> =
+    suspend fun rows(
+        columns: String = "*",
+        table: String = "food",
+    ): List<List<String?>> =
         database.useWriterConnection { connection ->
-            connection.usePrepared("SELECT $columns FROM food ORDER BY id") { statement ->
+            connection.usePrepared("SELECT $columns FROM $table ORDER BY id") { statement ->
                 buildList {
                     while (statement.step()) {
                         add(
@@ -87,4 +110,7 @@ internal class FoodStore : ExternalResource() {
                 }
             }
         }
+
+    /** Every row of the two tables of the meals. */
+    suspend fun mealRows() = rows(table = "saved_meal") to rows(table = "saved_meal_item")
 }

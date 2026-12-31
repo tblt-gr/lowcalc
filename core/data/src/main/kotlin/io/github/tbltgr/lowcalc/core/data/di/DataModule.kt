@@ -13,9 +13,12 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.tbltgr.lowcalc.core.data.RoomFoodRepository
 import io.github.tbltgr.lowcalc.core.data.RoomProfileRepository
+import io.github.tbltgr.lowcalc.core.data.RoomSavedMealRepository
 import io.github.tbltgr.lowcalc.core.data.db.LowCalcDatabase
 import io.github.tbltgr.lowcalc.core.data.db.MIGRATION_1_2
+import io.github.tbltgr.lowcalc.core.data.db.MIGRATION_2_3
 import io.github.tbltgr.lowcalc.core.domain.food.FoodRepository
+import io.github.tbltgr.lowcalc.core.domain.meal.SavedMealRepository
 import io.github.tbltgr.lowcalc.core.domain.settings.ProfileRepository
 import java.time.Clock
 import javax.inject.Singleton
@@ -36,7 +39,7 @@ internal object DataModule {
             // One connection, so that the callback reaches the one that writes.
             .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
             .setSingleConnectionPool()
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .addCallback(
                 object : RoomDatabase.Callback() {
                     override suspend fun onOpen(connection: SQLiteConnection) {
@@ -50,4 +53,8 @@ internal object DataModule {
 
     @Provides
     fun foodRepository(database: LowCalcDatabase): FoodRepository = RoomFoodRepository(database, Clock.systemUTC())
+
+    @Provides
+    fun savedMealRepository(database: LowCalcDatabase): SavedMealRepository =
+        RoomSavedMealRepository(database, Clock.systemUTC())
 }
