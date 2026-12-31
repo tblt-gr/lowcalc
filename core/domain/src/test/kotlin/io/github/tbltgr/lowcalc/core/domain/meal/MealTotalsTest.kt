@@ -1,6 +1,7 @@
 package io.github.tbltgr.lowcalc.core.domain.meal
 
 import io.github.tbltgr.lowcalc.core.domain.food.COMPLETE
+import io.github.tbltgr.lowcalc.core.domain.food.limitFor
 import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 import io.github.tbltgr.lowcalc.core.domain.nutrition.NutrientTotal
@@ -8,6 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.time.Instant
+import kotlin.math.nextUp
 
 private const val EXACT = 1e-12
 
@@ -39,7 +41,9 @@ class MealTotalsTest {
 
     @Test
     fun `an ingredient without a valid quantity can be held but has no nutrients`() {
-        for (quantity in listOf(0.0, -1.0, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)) {
+        val notANumber = listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)
+
+        for (quantity in notANumber + listOf(0.0, -1.0, MAX_QUANTITY.nextUp(), 1e307)) {
             val ingredient = MealIngredient(food(), quantity)
 
             assertThrows("$quantity", IllegalArgumentException::class.java) { ingredient.nutrients }
@@ -84,6 +88,16 @@ class MealTotalsTest {
 
         assertEquals(1.2, meal.total(Nutrient.ENERGY).value!!, EXACT)
         assertEquals(0.12, meal.total(Nutrient.SALT).value!!, EXACT)
+    }
+
+    @Test
+    fun `at the maximum quantity and values, 1 000 ingredients have a finite total`() {
+        val values = Nutrient.entries.associateWith { FoodBase.PIECE.limitFor(it) }
+        val meal = List(1000) { MealIngredient(food(FoodBase.PIECE, values), MAX_QUANTITY) }
+
+        for (nutrient in Nutrient.entries) {
+            assertEquals("$nutrient", NutrientTotal(1e13, 0), meal.total(nutrient))
+        }
     }
 
     @Test

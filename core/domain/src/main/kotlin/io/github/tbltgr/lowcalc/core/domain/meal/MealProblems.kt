@@ -20,8 +20,7 @@ fun SavedMealDraft.problems(): Set<MealProblem> =
         if (name.isBlank()) add(MealProblem.BlankName)
         if (ingredients.isEmpty()) add(MealProblem.NoIngredient)
         ingredients.forEachIndexed { index, ingredient ->
-            val quantity = ingredient.quantity
-            if (!quantity.isFinite() || quantity <= 0) add(MealProblem.InvalidQuantity(index))
+            if (!ingredient.quantity.isValidQuantity()) add(MealProblem.InvalidQuantity(index))
             if (ingredient.food.isIncomplete) add(MealProblem.IncompleteFood(index))
         }
     }

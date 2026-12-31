@@ -4,6 +4,7 @@ import io.github.tbltgr.lowcalc.core.domain.food.COMPLETE
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Instant
+import kotlin.math.nextUp
 
 class MealProblemsTest {
     private val none = emptySet<MealProblem>()
@@ -33,8 +34,10 @@ class MealProblemsTest {
     }
 
     @Test
-    fun `a quantity that is not a finite number above 0 is refused at its place`() {
-        val refused = listOf(0.0, -0.0, -1.0, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)
+    fun `a quantity that is not a number above 0 and at most the maximum is refused at its place`() {
+        val notANumber = listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)
+        val outside = listOf(0.0, -0.0, -1.0, MAX_QUANTITY.nextUp(), 1e307)
+        val refused = notANumber + outside
 
         for (quantity in refused) {
             assertEquals(
@@ -46,8 +49,9 @@ class MealProblemsTest {
     }
 
     @Test
-    fun `any finite quantity above 0 is accepted`() {
-        for (quantity in listOf(Double.MIN_VALUE, 0.5, 2000.0)) {
+    fun `any quantity above 0 and up to the maximum is accepted`() {
+        assertEquals(100_000.0, MAX_QUANTITY, 0.0)
+        for (quantity in listOf(Double.MIN_VALUE, 0.5, 2000.0, MAX_QUANTITY)) {
             assertEquals("$quantity", none, draft(oats.copy(quantity = quantity)).problems())
         }
     }

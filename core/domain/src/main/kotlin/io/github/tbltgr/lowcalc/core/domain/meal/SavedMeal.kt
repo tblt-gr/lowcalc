@@ -13,9 +13,12 @@ data class MealIngredient(
     val food: Food,
     val quantity: Double,
 ) {
-    /** What this quantity of the food holds. Only for a finite quantity above 0. */
+    /** What this quantity of the food holds. Only for a quantity above 0 and at most [MAX_QUANTITY]. */
     val nutrients: Nutrients
-        get() = food.nutrients.forQuantity(food.base, quantity)
+        get() {
+            require(quantity.isValidQuantity()) { "quantity must be above 0 and at most $MAX_QUANTITY, was $quantity" }
+            return food.nutrients.forQuantity(food.base, quantity)
+        }
 }
 
 data class SavedMeal(
