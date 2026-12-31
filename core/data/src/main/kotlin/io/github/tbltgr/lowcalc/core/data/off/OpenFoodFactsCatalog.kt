@@ -2,7 +2,7 @@ package io.github.tbltgr.lowcalc.core.data.off
 
 import io.github.tbltgr.lowcalc.core.domain.scan.ProductCatalog
 import io.github.tbltgr.lowcalc.core.domain.scan.ProductLookup
-import io.github.tbltgr.lowcalc.core.domain.scan.isBarcode
+import io.github.tbltgr.lowcalc.core.domain.food.isBarcode
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.Call

@@ -4,8 +4,6 @@ import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrients
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ScannedValuesTest {
@@ -45,15 +43,5 @@ class ScannedValuesTest {
         val nutrients = FoodBase.G100.scannedNutrients(values)
 
         assertEquals(Nutrients(mapOf(Nutrient.SUGAR to 40.0, Nutrient.PROTEIN to 8.0)), nutrients)
-    }
-
-    @Test
-    fun aBarcodeIsEightToFourteenDigits() {
-        for (code in listOf("95200002", "9520000000004", "95200000000004")) assertTrue(code, isBarcode(code))
-        for (code in listOf("", "9520000", "952000000000004", "9520000000a", " 95200002", "95200002/")) {
-            assertFalse(code, isBarcode(code))
-        }
-        // Digits of another script are not the digits of a barcode.
-        assertFalse(isBarcode("٩٥٢٠٠٠٠٢"))
     }
 }
