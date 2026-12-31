@@ -17,12 +17,15 @@ data class Nutrients(
     operator fun get(n: Nutrient): Double? = values[n]
 }
 
+/** Finite and above 0, without which a quantity is worth nothing. */
+internal fun Double.isPositiveFinite(): Boolean = isFinite() && this > 0
+
 /** [quantity] is in grams, millilitres or pieces, as [base] says. */
 fun Nutrients.forQuantity(
     base: FoodBase,
     quantity: Double,
 ): Nutrients {
-    require(quantity.isFinite() && quantity > 0) { "quantity must be finite and greater than zero, was $quantity" }
+    require(quantity.isPositiveFinite()) { "quantity must be finite and greater than zero, was $quantity" }
     val baseQuantity =
         when (base) {
             FoodBase.G100, FoodBase.ML100 -> 100.0

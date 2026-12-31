@@ -4,11 +4,12 @@ import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrients
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
+import kotlin.math.nextUp
 
 private val REQUIRED = listOf(Nutrient.ENERGY, Nutrient.PROTEIN, Nutrient.CARBS, Nutrient.FAT)
 private val PER_HUNDRED = listOf(FoodBase.G100, FoodBase.ML100)
+private const val PER_PIECE_LIMIT = 100_000.0
 
 class FoodProblemsTest {
     private val none = emptySet<FoodProblem>()
@@ -57,7 +58,7 @@ class FoodProblemsTest {
     fun `per 100 g or 100 ml a weight is at most 100 and energy at most 900`() {
         for (base in PER_HUNDRED) {
             for (nutrient in Nutrient.entries) {
-                assertEquals(limitOf(nutrient), base.limitFor(nutrient))
+                assertEquals(limitOf(nutrient), base.limitFor(nutrient), 0.0)
             }
         }
     }
@@ -92,11 +93,20 @@ class FoodProblemsTest {
     }
 
     @Test
-    fun `a food given per piece has no upper limit`() {
+    fun `per piece a value is at most 100 000`() {
         for (nutrient in Nutrient.entries) {
-            assertNull(FoodBase.PIECE.limitFor(nutrient))
+            assertEquals(PER_PIECE_LIMIT, FoodBase.PIECE.limitFor(nutrient), 0.0)
+            val atLimit = draft(nutrient to PER_PIECE_LIMIT, base = FoodBase.PIECE)
+            val above = draft(nutrient to PER_PIECE_LIMIT + 0.01, base = FoodBase.PIECE)
+
+            assertEquals("$nutrient", none, atLimit.problems())
+            assertEquals("$nutrient", setOf(FoodProblem.AboveLimit(nutrient, PER_PIECE_LIMIT)), above.problems())
         }
-        val cake = draft(Nutrient.ENERGY to 1200.0, Nutrient.CARBS to 150.0, base = FoodBase.PIECE)
+    }
+
+    @Test
+    fun `a value a rounding error above its limit is at the limit`() {
+        val cake = draft(Nutrient.ENERGY to PER_PIECE_LIMIT.nextUp(), base = FoodBase.PIECE)
 
         assertEquals(none, cake.problems())
     }

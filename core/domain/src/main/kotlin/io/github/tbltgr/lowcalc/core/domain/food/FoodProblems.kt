@@ -6,6 +6,9 @@ import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 
 private const val WEIGHT_LIMIT_G = 100.0
 private const val ENERGY_LIMIT_KCAL = 900.0
+
+/** Far above any real piece: it keeps a huge number from overflowing a total. */
+private const val PIECE_LIMIT = 100_000.0
 private val BARCODE = Regex("[0-9]{8,14}")
 
 sealed interface FoodProblem {
@@ -25,11 +28,11 @@ sealed interface FoodProblem {
     data object InvalidBarcode : FoodProblem
 }
 
-/** The highest value [nutrient] can have for a food given per this base, or null for no upper limit. */
-fun FoodBase.limitFor(nutrient: Nutrient): Double? =
+/** The highest value [nutrient] can have for a food given per this base, in kcal or grams. */
+fun FoodBase.limitFor(nutrient: Nutrient): Double =
     when (this) {
         FoodBase.G100, FoodBase.ML100 -> if (nutrient == Nutrient.ENERGY) ENERGY_LIMIT_KCAL else WEIGHT_LIMIT_G
-        FoodBase.PIECE -> null
+        FoodBase.PIECE -> PIECE_LIMIT
     }
 
 /** Everything that keeps this draft from being saved as typed, all at once. */
@@ -41,7 +44,7 @@ fun FoodDraft.problems(): Set<FoodProblem> =
         }
         for ((nutrient, value) in nutrients.values) {
             val limit = base.limitFor(nutrient)
-            if (limit != null && value.isAbove(limit)) add(FoodProblem.AboveLimit(nutrient, limit))
+            if (value.isAbove(limit)) add(FoodProblem.AboveLimit(nutrient, limit))
         }
         val sugar = nutrients[Nutrient.SUGAR]
         val freeSugar = nutrients[Nutrient.FREE_SUGAR]

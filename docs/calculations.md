@@ -76,17 +76,30 @@ With no adjustment, the target is reached when the rounded energy eaten differs 
 
 ## Quantities, unknown values and totals
 
-- A quantity must be greater than zero, otherwise it is rejected.
+- A quantity must be greater than zero and at most 100,000 g, ml or pieces, otherwise it is rejected.
 - A quantity or a nutrient value that is not a finite number is rejected, and so is a negative nutrient value.
 - An ingredient is worth `base_value × quantity / 100` for a food given per 100 g or 100 ml, and `base_value × quantity` for a food given per piece.
 - An unknown value does not count in a total and is never shown as 0.
 - Each total carries the number of foods whose value is unknown. The day view shows no mark; the nutrient's detail sheet says, for example, "Total partiel : 3 aliments sans valeur". The composer marks "inconnu" on the expanded ingredient.
 - If every food is unknown for a nutrient, the total shows "–", not 0. With no food at all, the total is 0.
 
+## Saved meals
+
+| Food given per | Default quantity | Step |
+|---|---|---|
+| 100 g | 100 g | 10 g |
+| 100 ml | 100 ml | 10 ml |
+| Piece | 1 piece | 1 piece |
+
+A step is computed in decimal: 70.1 g less one step is 60.1 g. There is no step to 0 or below, nor above the highest quantity.
+
+- A meal needs a name (not blank once trimmed) and at least one ingredient. An incomplete food cannot be in it, and a food may appear twice.
+- A meal refers to its foods and copies nothing: editing a food changes the totals of the meals that use it, and an archived food stays in them and keeps counting.
+
 ## Food form checks
 
 - The name (not blank once trimmed), energy, protein, carbs and fat are required. Fibre, salt, sugar and free sugar may stay unknown. A food is incomplete when energy, protein, carbs or fat is unknown.
-- For a food given per 100 g or 100 ml, each weight is at most 100 g and energy at most 900 kcal. A food given per piece has no upper limit.
+- For a food given per 100 g or 100 ml, each weight is at most 100 g and energy at most 900 kcal. For a food given per piece, each value is at most 100,000 (kcal or g).
 - A barcode is absent or 8 to 14 digits, `0` to `9`.
 - Free sugar is none (0), all (equal to total sugar) or a value. With no choice it is unknown. It cannot exceed total sugar. A stored 0 reads back as none, a value equal to a known total sugar as all, any other as a value.
 - A non-blocking warning appears when `4 × protein + 4 × carbs + 9 × fat + 2 × fibre` differs from the stated energy by more than 20 % and by more than 40 kcal. Alcohol can explain it. Nothing is judged when energy, protein, carbs or fat is unknown; an unknown fibre leaves its term out.
