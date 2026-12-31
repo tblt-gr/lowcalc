@@ -40,4 +40,11 @@ class InstalledPackageTest {
 
         assertEquals(listOf(MainActivity::class.java.name), exported.map { it.name })
     }
+
+    @Test
+    fun theDebugBuildIsNamedApartFromTheRelease() {
+        val label = application.packageManager.getApplicationLabel(checkNotNull(installed().applicationInfo))
+
+        assertEquals("LowCalc test", label.toString())
+    }
 }
