@@ -4,6 +4,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- Releases are signed with a permanent key: each later version installs over the one before and keeps its data.
+- The test build of a pull request is named "LowCalc test", to tell it from a release.
+
 ## [0.1.0] - 2026-12-29
 
 First test version, for Android 9 or later, with the interface in French. Nothing can be tracked yet.

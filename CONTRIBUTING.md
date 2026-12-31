@@ -38,7 +38,7 @@ An Android Studio install with those three packages works too.
 ## Repository layout
 
 ```text
-.github/        CI, ruleset of main, ownership, templates, Definition of Done, Dependabot
+.github/        CI, rulesets of main and of the release tags, ownership, templates, Definition of Done, Dependabot
 docs/           architecture, design, calculations, workflow, tickets, review, decisions
 scripts/        checks, CI gate, release and their tests
 .githooks/      git hooks
@@ -46,7 +46,7 @@ app/            application module
 core/           domain, data and design system modules
 feature/        one module per tab
 build-logic/    Gradle convention plugins
-config/         shared debug key
+config/         shared debug key, fingerprint of the release certificate
 gradle/         version catalog and wrapper
 ```
 
@@ -61,6 +61,8 @@ What each module holds and may depend on is in [architecture](docs/architecture.
 | Release script and workflow | `sh scripts/tests/release-test.sh` | now |
 | Format, build, lint and tests | `./gradlew spotlessCheck check` | now |
 | CI gate on pull requests | `CI gate` status | now |
+
+`release-test.sh` also signs with the real tools and a throwaway key when `ANDROID_HOME` has the build-tools that `release.yml` names. Without them it says `skipped`, except on GitHub, where it fails.
 
 A new home-made check is written only when the same fault has come back twice and no existing tool finds it.
 
@@ -150,15 +152,98 @@ The title follows the commit rules, since it becomes the squash commit. Of the m
 
 ## Releases and versions
 
-- A release is a `vX.Y.Z` tag and an APK in a GitHub Release, signed with the permanent key from sprint 2 on. The releases planned are listed with the [tickets](docs/tickets.md#versions).
-- The application id is `io.github.tbltgr.lowcalc`. Test builds from pull requests carry the `.debug` suffix and install alongside a release.
+- A release is a `vX.Y.Z` tag and an APK in a GitHub Release, signed with the [permanent key](#the-signing-key) from `v0.2.0` on. The releases planned are listed with the [tickets](docs/tickets.md#versions).
+- The application id is `io.github.tbltgr.lowcalc`. Test builds from pull requests carry the `.debug` suffix, are named "LowCalc test" and install alongside a release.
 - `v0.1.0` is a test build signed with the shared debug key. It has the `.debug` id, so installing the APK of a pull request replaces it. Put no real data in it and uninstall it before installing the next one.
-- The permanent signing key is created before any real data is imported. Every later version uses it, or Android refuses the update: the release job refuses to publish a debug build of any version but 0.1.x. The maintainer keeps it, with an offline copy, and gives it to CI as secrets. It is never committed.
+- The permanent signing key is created before any real data is imported. The release refuses to publish a debug build of any version but 0.1.x, and a `versionCode` that is not greater than that of every release.
+
+### The signing key
+
+Every version from `v0.2.0` on is signed with one permanent key and has a greater `versionCode` than the last, or Android refuses the update. The key is never committed. The maintainer alone creates it, keeps it with its password, gives them to CI and approves each signing: no one else creates, reads, asks for or receives them.
+
+[`release.yml`](.github/workflows/release.yml) keeps the key apart from the build. `build` runs Gradle, gets no secret and leaves an unsigned APK. `sign` checks out nothing and runs no Gradle: with `zipalign` and `apksigner` of the runner, it aligns and signs that APK, then refuses it unless the certificate is the one in `config/release-certificate.sha256`. `publish` takes only those bytes. The secrets `LOWCALC_KEYSTORE_BASE64` and `LOWCALC_KEYSTORE_PASSWORD` belong to the environment `release`, which:
+
+- serves the branch `main` and the tags `v*` only, so a workflow changed on another branch or in a pull request gets no secret;
+- waits for the maintainer's approval at each run.
+
+The [ruleset of the release tags](.github/rulesets/release-tags.json) lets only the repository administrator create, move or delete a `v*` tag.
+
+Signing does not vouch for the content: what a build dependency puts into the APK is signed with the rest.
+
+A token of the maintainer has the rights of the maintainer: it can approve a run and change these protections. No agent does either.
+
+### Setting up the signing, once
+
+These steps come before the first run of `sign`, and the maintainer runs them one command at a time, in a terminal of their own. `gh` must be signed in as the owner of the repository.
+
+**0. Protect first**, before any secret exists. From a clone that has the ruleset file:
+
+```sh
+gh api -X PUT repos/tblt-gr/lowcalc/environments/release --input - <<EOF
+{
+  "reviewers": [{ "type": "User", "id": $(gh api users/tblt-gr --jq .id) }],
+  "prevent_self_review": false,
+  "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true }
+}
+EOF
+gh api -X POST repos/tblt-gr/lowcalc/environments/release/deployment-branch-policies -f name=main -f type=branch
+gh api -X POST repos/tblt-gr/lowcalc/environments/release/deployment-branch-policies -f name='v*' -f type=tag
+gh api -X POST repos/tblt-gr/lowcalc/rulesets --input .github/rulesets/release-tags.json
+```
+
+Each prints the JSON of what it made. Then, on GitHub, under Settings, Environments, `release`, untick "Allow administrators to bypass configured protection rules" and save. Check the result:
+
+```sh
+gh api repos/tblt-gr/lowcalc/environments/release --jq '[.can_admins_bypass, .protection_rules[].type]'
+gh api repos/tblt-gr/lowcalc/environments/release/deployment-branch-policies --jq '.branch_policies[] | "\(.type) \(.name)"'
+gh api repos/tblt-gr/lowcalc/rulesets --jq '.[] | "\(.id) \(.name) \(.enforcement)"'
+gh api repos/tblt-gr/lowcalc/rulesets/ID --jq .current_user_can_bypass
+```
+
+In the last one, replace `ID` with the number that the third one printed for `release tags`. They show, in turn:
+
+1. `false`, `"required_reviewers"` and `"branch_policy"`;
+2. `branch main` and `tag v*`, nothing else;
+3. a line ending in `release tags active`, which starts with its number;
+4. `always`: the administrator, and so the maintainer, can push tags.
+
+**1. Create the key**, in a new folder outside any clone. First make a password in a password manager and save it there: 20 characters or more, without accented letters.
+
+```sh
+mkdir -m 700 ~/lowcalc-key
+cd ~/lowcalc-key
+keytool -genkeypair -keystore lowcalc-release.keystore -alias lowcalc -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=LowCalc"
+```
+
+`keytool` asks `Enter keystore password:` then `Re-enter new password:`, shows nothing while you type, and then says `Generating 4,096 bit RSA key pair`. It is the only password: a PKCS12 keystore has the same for the key. `-dname` answers the questions about a name, which would be public in every APK.
+
+**2. Keep a copy** of `lowcalc-release.keystore` and of its password off this computer. Losing either means that every user reinstalls and restores a backup.
+
+**3. Give both to CI.** The first command says nothing but that the secret is set. The second asks `Paste your secret`: type or paste the password and press Enter. It shows as stars at most.
+
+```sh
+base64 -w0 lowcalc-release.keystore | gh secret set LOWCALC_KEYSTORE_BASE64 --env release --repo tblt-gr/lowcalc
+gh secret set LOWCALC_KEYSTORE_PASSWORD --env release --repo tblt-gr/lowcalc
+```
+
+`gh secret list --env release --repo tblt-gr/lowcalc` now shows the two names, and `gh secret list --repo tblt-gr/lowcalc` neither: a repository secret would be readable from any branch. The alias is no secret of CI: the keystore holds one key, and `apksigner` takes an alias as an argument only.
+
+**4. Read the fingerprint** of the certificate:
+
+```sh
+keytool -list -v -keystore lowcalc-release.keystore -alias lowcalc
+```
+
+After the password, the line `SHA256:` under `Certificate fingerprints` holds 32 pairs such as `AB:CD`. It is public: it goes, alone on one line, into `config/release-certificate.sha256`, by a pull request. Then, with the copy of step 2 checked, delete the folder with `rm -r ~/lowcalc-key`: nothing on this computer needs the key.
+
+**5. Approve each signing** in the browser. The run waits with "Review deployments": check that it is on `main` or on the tag you pushed, and on the commit you expect, then tick `release` and "Approve and deploy".
+
+A lost or leaked key cannot be replaced for an installed app: its users save a backup, uninstall, install a version signed with a new key and restore. Delete the secrets of a leaked key, then redo steps 1 to 4.
 
 ### Making a release
 
 1. Merge the preparation: `versionName` and `versionCode` in `app/build.gradle.kts`, and a `## [X.Y.Z]` section in `CHANGELOG.md`.
-2. Once `CI gate` is green on `main`, try the job: `gh workflow run release.yml --ref main`. This dry run builds the APK, shows the notes in the run summary and creates nothing.
+2. Once `CI gate` is green on `main`, try the job: `gh workflow run release.yml --ref main`. This dry run builds the APK, waits for the [approval](#setting-up-the-signing-once) to sign it, shows the notes in the run summary and creates nothing. `gh run download <run id> -n lowcalc-release` gets the signed APK. On another branch a dry run builds only.
 3. With the maintainer's approval, and never without it, tag the commit of that dry run, which `main` may have left behind, and push the tag:
 
    ```sh
@@ -170,7 +255,7 @@ The title follows the commit rules, since it becomes the squash commit. Of the m
 
    An annotated or signed tag works too; git asks for a message if it signs tags.
 
-[`release.yml`](.github/workflows/release.yml) then builds the APK and publishes it with its SHA-256 file and the changelog section. A `v0.*` version is a pre-release. Check a download with `sha256sum -c lowcalc-vX.Y.Z.apk.sha256`.
+[`release.yml`](.github/workflows/release.yml) then builds the APK, signs it once the maintainer approves, and publishes it with its SHA-256 file and the changelog section. A `v0.*` version is a pre-release. Check a download with `sha256sum -c lowcalc-vX.Y.Z.apk.sha256`.
 
 ### When a release fails
 
@@ -180,6 +265,10 @@ A run uses the workflow and the scripts of the tagged commit: a fix to them need
 |---|---|
 | The tag is refused | Fix what the message names. If it needs a new commit, delete the tag with `git push origin :refs/tags/vX.Y.Z` and `git tag -d vX.Y.Z`, then tag again, with the maintainer's approval |
 | `CI gate` was not green yet, or a download failed | `gh run rerun <run id> --failed` |
+| The signing was rejected, or not approved within 30 days | `gh run rerun <run id> --failed`, then approve. After 30 days, see below |
+| `sign` says that a secret is empty or not base64, or `apksigner` that the password was incorrect | Set the secret again ([step 3](#setting-up-the-signing-once)), then `gh run rerun <run id> --failed` and approve |
+| `sign` says that the certificate is not that of the file | The secrets hold another key, or the file another fingerprint. Once a release is signed, the file is right: set the secrets from the copy of the key. Before that, correct the wrong one: a new fingerprint needs a new commit and tag |
+| `sign` says that the runner has no tool of the build-tools | The runner image changed: change `BUILD_TOOLS` in `release.yml` by a pull request, then tag the new commit |
 | `publish` failed and left nothing | `gh run rerun <run id> --failed` |
 | `publish` failed and left a draft or a release without all its files | `gh release delete vX.Y.Z`, which keeps the tag, then `gh run rerun <run id> --failed` |
 
