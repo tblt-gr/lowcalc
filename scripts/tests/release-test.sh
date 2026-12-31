@@ -758,6 +758,10 @@ publish_refused() {
 }
 
 new_publication
+releases v0.0.1 v0.1.0
+draft v0.1.0
+publish_refused 'a draft of the same tag' 'a release or a draft already exists for v0.1.0'
+new_publication
 releases v0.0.1 v0.2.0
 released_code v0.2.0 3
 publish_refused 'a later release since the plan' 'versionCode 2 is not greater than the 3 of release v0.2.0'
