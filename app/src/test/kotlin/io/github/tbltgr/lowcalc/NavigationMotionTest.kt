@@ -9,6 +9,8 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
 import androidx.navigation.NavHostController
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_QUALIFIERS
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_SDK
@@ -173,5 +175,32 @@ class NavigationWithoutMotionTest {
         compose.cancelGesture()
 
         compose.assertShown(sub = true)
+    }
+
+    // Nothing fades: the second tap of a double one must still find the screen beneath closed to it.
+    @Test
+    fun twoTapsStillCloseOnlyOneOfTwoScreens() {
+        compose.setContent { FoodFormsApp(onTap = {}) { navController = it } }
+        listOf("foods/1", "foods/2").forEach {
+            compose.open(navController, it)
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeBy(SCREEN_AT_REST_MILLIS)
+        }
+        val close =
+            compose
+                .onNodeWithText("Retour")
+                .fetchSemanticsNode()
+                .boundsInRoot.center
+        compose.mainClock.autoAdvance = false
+
+        repeat(2) {
+            compose.onRoot().performTouchInput {
+                down(close)
+                up()
+            }
+            repeat(5) { compose.mainClock.advanceTimeByFrame() }
+        }
+
+        compose.onNodeWithText("Fiche 1").assertExists()
     }
 }

@@ -4,10 +4,16 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -16,8 +22,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import io.github.tbltgr.lowcalc.AppShell
 import io.github.tbltgr.lowcalc.Tab
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
+import kotlinx.coroutines.delay
 
-private const val TABS = "tabs"
+/** The destination of the tabs: a tab finds on its entry what a sub-screen leaves for it. */
+internal const val TABS = "tabs"
+
+private const val OPENED_AS = "openedAs"
 
 /**
  * The tabs, with their bottom bar, and above them the sub-screens of [graphs], which crossfade in and
@@ -40,30 +50,68 @@ internal fun AppNavHost(
     NavHost(
         navController = navController,
         startDestination = TABS,
-        modifier = modifier,
+        modifier = modifier.ignoringTouches(navController, changingScreens(navController)),
         enterTransition = { fadeIn(fade) },
         exitTransition = { fadeOut(fade) },
         predictivePopEnterTransition = { fadeIn(fade) },
         predictivePopExitTransition = { fadeOut(fade) },
     ) {
-        composable(TABS) {
-            val current by navController.currentBackStackEntryAsState()
-            // Still seen under a sub-screen that comes or goes, where a touch is not meant for them.
-            val covered = current?.destination?.route.let { it != null && it != TABS }
-            AppShell(if (covered) Modifier.ignoringTouches() else Modifier, page = page)
-        }
+        composable(TABS) { AppShell(page = page) }
         graphs()
     }
 }
 
-/** Opens a sub-screen, once however many times it is asked for in a row. */
+/**
+ * Opens a sub-screen above the current one, unless the current one was opened by this very [route]:
+ * asked twice in a row, it is stacked once. The same screen for another argument is another one.
+ */
 internal fun NavHostController.open(route: String) {
-    navigate(route) { launchSingleTop = true }
+    if (currentBackStackEntry?.savedStateHandle?.get<String>(OPENED_AS) == route) return
+    navigate(route)
+    // Kept with the entry, through a recreation.
+    currentBackStackEntry?.savedStateHandle?.set(OPENED_AS, route)
 }
 
-private fun Modifier.ignoringTouches() =
-    pointerInput(Unit) {
-        awaitPointerEventScope {
-            while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+/** Closes the sub-screen of [entry]. Nothing happens once it is closed, however often it asks. */
+internal fun NavHostController.close(entry: NavBackStackEntry) {
+    if (currentBackStackEntry?.id == entry.id) popBackStack()
+}
+
+/**
+ * Whether the screen has just changed, in any way. A screen on its way out is still drawn and would
+ * act a second time, and the second tap of a double one would reach what comes under it: for the time
+ * of a double tap, which covers the fade, a touch is meant for neither. Counted on the clock, as the
+ * entries that the library reports as visible can stay two once all is still.
+ */
+@Composable
+private fun changingScreens(navController: NavHostController): () -> Boolean {
+    val current =
+        navController
+            .currentBackStackEntryAsState()
+            .value
+            ?.id
+    val doubleTap = LocalViewConfiguration.current.doubleTapTimeoutMillis
+    var settled by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(current) {
+        if (settled != null) {
+            settled = ""
+            delay(doubleTap)
+        }
+        settled = current
+    }
+    // The entry is asked at the touch itself, which may come before the next frame.
+    return { settled != null && settled != navController.currentBackStackEntry?.id }
+}
+
+/** Consumes, before any child sees them, the touches that come while [ignored] says so. */
+private fun Modifier.ignoringTouches(
+    key: Any,
+    ignored: () -> Boolean,
+) = pointerInput(key) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            if (ignored()) event.changes.forEach { it.consume() }
         }
     }
+}
