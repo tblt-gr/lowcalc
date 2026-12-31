@@ -9,6 +9,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.navigation.compose.rememberNavController
 import androidx.test.core.app.ApplicationProvider
 import io.github.tbltgr.lowcalc.core.domain.goal.BodyProfile
 import io.github.tbltgr.lowcalc.core.domain.settings.ProfileRepository
@@ -51,7 +52,11 @@ internal fun fakedPages(
 ): @Composable (
     Tab,
 ) -> Unit =
-    { tab -> TabPage(tab) { SettingsRoute(versionName = versionName, viewModel = settings) } }
+    { tab ->
+        TabPage(tab, rememberNavController(), settings = {
+            SettingsRoute(versionName = versionName, viewModel = settings)
+        })
+    }
 
 /**
  * Lets a test launch a bare [ComponentActivity]. An application module does not merge the test

@@ -3,9 +3,69 @@ package io.github.tbltgr.lowcalc.core.designsystem.component
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEvent
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.PointerInputModifierNode
+import androidx.compose.ui.node.TraversableNode
+import androidx.compose.ui.node.findNearestAncestor
+import androidx.compose.ui.unit.IntSize
+
+/**
+ * Calls [onPress] when a finger lands on a [SwipeableRow] below, before any ancestor acts on it.
+ * Compose gives a touch to a pager or a list that is still moving before the row under it: this is
+ * where such a parent can see to it that the drag does not move it.
+ */
+fun Modifier.onRowPressed(onPress: () -> Unit): Modifier = this then RowPressListenerElement(onPress)
+
+/** Tells the nearest [onRowPressed] above that a finger has landed. */
+internal fun Modifier.reportsPress(): Modifier = this then RowPressElement
+
+private object RowPressKey
+
+private class RowPressListenerNode(
+    var onPress: () -> Unit,
+) : Modifier.Node(),
+    TraversableNode {
+    override val traverseKey: Any = RowPressKey
+}
+
+private data class RowPressListenerElement(
+    private val onPress: () -> Unit,
+) : ModifierNodeElement<RowPressListenerNode>() {
+    override fun create() = RowPressListenerNode(onPress)
+
+    override fun update(node: RowPressListenerNode) {
+        node.onPress = onPress
+    }
+}
+
+private class RowPressNode :
+    Modifier.Node(),
+    PointerInputModifierNode {
+    override fun onPointerEvent(
+        pointerEvent: PointerEvent,
+        pass: PointerEventPass,
+        bounds: IntSize,
+    ) {
+        // A pager consumes the down it takes, and is heard all the same.
+        if (pass != PointerEventPass.Initial || pointerEvent.changes.none { it.changedToDownIgnoreConsumed() }) return
+        (findNearestAncestor(RowPressKey) as? RowPressListenerNode)?.onPress?.invoke()
+    }
+
+    override fun onCancelPointerInput() = Unit
+}
+
+private data object RowPressElement : ModifierNodeElement<RowPressNode>() {
+    override fun create() = RowPressNode()
+
+    override fun update(node: RowPressNode) = Unit
+}
 
 /**
  * Horizontal drags, kept to the end once claimed. detectHorizontalDragGestures consumes only the

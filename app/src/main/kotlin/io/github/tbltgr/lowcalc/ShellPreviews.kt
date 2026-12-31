@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.rememberNavController
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 
 @Preview(widthDp = 360, heightDp = 640)
@@ -12,7 +13,7 @@ import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 private fun AppShellPreview() {
     LowCalcTheme(darkTheme = isSystemInDarkTheme()) {
         // Réglages needs its view model: its screen has its own preview.
-        AppShell { tab -> TabPage(tab, settings = {}) }
+        AppShell { tab -> TabPage(tab, rememberNavController(), settings = {}) }
     }
 }
 

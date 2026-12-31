@@ -1,8 +1,12 @@
 package io.github.tbltgr.lowcalc
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -12,25 +16,37 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
+import io.github.tbltgr.lowcalc.core.designsystem.component.onRowPressed
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
-import io.github.tbltgr.lowcalc.feature.day.DayScreen
-import io.github.tbltgr.lowcalc.feature.foods.FoodsScreen
-import io.github.tbltgr.lowcalc.feature.meals.MealsScreen
-import io.github.tbltgr.lowcalc.feature.settings.SettingsRoute
+import io.github.tbltgr.lowcalc.navigation.AppNavHost
+import io.github.tbltgr.lowcalc.navigation.DayTab
+import io.github.tbltgr.lowcalc.navigation.FoodsTab
+import io.github.tbltgr.lowcalc.navigation.MealsTab
+import io.github.tbltgr.lowcalc.navigation.SettingsTab
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
-/** The four tabs of the app, inside [LowCalcTheme]. */
+/** The whole app, inside [LowCalcTheme]. */
 @Composable
 fun LowCalcApp(modifier: Modifier = Modifier) {
-    AppShell(modifier) { tab ->
-        TabPage(tab) { SettingsRoute(versionName = BuildConfig.VERSION_NAME) }
-    }
+    val navController = rememberNavController()
+    AppNavHost(navController, modifier) { tab -> TabPage(tab, navController) }
 }
 
 /** The pager and its bottom bar, whatever the pages hold. */
@@ -47,13 +63,29 @@ internal fun AppShell(
     // A recreation can cut a swipe short, and the pager restores the position it was at.
     LaunchedEffect(pagerState) { pagerState.scrollToPage(pagerState.currentPage) }
 
+    val slide = tween<Float>(motion.mediumMillis, easing = motion.easing)
+    val overscroll = rememberOverscrollEffect()
+    val dragged by pagerState.interactionSource.collectIsDraggedAsState()
+    var hold by remember { mutableStateOf<Job?>(null) }
+
+    // Compose gives a new touch to a pager still on its way before the row under the finger, and a
+    // drag from there would change tab. The settle is carried on where no drag can take it.
+    fun keepSettling() {
+        val moving = pagerState.isScrollInProgress || overscroll?.isInProgress == true
+        if (!moving || dragged || hold?.isActive == true) return
+        // At once: the pager asks for the drag right after this.
+        hold = scope.launch(start = CoroutineStart.UNDISPATCHED) { pagerState.settleOn(pagerState.targetPage, slide) }
+    }
+
     // Only a neighbour is reached by sliding: going further would run the pages in between past the eye.
     fun show(tab: Tab) {
         scope.launch {
+            // Not even a tap may interrupt it, so it is ended first.
+            hold?.cancelAndJoin()
             if (abs(tab.ordinal - pagerState.currentPage) == 1) {
                 pagerState.animateScrollToPage(
                     page = tab.ordinal,
-                    animationSpec = tween(motion.mediumMillis, easing = motion.easing),
+                    animationSpec = slide,
                 )
             } else {
                 pagerState.scrollToPage(tab.ordinal)
@@ -65,7 +97,11 @@ internal fun AppShell(
     BackHandler(enabled = pagerState.targetPage != Tab.DAY.ordinal) { show(Tab.DAY) }
 
     Column(modifier.fillMaxSize().background(LowCalcTheme.colors.background)) {
-        HorizontalPager(state = pagerState, modifier = Modifier.weight(1f)) { index ->
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.weight(1f).onRowPressed(::keepSettling),
+            overscrollEffect = overscroll,
+        ) { index ->
             val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
             Box(Modifier.fillMaxSize().windowInsetsPadding(insets)) {
                 page(Tab.entries[index])
@@ -79,15 +115,31 @@ internal fun AppShell(
     }
 }
 
+/** Slides on to [page] at a priority that no drag can take over. */
+private suspend fun PagerState.settleOn(
+    page: Int,
+    spec: AnimationSpec<Float>,
+) = scroll(MutatePriority.PreventUserInput) {
+    updateTargetPage(page)
+    val distance = getOffsetDistanceInPages(page) * (layoutInfo.pageSize + layoutInfo.pageSpacing)
+    var travelled = 0f
+    animate(0f, distance, animationSpec = spec) { value, _ -> travelled += scrollBy(value - travelled) }
+}
+
+/** The page of [tab]. Each tab has a slot, so that a test can replace any page. */
 @Composable
 internal fun TabPage(
     tab: Tab,
-    settings: @Composable () -> Unit,
+    navController: NavHostController,
+    day: @Composable () -> Unit = { DayTab(navController) },
+    meals: @Composable () -> Unit = { MealsTab(navController) },
+    foods: @Composable () -> Unit = { FoodsTab(navController) },
+    settings: @Composable () -> Unit = { SettingsTab(navController, BuildConfig.VERSION_NAME) },
 ) {
     when (tab) {
-        Tab.DAY -> DayScreen()
-        Tab.MEALS -> MealsScreen()
-        Tab.FOODS -> FoodsScreen()
+        Tab.DAY -> day()
+        Tab.MEALS -> meals()
+        Tab.FOODS -> foods()
         Tab.SETTINGS -> settings()
     }
 }

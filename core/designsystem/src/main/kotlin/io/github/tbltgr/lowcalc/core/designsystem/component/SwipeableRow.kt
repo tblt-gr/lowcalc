@@ -34,7 +34,8 @@ data class RowAction(
 /**
  * A row of a list, swiped right for [startAction] and left for [endAction]. The action fires when
  * the row is released past its threshold. Every horizontal drag that starts on the row stays in it,
- * so that a pager around it never changes page, and each action is also a TalkBack action.
+ * so that a pager around it never changes page, and each action is also a TalkBack action. A pager
+ * still on its way takes the touch before the row does: it has to listen with [onRowPressed].
  */
 @Composable
 fun SwipeableRow(
@@ -76,7 +77,7 @@ fun SwipeableRow(
         swipe = swipe,
         startAction = startAction,
         endAction = endAction,
-        modifier = modifier.then(gesture),
+        modifier = modifier.reportsPress().then(gesture),
     ) {
         val actions =
             listOfNotNull(startAction, endAction).map { action ->
