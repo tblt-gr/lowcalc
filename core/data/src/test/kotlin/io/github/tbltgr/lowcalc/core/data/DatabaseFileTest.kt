@@ -1,11 +1,15 @@
 package io.github.tbltgr.lowcalc.core.data
 
+import androidx.room3.executeSQL
 import androidx.room3.useReaderConnection
 import androidx.room3.useWriterConnection
 import androidx.sqlite.SQLiteException
 import io.github.tbltgr.lowcalc.core.data.db.LowCalcDatabase
 import io.github.tbltgr.lowcalc.core.data.di.DataModule
+import io.github.tbltgr.lowcalc.core.domain.food.SaveFoodResult
 import io.github.tbltgr.lowcalc.core.domain.goal.BodyProfile
+import io.github.tbltgr.lowcalc.core.domain.meal.MealIngredient
+import io.github.tbltgr.lowcalc.core.domain.meal.SavedMealDraft
 import io.github.tbltgr.lowcalc.core.domain.settings.ThemeMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -44,6 +48,26 @@ class DatabaseFileTest {
                 }
 
             assertEquals(listOf("wal", "2"), pragmas)
+            database.close()
+        }
+
+    // SQLite only enforces foreign keys on a connection that asks for it.
+    @Test
+    fun aFoodUsedByAMealCannotBeDeletedAndAMealTakesItsIngredientsAlong() =
+        runTest {
+            val database = DataModule.database(context)
+            val foods = DataModule.foodRepository(database)
+            val food = (foods.save(null, draft()) as SaveFoodResult.Saved).id
+            val ingredient = MealIngredient(requireNotNull(foods.food(food)), 30.0)
+            DataModule.savedMealRepository(database).save(null, SavedMealDraft("Porridge", listOf(ingredient)))
+
+            val refused = runCatching { database.execute("DELETE FROM food") }.exceptionOrNull()
+
+            assertTrue("$refused", refused is SQLiteException)
+            assertEquals(1, database.number("SELECT COUNT(*) FROM food"))
+            database.execute("DELETE FROM saved_meal")
+            assertEquals(0, database.number("SELECT COUNT(*) FROM saved_meal_item"))
+            database.execute("DELETE FROM food")
             database.close()
         }
 
@@ -93,6 +117,8 @@ class DatabaseFileTest {
         assertTrue("file deleted", file.exists())
         assertArrayEquals(damaged, file.readBytes())
     }
+
+    private suspend fun LowCalcDatabase.execute(sql: String) = useWriterConnection { it.executeSQL(sql) }
 
     private suspend fun LowCalcDatabase.number(sql: String): Int =
         useReaderConnection { connection ->

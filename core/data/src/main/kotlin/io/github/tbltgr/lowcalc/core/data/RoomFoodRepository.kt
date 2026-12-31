@@ -23,6 +23,7 @@ internal class RoomFoodRepository(
     private val clock: Clock,
 ) : FoodRepository {
     private val dao = database.foodDao()
+    private val mealDao = database.savedMealDao()
 
     override fun foods(query: String): Flow<List<Food>> = dao.foods(normalizeName(query)).map { it.toFoods() }
 
@@ -32,24 +33,28 @@ internal class RoomFoodRepository(
 
     override suspend fun foodByBarcode(barcode: String): Food? = dao.foodByBarcode(barcode)?.toFood()
 
-    // No saved meal exists yet.
-    override suspend fun isBaseLocked(id: Long): Boolean = false
+    override suspend fun isBaseLocked(id: Long): Boolean = mealDao.usesFood(id)
 
     override suspend fun save(
         id: Long?,
         draft: FoodDraft,
     ): SaveFoodResult {
         // An imported food may lack values: it is stored as incomplete.
-        val refused = draft.problems().filterNot { it is FoodProblem.Missing }
+        val (missing, refused) = draft.problems().partition { it is FoodProblem.Missing }
         require(refused.isEmpty()) { "The draft cannot be saved: $refused" }
-        // One transaction, so that no other write comes between the barcode check and this one.
+        // One transaction, so that no other write comes between the checks and this one.
         return database.withWriteTransaction {
             val previous = id?.let { requireNotNull(dao.food(it)) { "No food has the id $it" } }
+            val used = previous != null && mealDao.usesFood(previous.id)
+            require(!used || missing.isEmpty()) { "A saved meal uses the food, which would be incomplete: $missing" }
             val holder = draft.barcode?.let { dao.foodByBarcode(it) }
-            if (holder != null && holder.id != id) {
-                SaveFoodResult.BarcodeTaken(holder.toFood())
-            } else {
-                SaveFoodResult.Saved(write(draft, previous))
+            when {
+                // Before the barcode: another barcode would not let this save through.
+                used && draft.base != previous.base -> SaveFoodResult.BaseLocked
+
+                holder != null && holder.id != id -> SaveFoodResult.BarcodeTaken(holder.toFood())
+
+                else -> SaveFoodResult.Saved(write(draft, previous))
             }
         }
     }
@@ -98,7 +103,7 @@ private fun requireFound(
 
 private fun List<FoodEntity>.toFoods() = map { it.toFood() }
 
-private fun FoodEntity.toFood() =
+internal fun FoodEntity.toFood() =
     Food(
         id = id,
         name = name,

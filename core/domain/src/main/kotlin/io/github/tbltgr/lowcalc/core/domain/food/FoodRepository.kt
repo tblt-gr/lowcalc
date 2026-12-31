@@ -32,8 +32,8 @@ interface FoodRepository {
     /**
      * A null [id] creates the food.
      *
-     * Throws, and writes nothing, when [draft] has a [FoodProblem] other than a missing value, or when [id] is
-     * that of no food.
+     * Throws, and writes nothing, when [draft] has a [FoodProblem] other than a missing value, when a value is
+     * missing and a saved meal uses the food, or when [id] is that of no food.
      */
     suspend fun save(
         id: Long?,

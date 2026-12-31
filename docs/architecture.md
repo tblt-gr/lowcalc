@@ -46,7 +46,7 @@ Schemas are exported to `core/data/schemas`. The build rewrites the file of the 
 | Table | Content |
 |---|---|
 | `food` | Name, normalised name, base (`G100`, `ML100`, `PIECE`), unique or null barcode, 8 nutrients (null means unknown), origin (`MANUAL`, `IMPORT`, `OFF`), dates, `archived_at` |
-| `saved_meal`, `saved_meal_item` | Name, `archived_at`; food, quantity, order |
+| `saved_meal`, `saved_meal_item` | Name, normalised name, dates, `archived_at`; food, quantity, order |
 | `schema_slot` | Name, order, default meal or null |
 | `goal` | Name, order, energy adjustment, coefficients, `archived_at` |
 | `profile` (one row) | Weight, body fat rates, activity, followed goal, theme |
@@ -59,6 +59,7 @@ About 12,000 `day_item` rows a year, a few megabytes: nothing is purged.
 ### Invariants
 
 - A day is a copy. Editing or archiving a food, a meal or the schema changes no existing day.
+- A food used by a saved meal, archived or not, keeps its base and stays complete, and the database refuses to delete it.
 - A day is stored once it has been opened on that date or edited. A future day shows a preview built from the schema and writes nothing. A past day with no row shows as "Non suivi" and is left out of statistics. Filling it creates the schema slots without their default meals, with the targets of the goal followed now.
 - Changing the followed goal, its settings or the body data updates the targets of today and of existing future days, never of past days.
 - One user action is one transaction, including an addition to several days.

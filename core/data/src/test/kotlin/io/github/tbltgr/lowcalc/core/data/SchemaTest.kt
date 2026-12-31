@@ -8,6 +8,7 @@ import androidx.sqlite.execSQL
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.tbltgr.lowcalc.core.data.db.LowCalcDatabase
 import io.github.tbltgr.lowcalc.core.data.db.MIGRATION_1_2
+import io.github.tbltgr.lowcalc.core.data.db.MIGRATION_2_3
 import io.github.tbltgr.lowcalc.core.data.di.DataModule
 import io.github.tbltgr.lowcalc.core.domain.settings.ThemeMode
 import kotlinx.coroutines.flow.first
@@ -30,7 +31,10 @@ private val SCHEMAS =
     mapOf(
         1 to "2d09cfe0848682e7bfdcc8fd0567a9e769a1978f9b619b09b8470413b4d331fe",
         2 to "b41d710bf1eb9f68a8a44cd08609d978412e95eb6d473cdd354a451ce74239f0",
+        3 to "f074401fc409fca4dd955c66f2cbc28270209cd15f68bfeb6c57d7755193d127",
     )
+
+private val PROFILE = listOf("1", "80.0", "0.2", "0.15", "1.4", "DARK")
 
 @RunWith(RobolectricTestRunner::class)
 class SchemaTest {
@@ -88,19 +92,49 @@ class SchemaTest {
         }
 
     @Test
-    fun aFilledVersionOneMigratesWithItsProfileAndNoFood() =
+    fun aFilledVersionOneMigratesWithItsProfileAndNoFoodOrMeal() =
         runTest {
             helper.createDatabase(1).run {
                 execSQL("INSERT INTO profile VALUES (1, 80.0, 0.2, 0.15, 1.4, 'DARK')")
                 close()
             }
 
-            // Checks columns and indices against the exported schema of version 2, not all of their SQL.
-            val migrated = helper.runMigrationsAndValidate(2, listOf(MIGRATION_1_2))
+            // Checks columns and indices against the exported schema of version 3, not all of their SQL.
+            val migrated = helper.runMigrationsAndValidate(3, listOf(MIGRATION_1_2, MIGRATION_2_3))
 
-            assertEquals(listOf("1", "80.0", "0.2", "0.15", "1.4", "DARK"), migrated.row("SELECT * FROM profile"))
-            assertEquals(listOf("1"), migrated.row("SELECT COUNT(*) FROM profile"))
-            assertEquals(listOf("0"), migrated.row("SELECT COUNT(*) FROM food"))
+            assertEquals(listOf(PROFILE), migrated.rows("SELECT * FROM profile"))
+            listOf("food", "saved_meal", "saved_meal_item").forEach {
+                assertEquals(it, listOf(listOf("0")), migrated.rows("SELECT COUNT(*) FROM $it"))
+            }
+            migrated.close()
+        }
+
+    @Test
+    fun aFilledVersionTwoMigratesWithItsProfileAndFoodsUnchanged() =
+        runTest {
+            val old =
+                helper.createDatabase(2).run {
+                    execSQL("INSERT INTO profile VALUES (1, 80.0, 0.2, 0.15, 1.4, 'DARK')")
+                    execSQL(
+                        "INSERT INTO food VALUES (4, 'Crème', 'creme', 'ML100', '12345678', 300.0, 2.5, 3.0, 30.0, " +
+                            "0.0, 0.1, 3.0, 0.0, 'OFF', 10, 20, 30)",
+                    )
+                    execSQL(
+                        "INSERT INTO food VALUES (9, 'Son', 'son', 'G100', NULL, NULL, NULL, NULL, NULL, NULL, NULL, " +
+                            "NULL, NULL, 'IMPORT', 11, 21, NULL)",
+                    )
+                    val rows = rows("SELECT * FROM food ORDER BY id")
+                    close()
+                    rows
+                }
+
+            val migrated = helper.runMigrationsAndValidate(3, listOf(MIGRATION_2_3))
+
+            assertEquals(2, old.size)
+            assertEquals(old, migrated.rows("SELECT * FROM food ORDER BY id"))
+            assertEquals(listOf(PROFILE), migrated.rows("SELECT * FROM profile"))
+            assertEquals(listOf(listOf("0")), migrated.rows("SELECT COUNT(*) FROM saved_meal"))
+            assertEquals(listOf(listOf("0")), migrated.rows("SELECT COUNT(*) FROM saved_meal_item"))
             migrated.close()
         }
 
@@ -130,10 +164,13 @@ class SchemaTest {
         return sql
     }
 
-    private fun SQLiteConnection.row(sql: String): List<String> =
+    private fun SQLiteConnection.rows(sql: String): List<List<String?>> =
         prepare(sql).use { statement ->
-            check(statement.step())
-            List(statement.getColumnCount()) { statement.getText(it) }
+            buildList {
+                while (statement.step()) {
+                    add(List(statement.getColumnCount()) { if (statement.isNull(it)) null else statement.getText(it) })
+                }
+            }
         }
 
     private fun sha256(file: File): String =
