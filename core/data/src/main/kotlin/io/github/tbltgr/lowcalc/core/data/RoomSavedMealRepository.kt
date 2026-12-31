@@ -49,11 +49,15 @@ internal class RoomSavedMealRepository(
 
     override suspend fun restore(id: Long) = requireFound(id, dao.restore(id))
 
+    /** A quantity is in the base of its food: once that changed, 30 g would be saved as 30 pieces. */
     private suspend fun SavedMealDraft.withStoredFoods(): SavedMealDraft =
         copy(
             ingredients =
                 ingredients.map {
                     val food = requireNotNull(foods.food(it.food.id)) { "No food has the id ${it.food.id}" }
+                    require(
+                        food.base == it.food.base,
+                    ) { "The base of the food ${food.id} is no longer ${it.food.base}" }
                     it.copy(food = food.toFood())
                 },
         )

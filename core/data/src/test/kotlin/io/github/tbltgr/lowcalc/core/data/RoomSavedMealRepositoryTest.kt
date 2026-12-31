@@ -5,6 +5,7 @@ import io.github.tbltgr.lowcalc.core.domain.meal.MAX_QUANTITY
 import io.github.tbltgr.lowcalc.core.domain.meal.MealIngredient
 import io.github.tbltgr.lowcalc.core.domain.meal.SavedMeal
 import io.github.tbltgr.lowcalc.core.domain.meal.SavedMealDraft
+import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrients
 import kotlinx.coroutines.flow.first
@@ -146,6 +147,24 @@ class RoomSavedMealRepositoryTest {
             assertTrue("$failure", failure is IllegalArgumentException)
             assertEquals(listOf(store.ingredient(complete)), meals.meal(id)?.ingredients)
             assertEquals(1, meals.meals().first().size)
+        }
+
+    // 30 g must not be saved as 30 pieces.
+    @Test
+    fun aDraftBuiltBeforeAFoodChangedBaseIsRefused() =
+        runTest {
+            val (oats, egg) = porridge()
+            val id = store.createMeal("Porridge", oats)
+            val before = store.mealRows()
+            val draft = SavedMealDraft("Omelette", listOf(store.ingredient(oats), store.ingredient(egg, 30.0)))
+
+            foods.save(egg, draft("Lait", base = FoodBase.PIECE))
+
+            listOf(null, id).forEach { target ->
+                val failure = runCatching { meals.save(target, draft) }.exceptionOrNull()
+                assertTrue("$failure", failure is IllegalArgumentException)
+                assertEquals(before, store.mealRows())
+            }
         }
 
     @Test

@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,13 +45,15 @@ class ConcurrentBaseChangeTest {
                 raced(
                     after = "FROM saved_meal_item WHERE food_id",
                     first = { store.repository.save(id, draft(base = FoodBase.PIECE)) },
-                    second = { store.meals.save(null, SavedMealDraft("Porridge", listOf(ingredient))) },
+                    second = {
+                        runCatching { store.meals.save(null, SavedMealDraft("Porridge", listOf(ingredient))) }
+                    },
                 )
 
             assertEquals(SaveFoodResult.Saved(id), change)
-            // Saved after the change, so it was judged on the new base.
-            val saved = requireNotNull(store.meals.meal(meal)).ingredients.single()
-            assertEquals(FoodBase.PIECE, saved.food.base)
+            // Judged after the change, on a base that is no longer the one of the draft.
+            assertTrue("$meal", meal.exceptionOrNull() is IllegalArgumentException)
+            assertEquals(emptyList<Any>() to emptyList<Any>(), store.mealRows())
         }
 
     @Test
