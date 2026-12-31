@@ -1,0 +1,109 @@
+package io.github.tbltgr.lowcalc.feature.meals
+
+import android.database.SQLException
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTextInput
+import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
+import org.junit.Test
+
+/** What each state of the list shows. */
+internal class MealsScreenTest : MealsRouteTest() {
+    @Test
+    fun theHeaderAndTheSearchFieldAreThere() {
+        show()
+
+        compose.onNodeWithText("Repas").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+        compose.onNodeWithText(SEARCH).assertIsDisplayed()
+    }
+
+    @Test
+    fun nothingIsSaidWhileTheMealsLoad() {
+        compose.setContent {
+            LowCalcTheme(darkTheme = false) { MealsScreen(MealsUiState(), {}, {}, {}, {}) }
+        }
+
+        compose.onNodeWithText(EMPTY).assertDoesNotExist()
+        compose.onNodeWithText("Aucun résultat", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Les repas n’ont pas pu être lus.").assertDoesNotExist()
+    }
+
+    @Test
+    fun withNoMealTheScreenSaysWhatToDo() {
+        show(FakeSavedMealRepository())
+
+        compose.onNodeWithText(EMPTY, substring = true).assertIsDisplayed()
+        compose
+            .onNodeWithText("Compose ton premier repas avec le bouton plus.", substring = true)
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun aSearchWithoutResultNamesWhatWasSearched() {
+        show()
+
+        compose.onNodeWithText(SEARCH).performTextInput("pizza")
+
+        compose.onNodeWithText("Aucun résultat pour «\u00A0pizza\u00A0»").assertIsDisplayed()
+        compose.onNodeWithText(EMPTY).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Effacer la recherche").performClick()
+        row("Porridge").assertIsDisplayed()
+    }
+
+    @Test
+    fun aFailedReadIsSaid() {
+        repository.readFailure = SQLException("damaged database")
+        show()
+
+        compose.onNodeWithText("Les repas n’ont pas pu être lus.").assertIsDisplayed()
+        compose.onNodeWithText(EMPTY).assertDoesNotExist()
+    }
+
+    @Test
+    fun aRowShowsItsTotals() {
+        show(FakeSavedMealRepository(meal(1, "Porridge", ingredient(energy = 1362.4, carbs = null))))
+
+        row("Porridge").assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.ContentDescription,
+                listOf(
+                    "Porridge, 1\u202F362\u00A0kcal, 10\u00A0g de protéines, glucides inconnus, " +
+                        "5\u00A0g de lipides",
+                ),
+            ),
+        )
+        compose.onNodeWithText("Porridge", useUnmergedTree = true).assertIsDisplayed()
+        listOf("1\u202F362\u00A0kcal", "10\u00A0g", "–\u00A0g", "5\u00A0g").forEach {
+            compose.onNodeWithText(it, useUnmergedTree = true).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun eachUnknownTotalIsReadAsUnknown() {
+        val unknown = ingredient(energy = null, protein = null, carbs = null, fat = null)
+        show(FakeSavedMealRepository(meal(1, "Porridge", unknown)))
+
+        compose
+            .onNodeWithContentDescription(
+                "Porridge, énergie inconnue, protéines inconnues, glucides inconnus, lipides inconnus",
+            ).assertIsDisplayed()
+    }
+
+    @Test
+    fun aNewSearchStartsAtTheTop() {
+        show(many())
+        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(15)
+
+        compose.onNodeWithText(SEARCH).performTextInput("Repas")
+        compose.waitForIdle()
+
+        row("Repas 10").assertIsDisplayed()
+    }
+}

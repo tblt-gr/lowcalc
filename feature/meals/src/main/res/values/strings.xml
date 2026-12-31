@@ -1,6 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="meals_title">Repas</string>
+    <string name="meals_search">Chercher un repas</string>
+    <string name="meals_search_clear">Effacer la recherche</string>
     <string name="meals_empty_title">Aucun repas</string>
-    <string name="meals_empty_message">Tes repas enregistrés seront ici.</string>
+    <string name="meals_empty_message">Compose ton premier repas avec le bouton plus.</string>
+    <string name="meals_no_result">Aucun résultat pour «\u00A0%1$s\u00A0»</string>
+    <string name="meals_unreadable">Les repas n’ont pas pu être lus.</string>
+    <string name="meals_operation_failed">L’opération n’a pas abouti. Réessaie.</string>
+
+    <string name="meals_archive">Archiver</string>
+    <string name="meals_archive_title">Archiver «\u00A0%1$s\u00A0»\u00A0?</string>
+    <string name="meals_archive_message">Il disparaît de tes repas. Les journées passées ne changent pas, et tu peux le restaurer depuis Réglages.</string>
+    <string name="meals_cancel">Annuler</string>
+    <string name="meals_archived">«\u00A0%1$s\u00A0» archivé</string>
+
+    <string name="meals_energy">%1$s\u00A0kcal</string>
+    <string name="meals_grams">%1$s\u00A0g</string>
+
+    <!-- A row as TalkBack reads it: name, energy, protein, carbs, fat. -->
+    <string name="meals_row_description">%1$s, %2$s, %3$s, %4$s, %5$s</string>
+    <string name="meals_protein">%1$s\u00A0g de protéines</string>
+    <string name="meals_carbs">%1$s\u00A0g de glucides</string>
+    <string name="meals_fat">%1$s\u00A0g de lipides</string>
+    <string name="meals_energy_unknown">énergie inconnue</string>
+    <string name="meals_protein_unknown">protéines inconnues</string>
+    <string name="meals_carbs_unknown">glucides inconnus</string>
+    <string name="meals_fat_unknown">lipides inconnus</string>
 </resources>
