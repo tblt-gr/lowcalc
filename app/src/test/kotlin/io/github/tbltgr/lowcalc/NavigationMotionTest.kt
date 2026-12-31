@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.navigation.NavHostController
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_QUALIFIERS
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_SDK
@@ -205,5 +206,44 @@ class NavigationWithoutMotionTest {
         }
 
         compose.onNodeWithText("Fiche 1").assertExists()
+    }
+}
+
+/** The same with animations slowed down, as a setting of the system allows. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [SCREENSHOT_SDK], qualifiers = SCREENSHOT_QUALIFIERS)
+class NavigationSlowMotionTest {
+    private object Slowed : MotionDurationScale {
+        override val scaleFactor = 3f
+    }
+
+    @get:Rule(order = 0)
+    val bareActivity = BareActivityRule()
+
+    @get:Rule(order = 1)
+    val compose = createAndroidComposeRule<ComponentActivity>(ComposeUiTestConfig(effectContext = Slowed))
+
+    private lateinit var navController: NavHostController
+
+    // Past the time of a double tap, with the tabs still fading out under the sub-screen.
+    @Test
+    fun aSwipeLateInAFadeStillChangesNoTab() {
+        compose.setContent { NavigationApp { navController = it } }
+        compose.leaveAMarkOnFoods()
+        compose.mainClock.autoAdvance = false
+        compose.open(navController)
+        compose.mainClock.advanceTimeBy(500)
+        compose.onNodeWithText("Touché 1").assertExists()
+
+        compose.onRoot().performTouchInput { swipeLeft(durationMillis = 48) }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(SCREEN_AT_REST_MILLIS)
+        compose.pressBack(compose.activity)
+        compose.waitForIdle()
+
+        compose.tab("Aliments").assertIsSelected()
+        compose.onNodeWithText("Touché 1").assertExists()
     }
 }

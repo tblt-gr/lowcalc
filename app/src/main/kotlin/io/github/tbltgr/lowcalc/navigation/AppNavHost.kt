@@ -1,5 +1,7 @@
 package io.github.tbltgr.lowcalc.navigation
 
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -23,6 +25,8 @@ import io.github.tbltgr.lowcalc.AppShell
 import io.github.tbltgr.lowcalc.Tab
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 
 /** The destination of the tabs: a tab finds on its entry what a sub-screen leaves for it. */
 internal const val TABS = "tabs"
@@ -50,7 +54,7 @@ internal fun AppNavHost(
     NavHost(
         navController = navController,
         startDestination = TABS,
-        modifier = modifier.ignoringTouches(navController, changingScreens(navController)),
+        modifier = modifier.ignoringTouches(navController, changingScreens(navController, fade)),
         enterTransition = { fadeIn(fade) },
         exitTransition = { fadeOut(fade) },
         predictivePopEnterTransition = { fadeIn(fade) },
@@ -72,19 +76,22 @@ internal fun NavHostController.open(route: String) {
     currentBackStackEntry?.savedStateHandle?.set(OPENED_AS, route)
 }
 
-/** Closes the sub-screen of [entry]. Nothing happens once it is closed, however often it asks. */
+/** Closes the sub-screen of [entry] if it is the current one: asked again, it does nothing. */
 internal fun NavHostController.close(entry: NavBackStackEntry) {
     if (currentBackStackEntry?.id == entry.id) popBackStack()
 }
 
 /**
  * Whether the screen has just changed, in any way. A screen on its way out is still drawn and would
- * act a second time, and the second tap of a double one would reach what comes under it: for the time
- * of a double tap, which covers the fade, a touch is meant for neither. Counted on the clock, as the
- * entries that the library reports as visible can stay two once all is still.
+ * act a second time, and the second tap of a double one would reach what comes under it: a touch is
+ * meant for neither until both a double tap and the fade are over. Timed here, as the entries that
+ * the library reports as visible can stay two once all is still.
  */
 @Composable
-private fun changingScreens(navController: NavHostController): () -> Boolean {
+private fun changingScreens(
+    navController: NavHostController,
+    fade: AnimationSpec<Float>,
+): () -> Boolean {
     val current =
         navController
             .currentBackStackEntryAsState()
@@ -95,7 +102,8 @@ private fun changingScreens(navController: NavHostController): () -> Boolean {
     LaunchedEffect(current) {
         if (settled != null) {
             settled = ""
-            delay(doubleTap)
+            // The fade may be slowed down by the system, or be instant.
+            joinAll(launch { delay(doubleTap) }, launch { animate(0f, 1f, animationSpec = fade) { _, _ -> } })
         }
         settled = current
     }
