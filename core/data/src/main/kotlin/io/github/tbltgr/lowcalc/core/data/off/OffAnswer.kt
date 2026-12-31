@@ -35,7 +35,7 @@ private val json = Json { ignoreUnknownKeys = true }
  * nothing but itself.
  */
 @Serializable
-internal data class OffAnswer(
+internal class OffAnswer(
     val code: JsonElement? = null,
     val status: JsonElement? = null,
     val product: OffProduct? = null,
@@ -63,7 +63,7 @@ internal data class OffAnswer(
 }
 
 @Serializable
-internal data class OffProduct(
+internal class OffProduct(
     @SerialName("product_name") val name: JsonElement? = null,
     @SerialName("product_name_fr") val frenchName: JsonElement? = null,
     @SerialName("product_quantity_unit") val quantityUnit: JsonElement? = null,

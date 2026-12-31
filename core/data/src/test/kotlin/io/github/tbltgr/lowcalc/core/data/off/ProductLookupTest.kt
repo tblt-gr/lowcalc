@@ -10,7 +10,9 @@ import mockwebserver3.MockResponse
 import mockwebserver3.RecordedRequest
 import mockwebserver3.SocketEffect
 import okhttp3.OkHttpClient
+import okio.Buffer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,6 +24,8 @@ import java.net.Socket
 import java.net.SocketAddress
 import java.net.SocketException
 import java.net.UnknownHostException
+import java.util.concurrent.CountDownLatch
+import java.util.zip.GZIPOutputStream
 import javax.net.SocketFactory
 
 /** What the user gets when the product cannot be read. */
@@ -115,6 +119,26 @@ class ProductLookupTest {
             )
 
             val result = off.catalog().lookUp(BARCODE)
+
+            assertEquals(ProductLookup.TimedOut, result)
+            assertEquals(10_000, currentTime)
+        }
+
+    @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun aNameThatIsStillBeingResolvedAfterTenSecondsIsATimeout() =
+        runTest {
+            val never = CountDownLatch(1)
+            val stuck =
+                testClient()
+                    .newBuilder()
+                    .dns {
+                        never.await()
+                        throw UnknownHostException(it)
+                    }.build()
+
+            val result = off.catalog(stuck).lookUp(BARCODE)
+            never.countDown()
 
             assertEquals(ProductLookup.TimedOut, result)
             assertEquals(10_000, currentTime)
@@ -236,5 +260,16 @@ class ProductLookupTest {
         val padding = "a".repeat(1 shl 20)
 
         assertEquals(ProductLookup.InvalidResponse, off.lookUp(answer(""""product_name":"$padding"""")))
+    }
+
+    @Test
+    fun theBoundIsOnTheAnswerOnceDecompressed() {
+        val compressed = Buffer()
+        val large = answer(""""product_name":"${"a".repeat(1 shl 20)}"""")
+        GZIPOutputStream(compressed.outputStream()).use { it.write(large.toByteArray()) }
+        assertTrue("${compressed.size}", compressed.size < 10_000)
+        val response = MockResponse.Builder().addHeader("Content-Encoding", "gzip").body(compressed)
+
+        assertEquals(ProductLookup.InvalidResponse, lookUp(response))
     }
 }

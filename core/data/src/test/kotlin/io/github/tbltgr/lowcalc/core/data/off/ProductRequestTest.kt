@@ -1,6 +1,7 @@
 package io.github.tbltgr.lowcalc.core.data.off
 
 import io.github.tbltgr.lowcalc.core.data.di.userAgent
+import io.github.tbltgr.lowcalc.core.domain.scan.ProductLookup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -88,7 +89,9 @@ class ProductRequestTest {
                 .build(),
         )
 
-        assertEquals("Flocons d’essai", off.found(fixture("not-found.json")).name)
+        val result = runBlocking { off.catalog().lookUp(BARCODE) }
+
+        assertEquals("Flocons d’essai", (result as ProductLookup.Found).product.name)
     }
 
     @Test

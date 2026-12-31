@@ -26,8 +26,13 @@ class InstalledPackageTest {
 
     @Test
     fun noOtherPermissionIsRequested() {
-        // AndroidX declares and requests this one, to keep receivers registered in code private.
-        val expected = listOf("${application.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
+        // INTERNET is for the product lookup. AndroidX declares and requests the other one, to keep
+        // receivers registered in code private.
+        val expected =
+            listOf(
+                "android.permission.INTERNET",
+                "${application.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+            )
 
         val requested = installed(PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty()
 
