@@ -35,6 +35,9 @@ fun FoodBase.limitFor(nutrient: Nutrient): Double =
         FoodBase.PIECE -> PIECE_LIMIT
     }
 
+/** Whether [code] can be the barcode of a food: 8 to 14 digits. */
+fun isBarcode(code: String): Boolean = BARCODE.matches(code)
+
 /** Everything that keeps this draft from being saved as typed, all at once. */
 fun FoodDraft.problems(): Set<FoodProblem> =
     buildSet {
@@ -51,5 +54,5 @@ fun FoodDraft.problems(): Set<FoodProblem> =
         if (sugar != null && freeSugar != null && freeSugar.isAbove(sugar)) {
             add(FoodProblem.FreeSugarAboveSugar)
         }
-        if (barcode != null && !BARCODE.matches(barcode)) add(FoodProblem.InvalidBarcode)
+        if (barcode != null && !isBarcode(barcode)) add(FoodProblem.InvalidBarcode)
     }

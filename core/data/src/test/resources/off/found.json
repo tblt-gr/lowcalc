@@ -1,0 +1,33 @@
+{
+  "code": "9520000000004",
+  "product": {
+    "code": "9520000000004",
+    "nutriments": {
+      "carbohydrates": 56.5,
+      "carbohydrates_100g": 56.5,
+      "carbohydrates_serving": 28.2,
+      "carbohydrates_unit": "g",
+      "energy-kcal": 372,
+      "energy-kcal_100g": 372,
+      "energy-kj_100g": 1556,
+      "energy_100g": 1556,
+      "fat_100g": 7.1,
+      "fiber_100g": "9,5",
+      "proteins_100g": "13.4",
+      "salt_100g": 2.5e-2,
+      "saturated-fat_100g": 1.3,
+      "sodium_100g": 0.01,
+      "sugars_100g": 1.2
+    },
+    "nutriments_estimated": { "fiber_100g": 3, "sugars_100g": 4 },
+    "nutrition_data": "on",
+    "nutrition_data_per": "100g",
+    "nutrition_data_prepared_per": "100g",
+    "product_name": "Test flakes",
+    "product_name_fr": " Flocons d’essai ",
+    "product_quantity_unit": "g",
+    "quantity": "375 g"
+  },
+  "status": 1,
+  "status_verbose": "product found"
+}

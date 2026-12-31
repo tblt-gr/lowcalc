@@ -1,5 +1,6 @@
 plugins {
     id("lowcalc.android.library")
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.room3)
@@ -21,13 +22,16 @@ android {
 dependencies {
     implementation(project(":core:domain"))
     implementation(libs.hilt.android)
+    implementation(libs.okhttp)
     implementation(libs.room3.runtime)
+    implementation(libs.serialization.json)
     implementation(libs.sqlite.bundled)
     ksp(libs.hilt.compiler)
     ksp(libs.room3.compiler)
 
     testImplementation(libs.coroutines.test)
     testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.robolectric)
     testImplementation(libs.room3.testing)
     // The native SQLite of the host: the Android artifact only has those of the phones.
