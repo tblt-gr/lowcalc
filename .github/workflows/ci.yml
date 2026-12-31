@@ -59,7 +59,25 @@ jobs:
             /home/runner/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/*.versions.toml', 'build-logic/**/*.kt') }}
           restore-keys: ${{ github.event_name == 'pull_request' && format('gradle-{0}-', runner.os) || '' }}
+      - name: List the dependency files restored
+        run: find /home/runner/.gradle/caches/modules-2/files-2.1 /home/runner/.gradle/wrapper/dists /home/runner/.m2/repository -type f 2>/dev/null | sort > "$RUNNER_TEMP/before" || true
       - run: sh scripts/check.sh static
+      - name: Count the downloads of the normal run
+        if: always()
+        run: |
+          find /home/runner/.gradle/caches/modules-2/files-2.1 /home/runner/.gradle/wrapper/dists /home/runner/.m2/repository -type f 2>/dev/null | sort > "$RUNNER_TEMP/after" || true
+          comm -13 "$RUNNER_TEMP/before" "$RUNNER_TEMP/after" > "$RUNNER_TEMP/new"
+          echo "NORMAL RUN: files restored $(wc -l < "$RUNNER_TEMP/before"), downloaded $(wc -l < "$RUNNER_TEMP/new")"
+          cat "$RUNNER_TEMP/new"
+      - name: Run again, offline, every task executed
+        run: ./gradlew --offline --no-build-cache --rerun-tasks spotlessCheck check -x test -x verifyRoborazziDebug
+      - name: Count the downloads after the offline run
+        if: always()
+        run: |
+          find /home/runner/.gradle/caches/modules-2/files-2.1 /home/runner/.gradle/wrapper/dists /home/runner/.m2/repository -type f 2>/dev/null | sort > "$RUNNER_TEMP/after" || true
+          comm -13 "$RUNNER_TEMP/before" "$RUNNER_TEMP/after" > "$RUNNER_TEMP/new"
+          echo "OFFLINE RERUN: files restored $(wc -l < "$RUNNER_TEMP/before"), downloaded $(wc -l < "$RUNNER_TEMP/new")"
+          cat "$RUNNER_TEMP/new"
 
   tests:
     runs-on: ubuntu-26.04
@@ -81,7 +99,25 @@ jobs:
           path: /home/runner/.m2/repository/org/robolectric
           key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', 'build-logic/**/*.kt') }}
           restore-keys: ${{ github.event_name == 'pull_request' && format('robolectric-{0}-', runner.os) || '' }}
+      - name: List the dependency files restored
+        run: find /home/runner/.gradle/caches/modules-2/files-2.1 /home/runner/.gradle/wrapper/dists /home/runner/.m2/repository -type f 2>/dev/null | sort > "$RUNNER_TEMP/before" || true
       - run: sh scripts/check.sh tests
+      - name: Count the downloads of the normal run
+        if: always()
+        run: |
+          find /home/runner/.gradle/caches/modules-2/files-2.1 /home/runner/.gradle/wrapper/dists /home/runner/.m2/repository -type f 2>/dev/null | sort > "$RUNNER_TEMP/after" || true
+          comm -13 "$RUNNER_TEMP/before" "$RUNNER_TEMP/after" > "$RUNNER_TEMP/new"
+          echo "NORMAL RUN: files restored $(wc -l < "$RUNNER_TEMP/before"), downloaded $(wc -l < "$RUNNER_TEMP/new")"
+          cat "$RUNNER_TEMP/new"
+      - name: Run again, offline, every task executed
+        run: ./gradlew --offline --no-build-cache --rerun-tasks test verifyRoborazziDebug
+      - name: Count the downloads after the offline run
+        if: always()
+        run: |
+          find /home/runner/.gradle/caches/modules-2/files-2.1 /home/runner/.gradle/wrapper/dists /home/runner/.m2/repository -type f 2>/dev/null | sort > "$RUNNER_TEMP/after" || true
+          comm -13 "$RUNNER_TEMP/before" "$RUNNER_TEMP/after" > "$RUNNER_TEMP/new"
+          echo "OFFLINE RERUN: files restored $(wc -l < "$RUNNER_TEMP/before"), downloaded $(wc -l < "$RUNNER_TEMP/new")"
+          cat "$RUNNER_TEMP/new"
       # The screenshots that differ, side by side with their reference.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
@@ -126,13 +162,70 @@ jobs:
       # Restores only: the tests job alone saves.
       - *setup-gradle
       - *restore-gradle
+      - name: List the dependency files restored
+        run: find /home/runner/.gradle/caches/modules-2/files-2.1 /home/runner/.gradle/wrapper/dists /home/runner/.m2/repository -type f 2>/dev/null | sort > "$RUNNER_TEMP/before" || true
       - run: ./gradlew :app:assembleDebug
+      - name: Count the downloads of the normal run
+        if: always()
+        run: |
+          find /home/runner/.gradle/caches/modules-2/files-2.1 /home/runner/.gradle/wrapper/dists /home/runner/.m2/repository -type f 2>/dev/null | sort > "$RUNNER_TEMP/after" || true
+          comm -13 "$RUNNER_TEMP/before" "$RUNNER_TEMP/after" > "$RUNNER_TEMP/new"
+          echo "NORMAL RUN: files restored $(wc -l < "$RUNNER_TEMP/before"), downloaded $(wc -l < "$RUNNER_TEMP/new")"
+          cat "$RUNNER_TEMP/new"
+      - name: Run again, offline, every task executed
+        run: ./gradlew --offline --no-build-cache --rerun-tasks :app:assembleDebug
+      - name: Count the downloads after the offline run
+        if: always()
+        run: |
+          find /home/runner/.gradle/caches/modules-2/files-2.1 /home/runner/.gradle/wrapper/dists /home/runner/.m2/repository -type f 2>/dev/null | sort > "$RUNNER_TEMP/after" || true
+          comm -13 "$RUNNER_TEMP/before" "$RUNNER_TEMP/after" > "$RUNNER_TEMP/new"
+          echo "OFFLINE RERUN: files restored $(wc -l < "$RUNNER_TEMP/before"), downloaded $(wc -l < "$RUNNER_TEMP/new")"
+          cat "$RUNNER_TEMP/new"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lowcalc-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
           if-no-files-found: error
+
+  fresh-entry:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - *setup-gradle
+      - name: Fill an empty cache as the tests job does before saving
+        run: |
+          du -sh /home/runner/.gradle 2>/dev/null || echo 'no Gradle home yet'
+          sh scripts/check.sh tests
+          ./gradlew spotlessCheck check :app:assembleDebug
+          ./gradlew --stop
+      - name: Size of the entry, compressed as actions/cache does
+        run: |
+          du -sh /home/runner/.gradle/caches /home/runner/.gradle/wrapper
+          bytes=$(tar -cf - -C /home/runner/.gradle caches wrapper | zstd -T0 --long=30 -c | wc -c)
+          echo "ENTRY FROM EMPTY: $bytes bytes, $((bytes / 1048576)) MiB"
+      - name: List the dependency files of the entry
+        run: find /home/runner/.gradle/caches/modules-2/files-2.1 /home/runner/.gradle/wrapper/dists /home/runner/.m2/repository -type f 2>/dev/null | sort > "$RUNNER_TEMP/before" || true
+      - name: What check needs is there, offline and with every task executed
+        run: ./gradlew --offline --no-build-cache --rerun-tasks spotlessCheck check -x test -x verifyRoborazziDebug
+      - name: What tests needs is there
+        run: ./gradlew --offline --no-build-cache --rerun-tasks test verifyRoborazziDebug
+      - name: What build needs is there
+        run: ./gradlew --offline --no-build-cache --rerun-tasks :app:assembleDebug
+      - name: Count the downloads of the three offline runs
+        if: always()
+        run: |
+          find /home/runner/.gradle/caches/modules-2/files-2.1 /home/runner/.gradle/wrapper/dists /home/runner/.m2/repository -type f 2>/dev/null | sort > "$RUNNER_TEMP/after" || true
+          comm -13 "$RUNNER_TEMP/before" "$RUNNER_TEMP/after" > "$RUNNER_TEMP/new"
+          echo "NEW ENTRY: files restored $(wc -l < "$RUNNER_TEMP/before"), downloaded $(wc -l < "$RUNNER_TEMP/new")"
+          cat "$RUNNER_TEMP/new"
 
   secrets:
     runs-on: ubuntu-26.04
@@ -193,7 +286,7 @@ jobs:
   ci-gate:
     name: CI gate
     if: always()
-    needs: [pr-title, check, tests, build, secrets, dependencies]
+    needs: [pr-title, check, tests, build, secrets, dependencies, fresh-entry]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
