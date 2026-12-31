@@ -93,7 +93,7 @@ internal fun parseAnswer(body: String): OffAnswer? =
         null
     }
 
-/** A text or a number as written, null for an object or an array. */
+/** A text, a number, a boolean or "null" as written. Null for an object, an array or no field. */
 private fun JsonElement?.content(): String? = (this as? JsonPrimitive)?.content
 
 /** A JSON string only. */

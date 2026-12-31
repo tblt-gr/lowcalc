@@ -9,6 +9,7 @@ import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.RecordedRequest
 import mockwebserver3.SocketEffect
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okio.Buffer
 import org.junit.Assert.assertEquals
@@ -17,9 +18,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.io.DataInputStream
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.NoRouteToHostException
+import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketAddress
 import java.net.SocketException
@@ -27,6 +30,7 @@ import java.net.UnknownHostException
 import java.util.concurrent.CountDownLatch
 import java.util.zip.GZIPOutputStream
 import javax.net.SocketFactory
+import kotlin.concurrent.thread
 
 /** What the user gets when the product cannot be read. */
 @RunWith(RobolectricTestRunner::class)
@@ -176,18 +180,31 @@ class ProductLookupTest {
         assertEquals(ProductLookup.Offline, runBlocking { catalog.lookUp(BARCODE) })
     }
 
+    /** Answers the first message of a TLS handshake with a fatal alert, "handshake_failure". */
+    private fun refuseHandshake(server: ServerSocket) =
+        thread {
+            server.accept().use { socket ->
+                val input = DataInputStream(socket.getInputStream())
+                // The record header: a type, a version, then the length of what must be read before closing.
+                input.readFully(ByteArray(3))
+                input.readFully(ByteArray(input.readUnsignedShort()))
+                socket.getOutputStream().write(byteArrayOf(0x15, 0x03, 0x03, 0x00, 0x02, 0x02, 0x28))
+                socket.shutdownOutput()
+                // Read on until the client closes, so that closing first does not reset the connection.
+                val _ = input.readBytes()
+            }
+        }
+
     @Test
     fun aSecureConnectionThatCannotBeMadeIsUnavailable() {
-        // The client of the app speaks TLS, which the mock server does not.
-        val https =
-            off.web
-                .url("/")
-                .newBuilder()
-                .scheme("https")
-                .build()
-        val catalog = OpenFoodFactsCatalog(openFoodFactsClient(), USER_AGENT, https)
+        ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { server ->
+            val refusing = refuseHandshake(server)
+            val url = "https://localhost:${server.localPort}/".toHttpUrl()
+            val catalog = OpenFoodFactsCatalog(openFoodFactsClient(), USER_AGENT, url)
 
-        assertEquals(ProductLookup.Unavailable, runBlocking { catalog.lookUp(BARCODE) })
+            assertEquals(ProductLookup.Unavailable, runBlocking { catalog.lookUp(BARCODE) })
+            refusing.join()
+        }
     }
 
     @Test
