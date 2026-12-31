@@ -38,7 +38,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 private const val DAY = "Le suivi de la journée arrive bientôt."
-private const val MEALS = "Tes repas enregistrés seront ici."
+private const val MEALS = "Aucun repas"
 private const val FOODS = "Ajoute ton premier aliment avec le bouton plus."
 
 @RunWith(RobolectricTestRunner::class)
@@ -92,7 +92,7 @@ class LowCalcAppTest {
         show()
 
         compose.tab("Repas").performClick()
-        compose.onNodeWithText(MEALS).assertIsDisplayed()
+        compose.onNodeWithText(MEALS, substring = true).assertIsDisplayed()
         swipeLeft()
 
         compose.onNodeWithText(FOODS).assertIsDisplayed()

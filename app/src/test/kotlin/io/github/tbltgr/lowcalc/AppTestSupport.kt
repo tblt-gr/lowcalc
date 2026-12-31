@@ -21,6 +21,8 @@ import io.github.tbltgr.lowcalc.core.domain.settings.ProfileRepository
 import io.github.tbltgr.lowcalc.core.domain.settings.ThemeMode
 import io.github.tbltgr.lowcalc.feature.foods.FoodsRoute
 import io.github.tbltgr.lowcalc.feature.foods.FoodsViewModel
+import io.github.tbltgr.lowcalc.feature.meals.MealsRoute
+import io.github.tbltgr.lowcalc.feature.meals.MealsViewModel
 import io.github.tbltgr.lowcalc.feature.settings.SettingsRoute
 import io.github.tbltgr.lowcalc.feature.settings.SettingsViewModel
 import kotlinx.coroutines.flow.Flow
@@ -87,11 +89,12 @@ internal class FakeFoodRepository(
     ): SaveFoodResult = error("Not used yet")
 }
 
-/** The pages of the app, with the foods and the settings backed by a fake. */
+/** The pages of the app, with the foods and the settings backed by a fake, and no saved meal. */
 internal fun fakedPages(
     settings: SettingsViewModel,
     versionName: String = TEST_VERSION,
     foods: FoodsViewModel = FoodsViewModel(FakeFoodRepository(), SavedStateHandle()),
+    meals: MealsViewModel = MealsViewModel(FakeSavedMealRepository(), SavedStateHandle()),
 ): @Composable (
     Tab,
 ) -> Unit =
@@ -99,6 +102,7 @@ internal fun fakedPages(
         TabPage(
             tab = tab,
             navController = rememberNavController(),
+            meals = { MealsRoute(viewModel = meals) },
             foods = { FoodsRoute(viewModel = foods) },
             settings = { SettingsRoute(versionName = versionName, viewModel = settings) },
         )

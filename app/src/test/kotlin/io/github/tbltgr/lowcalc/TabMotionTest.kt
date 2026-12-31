@@ -4,6 +4,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.animation.core.TargetBasedAnimation
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.hasText
@@ -52,7 +55,7 @@ class TabMotionTest {
         compose.tab("Repas").performClick()
         repeat(3) { compose.mainClock.advanceTimeByFrame() }
 
-        val page = compose.onNodeWithText("Tes repas enregistrés seront ici.", substring = true)
+        val page = compose.onNodeWithText("Aucun repas", substring = true)
         assertEquals(0f, page.fetchSemanticsNode().boundsInRoot.left, 1f)
     }
 }
@@ -74,7 +77,8 @@ class TabDurationTest {
         compose.setContent {
             LowCalcTheme(darkTheme = false) {
                 motion = LowCalcTheme.motion
-                AppShell(page = pages)
+                // A page to follow from its first frame: the meals come one frame after theirs.
+                AppShell { tab -> if (tab == Tab.MEALS) Text(FOLLOWED, Modifier.fillMaxWidth()) else pages(tab) }
             }
         }
         val width =
@@ -83,7 +87,7 @@ class TabDurationTest {
                 .fetchSemanticsNode()
                 .size.width
                 .toFloat()
-        val message = hasText("Tes repas enregistrés seront ici.", substring = true)
+        val message = hasText(FOLLOWED)
         compose.mainClock.autoAdvance = false
 
         compose.tab("Repas").performClick()
@@ -114,6 +118,7 @@ class TabDurationTest {
     }
 
     private companion object {
+        const val FOLLOWED = "Page suivie"
         const val FRAMES = 30
         const val FRAME_NANOS = 16_000_000L
 
