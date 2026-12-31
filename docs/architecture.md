@@ -25,7 +25,7 @@ A feature never depends on another feature or on `core/data`. Where one screen o
 - One immutable state object per screen, exposed as a Kotlin flow. Events go back as function calls.
 - All nutrition calculation comes from `core/domain`, never from a composable or a `ViewModel`.
 - The four tabs, a `HorizontalPager` and its bottom bar, are one `navigation-compose` destination. A sub-screen is another one above them, without the bar, with a string route that starts with the name of its tab (`foods/`). It keeps clear of the system bars itself.
-- Routes are declared in [app/.../navigation](../app/src/main/kotlin/io/github/tbltgr/lowcalc/navigation), one file per tab. A sub-screen is opened with `NavHostController.open(route)`, which stacks the same route once, and closed with `NavHostController.close(entry)`, which closes it once. For the time of a double tap after a screen changes, no screen takes a touch. Features take lambdas and do not know the library.
+- Routes are declared in [app/.../navigation](../app/src/main/kotlin/io/github/tbltgr/lowcalc/navigation), one file per tab, each destination with `NavGraphBuilder.screen(navController, route, arguments)`: its screen takes touches only while it is the current one. A sub-screen is opened with `NavHostController.open(route)`, which stacks the same route once, and closed with `NavHostController.close(entry)`, which closes it once. After a screen changes, touches are ignored for a double tap or the fade, whichever is longer. Features take lambdas and do not know the library.
 
 Code conventions are in [CONTRIBUTING.md](../CONTRIBUTING.md#kotlin-and-compose).
 
