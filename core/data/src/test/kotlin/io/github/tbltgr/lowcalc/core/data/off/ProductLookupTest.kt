@@ -9,7 +9,7 @@ import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.RecordedRequest
 import mockwebserver3.SocketEffect
-import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okio.Buffer
 import org.junit.Assert.assertEquals
@@ -199,7 +199,14 @@ class ProductLookupTest {
     fun aSecureConnectionThatCannotBeMadeIsUnavailable() {
         ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { server ->
             val refusing = refuseHandshake(server)
-            val url = "https://localhost:${server.localPort}/".toHttpUrl()
+            // The address, not "localhost", which may resolve first to one where nothing listens.
+            val url =
+                HttpUrl
+                    .Builder()
+                    .scheme("https")
+                    .host(checkNotNull(server.inetAddress.hostAddress))
+                    .port(server.localPort)
+                    .build()
             val catalog = OpenFoodFactsCatalog(openFoodFactsClient(), USER_AGENT, url)
 
             assertEquals(ProductLookup.Unavailable, runBlocking { catalog.lookUp(BARCODE) })
