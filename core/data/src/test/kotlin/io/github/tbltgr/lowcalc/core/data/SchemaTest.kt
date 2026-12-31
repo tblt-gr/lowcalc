@@ -13,6 +13,7 @@ import io.github.tbltgr.lowcalc.core.domain.settings.ThemeMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -94,7 +95,7 @@ class SchemaTest {
                 close()
             }
 
-            // Also checks the migrated tables against the exported schema of version 2.
+            // Checks columns and indices against the exported schema of version 2, not all of their SQL.
             val migrated = helper.runMigrationsAndValidate(2, listOf(MIGRATION_1_2))
 
             assertEquals(listOf("1", "80.0", "0.2", "0.15", "1.4", "DARK"), migrated.row("SELECT * FROM profile"))
@@ -102,6 +103,32 @@ class SchemaTest {
             assertEquals(listOf("0"), migrated.row("SELECT COUNT(*) FROM food"))
             migrated.close()
         }
+
+    // Room's validation misses parts of a table, AUTOINCREMENT for one.
+    @Test
+    fun aMigratedDatabaseHasTheTablesAndIndicesOfANewOne() =
+        runTest {
+            helper.createDatabase(1).close()
+            val migrated = sqlOfTheOpenedDatabase()
+            assertTrue(context.deleteDatabase(file.name))
+
+            assertEquals(sqlOfTheOpenedDatabase(), migrated)
+        }
+
+    /** The SQL of every table and index, once the app has opened the database. */
+    private suspend fun sqlOfTheOpenedDatabase(): Map<String, String?> {
+        val database = DataModule.database(context)
+        val sql =
+            database.useReaderConnection { connection ->
+                connection.usePrepared("SELECT name, sql FROM sqlite_master") {
+                    buildMap {
+                        while (it.step()) put(it.getText(0), if (it.isNull(1)) null else it.getText(1))
+                    }
+                }
+            }
+        database.close()
+        return sql
+    }
 
     private fun SQLiteConnection.row(sql: String): List<String> =
         prepare(sql).use { statement ->
