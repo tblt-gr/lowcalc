@@ -17,20 +17,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
-import io.github.tbltgr.lowcalc.feature.day.DayScreen
-import io.github.tbltgr.lowcalc.feature.foods.FoodsScreen
-import io.github.tbltgr.lowcalc.feature.meals.MealsScreen
-import io.github.tbltgr.lowcalc.feature.settings.SettingsRoute
+import io.github.tbltgr.lowcalc.navigation.AppNavHost
+import io.github.tbltgr.lowcalc.navigation.DayTab
+import io.github.tbltgr.lowcalc.navigation.FoodsTab
+import io.github.tbltgr.lowcalc.navigation.MealsTab
+import io.github.tbltgr.lowcalc.navigation.SettingsTab
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
-/** The four tabs of the app, inside [LowCalcTheme]. */
+/** The whole app, inside [LowCalcTheme]. */
 @Composable
 fun LowCalcApp(modifier: Modifier = Modifier) {
-    AppShell(modifier) { tab ->
-        TabPage(tab) { SettingsRoute(versionName = BuildConfig.VERSION_NAME) }
-    }
+    val navController = rememberNavController()
+    AppNavHost(navController, modifier) { tab -> TabPage(tab, navController) }
 }
 
 /** The pager and its bottom bar, whatever the pages hold. */
@@ -79,15 +81,20 @@ internal fun AppShell(
     }
 }
 
+/** The page of [tab]. Each tab has a slot, so that a test can replace any page. */
 @Composable
 internal fun TabPage(
     tab: Tab,
-    settings: @Composable () -> Unit,
+    navController: NavHostController,
+    day: @Composable () -> Unit = { DayTab(navController) },
+    meals: @Composable () -> Unit = { MealsTab(navController) },
+    foods: @Composable () -> Unit = { FoodsTab(navController) },
+    settings: @Composable () -> Unit = { SettingsTab(navController, BuildConfig.VERSION_NAME) },
 ) {
     when (tab) {
-        Tab.DAY -> DayScreen()
-        Tab.MEALS -> MealsScreen()
-        Tab.FOODS -> FoodsScreen()
+        Tab.DAY -> day()
+        Tab.MEALS -> meals()
+        Tab.FOODS -> foods()
         Tab.SETTINGS -> settings()
     }
 }
