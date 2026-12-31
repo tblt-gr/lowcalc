@@ -1,6 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="foods_title">Aliments</string>
+    <string name="foods_search">Chercher un aliment</string>
+    <string name="foods_search_clear">Effacer la recherche</string>
+    <string name="foods_values_caption">Valeurs pour 100\u00A0g, sauf mention</string>
+
+    <string name="foods_energy">%1$s\u00A0kcal</string>
+    <string name="foods_grams">%1$s\u00A0g</string>
+    <string name="foods_base_millilitres">pour 100\u00A0ml</string>
+    <string name="foods_base_piece">pour 1\u00A0pièce</string>
+    <string name="foods_incomplete">À compléter</string>
+
+    <!-- What TalkBack reads in place of the figures and their icons. -->
+    <plurals name="foods_spoken_energy">
+        <item quantity="one">%1$s kilocalorie</item>
+        <item quantity="other">%1$s kilocalories</item>
+    </plurals>
+    <plurals name="foods_spoken_protein">
+        <item quantity="one">%1$s gramme de protéines</item>
+        <item quantity="other">%1$s grammes de protéines</item>
+    </plurals>
+    <plurals name="foods_spoken_carbs">
+        <item quantity="one">%1$s gramme de glucides</item>
+        <item quantity="other">%1$s grammes de glucides</item>
+    </plurals>
+    <plurals name="foods_spoken_fat">
+        <item quantity="one">%1$s gramme de lipides</item>
+        <item quantity="other">%1$s grammes de lipides</item>
+    </plurals>
+    <string name="foods_unknown_energy">énergie inconnue</string>
+    <string name="foods_unknown_protein">protéines inconnues</string>
+    <string name="foods_unknown_carbs">glucides inconnus</string>
+    <string name="foods_unknown_fat">lipides inconnus</string>
+
+    <string name="foods_archive">Archiver</string>
+    <string name="foods_archive_title">Archiver «\u00A0%1$s\u00A0»\u00A0?</string>
+    <string name="foods_archive_message">Il disparaît de tes aliments. Tes repas et les journées passées ne changent pas, et tu peux le restaurer depuis Réglages.</string>
+    <string name="foods_cancel">Annuler</string>
+    <string name="foods_archived">«\u00A0%1$s\u00A0» archivé</string>
+
     <string name="foods_empty_title">Aucun aliment</string>
-    <string name="foods_empty_message">Tes aliments seront ici.</string>
+    <string name="foods_empty_message">Ajoute ton premier aliment avec le bouton plus.</string>
+    <string name="foods_no_result">Aucun résultat pour «\u00A0%1$s\u00A0»</string>
+    <string name="foods_unreadable">Les aliments n’ont pas pu être lus.</string>
+    <string name="foods_operation_failed">L’opération n’a pas abouti. Réessaie.</string>
 </resources>
