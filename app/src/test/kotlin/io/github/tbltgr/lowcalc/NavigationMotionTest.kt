@@ -22,9 +22,11 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-// The long duration of the theme, and a few frames on each side of it.
-private const val BEFORE_THE_END = 190L
-private const val AFTER_THE_END = 90L
+// Frames go by between the request and the start of the fade. Then, past the medium duration of the
+// theme but short of the long one, and past the long one.
+private const val FRAMES_BEFORE_THE_FADE = 3
+private const val BEFORE_THE_END = 215L
+private const val AFTER_THE_END = 48L
 
 private fun backEvent(progress: Float) = BackEventCompat(progress * 100, 500f, progress, BackEventCompat.EDGE_LEFT)
 
@@ -79,6 +81,7 @@ class NavigationMotionTest {
     private fun subScreenBounds() = compose.onNodeWithText(SUB_TEXT).fetchSemanticsNode().boundsInRoot
 
     private fun assertTakesTheLongDuration(sub: Boolean) {
+        repeat(FRAMES_BEFORE_THE_FADE) { compose.mainClock.advanceTimeByFrame() }
         compose.mainClock.advanceTimeBy(BEFORE_THE_END)
         assertBothShown()
         compose.mainClock.advanceTimeBy(AFTER_THE_END)
