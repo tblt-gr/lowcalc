@@ -29,13 +29,20 @@ interface FoodRepository {
 
     suspend fun isBaseLocked(id: Long): Boolean
 
-    /** A null [id] creates the food. */
+    /**
+     * A null [id] creates the food.
+     *
+     * Throws, and writes nothing, when [draft] has a [FoodProblem] other than a missing value, or when [id] is
+     * that of no food.
+     */
     suspend fun save(
         id: Long?,
         draft: FoodDraft,
     ): SaveFoodResult
 
+    /** Throws, and writes nothing, when [id] is that of no food. */
     suspend fun archive(id: Long)
 
+    /** Throws, and writes nothing, when [id] is that of no food. */
     suspend fun restore(id: Long)
 }
