@@ -5,6 +5,10 @@ import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrients
 import io.github.tbltgr.lowcalc.core.domain.scan.ProductLookup
 import io.github.tbltgr.lowcalc.core.domain.scan.ScannedProduct
+import kotlinx.coroutines.runBlocking
+import mockwebserver3.Dispatcher
+import mockwebserver3.MockResponse
+import mockwebserver3.RecordedRequest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -77,6 +81,46 @@ class ProductReadingTest {
         assertEquals(FoodBase.G100, base(""""product_quantity_unit":"g""""))
         assertEquals(FoodBase.G100, base(""""product_quantity_unit":{"unit":"ml"}"""))
         assertEquals(FoodBase.G100, base(""""product_quantity_unit":null"""))
+    }
+
+    /** As the service does, the unit is given only when the quantity is asked for too. */
+    @Test
+    fun aDrinkIsReadPerHundredMillilitres() {
+        off.web.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    val drink = fixture("drink.json")
+                    val asked =
+                        "quantity" in
+                            request.url
+                                .queryParameter("fields")
+                                .orEmpty()
+                                .split(',')
+                    val unit = """"product_quantity_unit": "ml","""
+                    return MockResponse(body = if (asked) drink else drink.replace(unit, ""))
+                }
+            }
+
+        val result = runBlocking { off.catalog().lookUp(BARCODE) }
+
+        assertEquals(FoodBase.ML100, (result as ProductLookup.Found).product.base)
+    }
+
+    @Test
+    fun aProductWithoutAUnitIsPerHundredGrams() {
+        val product = off.found(fixture("no-unit.json"))
+
+        assertEquals(FoodBase.G100, product.base)
+        assertEquals("Test spread", product.name)
+    }
+
+    @Test
+    fun aNameKeepsOnlyWhatCanBeSeen() {
+        // The escapes are those of JSON: the answer holds the characters themselves.
+        assertEquals("Essai lait", name(""""product_name":"\u200BEssai\r\nlait\u202E""""))
+        assertEquals("Trial", name(""""product_name":"Trial","product_name_fr":"\u200B\u202E""""))
+        assertEquals(null, name(""""product_name":"\u0000\u2066""""))
+        assertEquals("a".repeat(200), name(""""product_name":"${"a".repeat(300)}""""))
     }
 
     @Test

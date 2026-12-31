@@ -1,14 +1,15 @@
 package io.github.tbltgr.lowcalc.core.data.off
 
+import io.github.tbltgr.lowcalc.core.domain.food.isBarcode
 import io.github.tbltgr.lowcalc.core.domain.scan.ProductCatalog
 import io.github.tbltgr.lowcalc.core.domain.scan.ProductLookup
-import io.github.tbltgr.lowcalc.core.domain.food.isBarcode
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.ConnectionPool
 import okhttp3.ConnectionSpec
+import okhttp3.Dispatcher
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
@@ -17,8 +18,10 @@ import okhttp3.Response
 import okhttp3.ResponseBody
 import java.io.IOException
 import java.io.InterruptedIOException
+import java.net.ConnectException
 import java.net.HttpURLConnection.HTTP_NOT_FOUND
 import java.net.HttpURLConnection.HTTP_OK
+import java.net.NoRouteToHostException
 import java.net.SocketException
 import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
@@ -27,7 +30,8 @@ import kotlin.time.Duration.Companion.seconds
 
 internal val OPEN_FOOD_FACTS = "https://world.openfoodfacts.org/".toHttpUrl()
 
-private const val FIELDS = "code,product_name,product_name_fr,product_quantity_unit,nutriments"
+/** The service leaves "product_quantity_unit" out unless "quantity" is asked for too. */
+private const val FIELDS = "code,product_name,product_name_fr,quantity,product_quantity_unit,nutriments"
 
 /** The fields asked for hold a few thousand bytes. */
 private const val MAX_ANSWER_BYTES = 1L shl 20
@@ -39,6 +43,8 @@ private val TIMEOUT = 10.seconds
 internal fun openFoodFactsClient(): OkHttpClient =
     OkHttpClient
         .Builder()
+        // A cancelled call keeps its place until its name resolution ends: none must wait behind it.
+        .dispatcher(Dispatcher().apply { maxRequestsPerHost = maxRequests })
         // No cleartext.
         .connectionSpecs(listOf(ConnectionSpec.MODERN_TLS))
         .followRedirects(false)
@@ -58,9 +64,9 @@ internal fun openFoodFactsClient(): OkHttpClient =
         .build()
 
 internal class OpenFoodFactsCatalog(
-    private val client: OkHttpClient,
-    private val userAgent: String,
-    private val server: HttpUrl = OPEN_FOOD_FACTS,
+    internal val client: OkHttpClient,
+    internal val userAgent: String,
+    internal val server: HttpUrl = OPEN_FOOD_FACTS,
 ) : ProductCatalog {
     override suspend fun lookUp(barcode: String): ProductLookup {
         if (!isBarcode(barcode)) return ProductLookup.NotFound
@@ -107,14 +113,25 @@ private suspend fun Call.answer(barcode: String): ProductLookup =
 
 /** Why no answer came. */
 private fun IOException.toLookup(): ProductLookup =
-    when (this) {
-        is InterruptedIOException -> ProductLookup.TimedOut
+    when {
+        this is InterruptedIOException -> ProductLookup.TimedOut
 
-        // No name resolution, no route, no network or nothing listening.
-        is UnknownHostException, is SocketException -> ProductLookup.Offline
+        // One exception for each address tried: this one, then those it suppresses.
+        (listOf(this) + suppressedExceptions).all { it.reachedNothing() } -> ProductLookup.Offline
 
-        // TLS, the protocol, or a connection closed without an answer.
+        // A reset, TLS, the protocol, or a connection closed without an answer.
         else -> ProductLookup.Unavailable
+    }
+
+/** Name not resolved, no route or connection refused. */
+private fun Throwable.reachedNothing(): Boolean =
+    when (this) {
+        is UnknownHostException, is NoRouteToHostException, is ConnectException -> true
+
+        // How a JVM reports that there is no route to a whole network.
+        is SocketException -> message.orEmpty().contains("unreachable")
+
+        else -> false
     }
 
 private fun Response.toLookup(barcode: String): ProductLookup =

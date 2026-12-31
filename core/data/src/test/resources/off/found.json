@@ -1,6 +1,7 @@
 {
   "code": "9520000000004",
   "product": {
+    "code": "9520000000004",
     "nutriments": {
       "carbohydrates": 56.5,
       "carbohydrates_100g": 56.5,
@@ -19,8 +20,13 @@
       "sugars_100g": 1.2
     },
     "nutriments_estimated": { "fiber_100g": 3, "sugars_100g": 4 },
+    "nutrition_data": "on",
+    "nutrition_data_per": "100g",
+    "nutrition_data_prepared_per": "100g",
     "product_name": "Test flakes",
-    "product_name_fr": " Flocons d’essai "
+    "product_name_fr": " Flocons d’essai ",
+    "product_quantity_unit": "g",
+    "quantity": "375 g"
   },
   "status": 1,
   "status_verbose": "product found"

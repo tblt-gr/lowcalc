@@ -4,6 +4,7 @@ import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 import io.github.tbltgr.lowcalc.core.domain.scan.ProductLookup
 import io.github.tbltgr.lowcalc.core.domain.scan.ScannedProduct
+import io.github.tbltgr.lowcalc.core.domain.scan.cleanProductName
 import io.github.tbltgr.lowcalc.core.domain.scan.scannedNutrients
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -99,7 +100,7 @@ private fun JsonElement?.content(): String? = (this as? JsonPrimitive)?.content
 /** A JSON string only. */
 private fun JsonElement?.text(): String? = (this as? JsonPrimitive)?.takeIf { it.isString }?.content
 
-private fun JsonElement?.name(): String? = text()?.trim()?.ifEmpty { null }
+private fun JsonElement?.name(): String? = text()?.let(::cleanProductName)
 
 /** A number, or a text that holds one, with a comma or a point. */
 private fun JsonElement?.number(): Double? =

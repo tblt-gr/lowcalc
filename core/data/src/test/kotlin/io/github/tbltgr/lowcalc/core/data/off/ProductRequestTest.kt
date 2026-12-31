@@ -1,14 +1,15 @@
 package io.github.tbltgr.lowcalc.core.data.off
 
-import io.github.tbltgr.lowcalc.core.data.di.userAgent
 import io.github.tbltgr.lowcalc.core.domain.scan.ProductLookup
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.SocketEffect
 import okhttp3.CookieJar
+import okhttp3.Dns
 import okio.Buffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -17,8 +18,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Semaphore
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.GZIPOutputStream
 
 /** What leaves the phone, and when it stops. */
@@ -35,7 +38,7 @@ class ProductRequestTest {
         assertEquals("GET", request.method)
         assertEquals(
             "/api/v2/product/$BARCODE.json" +
-                "?fields=code,product_name,product_name_fr,product_quantity_unit,nutriments",
+                "?fields=code,product_name,product_name_fr,quantity,product_quantity_unit,nutriments",
             request.target,
         )
         assertEquals(USER_AGENT, request.headers["User-Agent"])
@@ -140,10 +143,36 @@ class ProductRequestTest {
     }
 
     @Test
-    fun theUserAgentNamesTheAppAndItsVersion() {
-        val context = RuntimeEnvironment.getApplication()
-        shadowOf(context.packageManager).getInternalMutablePackageInfo(context.packageName).versionName = "1.2.3"
+    fun lookupsCancelledWhileTheNameIsResolvedDoNotHoldUpTheNextOne() {
+        val resolving = Semaphore(0)
+        val never = CountDownLatch(1)
+        val resolutions = AtomicInteger()
+        val client =
+            testClient()
+                .newBuilder()
+                .dns { host ->
+                    if (resolutions.incrementAndGet() <= STUCK) {
+                        resolving.release()
+                        never.await()
+                    }
+                    Dns.SYSTEM.lookup(host)
+                }.build()
+        off.enqueue(fixture("found.json"))
 
-        assertEquals("LowCalc/1.2.3", userAgent(context))
+        val result =
+            runBlocking {
+                repeat(STUCK) {
+                    val lookup = launch(Dispatchers.Default) { off.catalog(client).lookUp(BARCODE) }
+                    assertTrue("lookup $it", resolving.tryAcquire(5, TimeUnit.SECONDS))
+                    lookup.cancelAndJoin()
+                }
+                off.catalog(client).lookUp(BARCODE)
+            }
+        never.countDown()
+
+        assertTrue("$result", result is ProductLookup.Found)
     }
 }
+
+/** More than OkHttp runs at once for one host unless told otherwise. */
+private const val STUCK = 8

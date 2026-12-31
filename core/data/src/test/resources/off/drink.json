@@ -1,0 +1,23 @@
+{
+  "code": "9520000000004",
+  "product": {
+    "code": "9520000000004",
+    "nutriments": {
+      "carbohydrates_100g": 4.8,
+      "energy-kcal_100g": 46,
+      "fat_100g": 1.6,
+      "proteins_100g": 3.2,
+      "salt_100g": 0.1,
+      "sugars_100g": 4.8
+    },
+    "nutrition_data": "on",
+    "nutrition_data_per": "100g",
+    "nutrition_data_prepared_per": "100g",
+    "product_name": "Test drink",
+    "product_name_fr": "Boisson d’essai",
+    "product_quantity_unit": "ml",
+    "quantity": "1 l"
+  },
+  "status": 1,
+  "status_verbose": "product found"
+}

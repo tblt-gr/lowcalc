@@ -1,0 +1,12 @@
+{
+  "code": "9520000000004",
+  "product": {
+    "code": "9520000000004",
+    "nutriments": { "energy-kcal_100g": 120, "proteins_100g": 5 },
+    "nutrition_data": "on",
+    "nutrition_data_per": "100g",
+    "product_name": "Test spread"
+  },
+  "status": 1,
+  "status_verbose": "product found"
+}
