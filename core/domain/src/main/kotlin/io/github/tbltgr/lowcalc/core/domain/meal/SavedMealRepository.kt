@@ -11,7 +11,12 @@ interface SavedMealRepository {
 
     suspend fun meal(id: Long): SavedMeal?
 
-    /** A null [id] creates the meal. Returns the id of the meal. */
+    /**
+     * A null [id] creates the meal. Returns the id of the meal.
+     *
+     * Throws, and writes nothing, when [draft] has a [MealProblem], judged on its foods as they are stored and
+     * not as the draft holds them, or when [id] is that of no meal.
+     */
     suspend fun save(
         id: Long?,
         draft: SavedMealDraft,
