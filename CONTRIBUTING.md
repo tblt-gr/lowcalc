@@ -161,10 +161,10 @@ The title follows the commit rules, since it becomes the squash commit. Of the m
 
 Every version from `v0.2.0` on is signed with one permanent key and has a greater `versionCode` than the last, or Android refuses the update. The key is never committed. The maintainer alone creates it, keeps it with its password, gives them to CI and approves each signing: no one else creates, reads, asks for or receives them.
 
-[`release.yml`](.github/workflows/release.yml) keeps the key apart from the build. `build` runs Gradle, gets no secret and leaves an unsigned APK. `sign` checks out nothing and runs no Gradle: with `zipalign` and `apksigner` of the runner, it aligns and signs that APK, then refuses it unless the certificate is the one in `config/release-certificate.sha256`. `publish` takes only those bytes. The secrets `LOWCALC_KEYSTORE_BASE64` and `LOWCALC_KEYSTORE_PASSWORD` belong to the environment `release`, which:
+[`release.yml`](.github/workflows/release.yml) keeps the key apart from the build. `build` runs Gradle, gets no secret and leaves an unsigned APK. `sign` checks out nothing and runs no Gradle: with `zipalign` and `apksigner` of the runner, it aligns and signs that APK, then refuses it unless the certificate is the one in `config/release-certificate.sha256`. `publish` takes only those bytes, and checks the `versionCode` against the published releases again. The secrets `LOWCALC_KEYSTORE_BASE64` and `LOWCALC_KEYSTORE_PASSWORD` belong to the environment `release`, which:
 
 - serves the branch `main` and the tags `v*` only, so a workflow changed on another branch or in a pull request gets no secret;
-- waits for the maintainer's approval at each run.
+- waits for the maintainer's approval at each run, which gives the key to `release.yml` as it is at the commit of that run ([step 5](#setting-up-the-signing-once)).
 
 The [ruleset of the release tags](.github/rulesets/release-tags.json) lets only the repository administrator create, move or delete a `v*` tag.
 
@@ -194,7 +194,7 @@ gh api -X POST repos/tblt-gr/lowcalc/rulesets --input .github/rulesets/release-t
 Each prints the JSON of what it made. Then, on GitHub, under Settings, Environments, `release`, untick "Allow administrators to bypass configured protection rules" and save. Check the result:
 
 ```sh
-gh api repos/tblt-gr/lowcalc/environments/release --jq '[.can_admins_bypass, .protection_rules[].type]'
+gh api repos/tblt-gr/lowcalc/environments/release --jq '[.can_admins_bypass, .protection_rules[].type, .protection_rules[].reviewers[]?.reviewer.login]'
 gh api repos/tblt-gr/lowcalc/environments/release/deployment-branch-policies --jq '.branch_policies[] | "\(.type) \(.name)"'
 gh api repos/tblt-gr/lowcalc/rulesets --jq '.[] | "\(.id) \(.name) \(.enforcement)"'
 gh api repos/tblt-gr/lowcalc/rulesets/ID --jq .current_user_can_bypass
@@ -202,7 +202,7 @@ gh api repos/tblt-gr/lowcalc/rulesets/ID --jq .current_user_can_bypass
 
 In the last one, replace `ID` with the number that the third one printed for `release tags`. They show, in turn:
 
-1. `false`, `"required_reviewers"` and `"branch_policy"`;
+1. `false`, `"required_reviewers"`, `"branch_policy"` and `"tblt-gr"`, the only reviewer;
 2. `branch main` and `tag v*`, nothing else;
 3. a line ending in `release tags active`, which starts with its number;
 4. `always`: the administrator, and so the maintainer, can push tags.
@@ -217,7 +217,14 @@ keytool -genkeypair -keystore lowcalc-release.keystore -alias lowcalc -keyalg RS
 
 `keytool` asks `Enter keystore password:` then `Re-enter new password:`, shows nothing while you type, and then says `Generating 4,096 bit RSA key pair`. It is the only password: a PKCS12 keystore has the same for the key. `-dname` answers the questions about a name, which would be public in every APK.
 
-**2. Keep a copy** of `lowcalc-release.keystore` and of its password off this computer. Losing either means that every user reinstalls and restores a backup.
+**2. Keep a copy, and check it.** Copy `lowcalc-release.keystore` off this computer, for instance as an attachment in the password manager or on a USB stick kept elsewhere, with its password. Losing either means that every user reinstalls and restores a backup. In WSL, `explorer.exe .`, run in `~/lowcalc-key`, opens that folder in the Windows file manager. Then check what you stored: get the file back from where you put it, into the same folder, under the name `copy.keystore`, and run:
+
+```sh
+keytool -list -v -keystore lowcalc-release.keystore -alias lowcalc
+keytool -list -v -keystore copy.keystore -alias lowcalc
+```
+
+At both prompts, paste the password from where you keep it (in Windows Terminal, a right click pastes). Both must show the same `SHA256:` line. `keystore password was incorrect`, or a `WARNING` and no `SHA256:` line, means that what you pasted is not the password of the key. Then remove the file you got back with `rm copy.keystore`.
 
 **3. Give both to CI.** The first command says nothing but that the secret is set. The second asks `Paste your secret`: type or paste the password and press Enter. It shows as stars at most.
 
@@ -228,15 +235,21 @@ gh secret set LOWCALC_KEYSTORE_PASSWORD --env release --repo tblt-gr/lowcalc
 
 `gh secret list --env release --repo tblt-gr/lowcalc` now shows the two names, and `gh secret list --repo tblt-gr/lowcalc` neither: a repository secret would be readable from any branch. The alias is no secret of CI: the keystore holds one key, and `apksigner` takes an alias as an argument only.
 
-**4. Read the fingerprint** of the certificate:
+**4. Give the fingerprint.** The `SHA256:` line of step 2, under `Certificate fingerprints`, holds 32 pairs such as `AB:CD`. It is public: it goes, alone on one line, into `config/release-certificate.sha256`, by a pull request. Keep `~/lowcalc-key` for now.
+
+**5. Check, then approve each signing.** Approving gives the key to `release.yml` as it is at the commit of the run. The waiting run shows "Review deployments", and its page names that commit. Before approving, in a clone, with the commit of the run for `COMMIT` and that of the last run you approved for `LAST`:
 
 ```sh
-keytool -list -v -keystore lowcalc-release.keystore -alias lowcalc
+git fetch origin
+git merge-base --is-ancestor COMMIT origin/main && echo 'on main' || echo 'NOT on main: do not approve'
+git diff LAST COMMIT -- .github/workflows/release.yml
 ```
 
-After the password, the line `SHA256:` under `Certificate fingerprints` holds 32 pairs such as `AB:CD`. It is public: it goes, alone on one line, into `config/release-certificate.sha256`, by a pull request. Then, with the copy of step 2 checked, delete the folder with `rm -r ~/lowcalc-key`: nothing on this computer needs the key.
+The Deployments page of the repository, environment `release`, lists the commits approved before. No output from the last command means that the file did not change; otherwise read every change. The first time there is no `LAST`: read the whole file with `git show COMMIT:.github/workflows/release.yml`. The run summary shows the version, `versionCode`, commit and SHA-256 of the unsigned APK: the build writes it, so judge the commit that GitHub names, not that one. If all is as expected, tick `release`, then "Approve and deploy"; otherwise reject.
 
-**5. Approve each signing** in the browser. The run waits with "Review deployments": check that it is on `main` or on the tag you pushed, and on the commit you expect, then tick `release` and "Approve and deploy".
+Once a first dry run on `main` has signed, the secrets are proven: delete the original with `rm -r ~/lowcalc-key`, and any copy left on this computer, the recycle bin included. Nothing here needs the key.
+
+**After a mistake.** Running step 1 again answers `alias <lowcalc> already exists`: `keytool` does not replace a key. As long as no release has been signed with it, remove it with `rm ~/lowcalc-key/lowcalc-release.keystore` and redo steps 1 to 4: a new copy in place of the old one, new secrets, a new fingerprint. Once a release is signed with the key, never delete it or its copies.
 
 A lost or leaked key cannot be replaced for an installed app: its users save a backup, uninstall, install a version signed with a new key and restore. Delete the secrets of a leaked key, then redo steps 1 to 4.
 
@@ -269,6 +282,7 @@ A run uses the workflow and the scripts of the tagged commit: a fix to them need
 | `sign` says that a secret is empty or not base64, or `apksigner` that the password was incorrect | Set the secret again ([step 3](#setting-up-the-signing-once)), then `gh run rerun <run id> --failed` and approve |
 | `sign` says that the certificate is not that of the file | The secrets hold another key, or the file another fingerprint. Once a release is signed, the file is right: set the secrets from the copy of the key. Before that, correct the wrong one: a new fingerprint needs a new commit and tag |
 | `sign` says that the runner has no tool of the build-tools | The runner image changed: change `BUILD_TOOLS` in `release.yml` by a pull request, then tag the new commit |
+| `publish` says that the `versionCode` is not greater than that of a release | A later release came out while this one waited. Do not publish this one: release the next version |
 | `publish` failed and left nothing | `gh run rerun <run id> --failed` |
 | `publish` failed and left a draft or a release without all its files | `gh release delete vX.Y.Z`, which keeps the tag, then `gh run rerun <run id> --failed` |
 
