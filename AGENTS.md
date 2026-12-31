@@ -48,6 +48,7 @@ One fact has one owner. Link to it, do not copy it.
 - No custom skill or agent definition files in the repository.
 - Never push to `main`. Squash merge only, under the [merge rule](docs/workflow.md#merge-rule).
 - Never push a `v*` tag without the maintainer's approval: it publishes a [release](CONTRIBUTING.md#making-a-release).
+- Never create, read or ask for the release key or its password, and never approve a run of the `release` environment or loosen its protections: [the maintainer alone](CONTRIBUTING.md#the-signing-key) does.
 - Replies to the maintainer are in French.
 - Commit, pull request and issue text describe the change only: no attribution trailers, no mention of the tools used to write it.
 
