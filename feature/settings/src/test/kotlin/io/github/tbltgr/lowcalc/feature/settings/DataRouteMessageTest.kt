@@ -2,12 +2,15 @@ package io.github.tbltgr.lowcalc.feature.settings
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CompletableDeferred
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -67,6 +70,29 @@ class DataRouteMessageTest {
         screen.leaveAndReturn()
 
         compose.onNodeWithText(SAVED).assertExists()
+    }
+
+    // What scrolls ends in the middle of the line, until the line is brought into view.
+    @Test
+    fun aResultCutByTheBottomIsNotSeenUntilItIsBroughtIntoView() {
+        screen.show()
+        val row = compose.onNodeWithText(EXPORT).getUnclippedBoundsInRoot()
+        screen.room = row.bottom + 12.dp
+        compose.mainClock.autoAdvance = false
+        screen.documents.put("")
+        compose.runOnIdle { screen.viewModel.export(PICKED_DOCUMENT) }
+
+        repeat(3) { compose.mainClock.advanceTimeByFrame() }
+
+        val line = compose.onNodeWithText(SAVED)
+        line.assertIsDisplayed()
+        assertTrue("the line is not cut", line.getUnclippedBoundsInRoot().bottom > screen.room)
+        assertFalse(screen.operations.state.value.seen)
+
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+
+        assertTrue(screen.operations.state.value.seen)
     }
 
     // At large text on a short screen, a result can be taller than what scrolls.
