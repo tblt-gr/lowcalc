@@ -84,7 +84,8 @@ class ContentBackupFilesTest {
     val folder = TemporaryFolder()
 
     private val document = Uri.parse("content://$AUTHORITY/document/backup")
-    private val files = ContentBackupFiles(ApplicationProvider.getApplicationContext<android.app.Application>().contentResolver)
+    private val files =
+        ContentBackupFiles(ApplicationProvider.getApplicationContext<android.app.Application>().contentResolver)
     private lateinit var provider: OneDocumentProvider
 
     @Before
