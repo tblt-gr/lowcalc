@@ -45,7 +45,11 @@ internal fun FoodFormScreen(
                 .semantics { paneTitle = title },
     ) {
         // Too short to hold the header and the button in place around a field: they scroll with it.
-        val scrolled = maxHeight < LowCalcTheme.sizes.shortScreen && state.status == FormStatus.READY
+        val searching = state.scanStep is ScanStep.Searching
+        // The code is looked for among the foods: the fields may be about to change.
+        val reading = state.scanStep is ScanStep.Reading
+        val scrolled =
+            maxHeight < LowCalcTheme.sizes.shortScreen && state.status == FormStatus.READY && !searching && !reading
         val header = @Composable {
             ScreenHeader(title = title) {
                 CrossButton(stringResource(R.string.food_form_close), onClick = actions.onClose)
@@ -63,6 +67,12 @@ internal fun FoodFormScreen(
                 FormStatus.UNREADABLE -> {
                     Notice(stringResource(R.string.food_form_unreadable))
                 }
+
+                FormStatus.READY if searching -> {
+                    ScanSearch(actions.onCancelScan, Modifier.verticalScroll(rememberScrollState()))
+                }
+
+                FormStatus.READY if reading -> {}
 
                 FormStatus.READY -> {
                     val scroll = rememberScrollState()
@@ -101,6 +111,11 @@ private fun FormSheets(
     state: FoodFormState,
     actions: FoodFormActions,
 ) {
+    val archived = (state.scanStep as? ScanStep.Archived)?.food
+    // Taken away by the first tap on "Restaurer".
+    if (archived != null && !state.busy) {
+        ScanArchivedSheet(archived.name, actions.onRestoreScanned, actions.onCancelScan)
+    }
     if (state.asksArchive) {
         val message = stringResource(R.string.foods_archive_message)
         val unsaved = stringResource(R.string.food_form_archive_unsaved)

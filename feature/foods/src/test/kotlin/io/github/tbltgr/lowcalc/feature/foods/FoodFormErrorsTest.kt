@@ -69,7 +69,7 @@ class FoodFormErrorsTest : FoodFormViewModelSupport() {
 
         viewModel.save()
 
-        assertEquals(FormDone.Saved, viewModel.form.done)
+        assertEquals(FormDone.Saved(1), viewModel.form.done)
     }
 
     @Test
@@ -114,7 +114,7 @@ class FoodFormErrorsTest : FoodFormViewModelSupport() {
 
         viewModel.save()
 
-        assertEquals(FormDone.Saved, viewModel.form.done)
+        assertEquals(FormDone.Saved(1), viewModel.form.done)
     }
 
     @Test
@@ -164,7 +164,7 @@ class FoodFormErrorsTest : FoodFormViewModelSupport() {
 
         viewModel.save()
 
-        assertEquals(FormDone.Saved, viewModel.form.done)
+        assertEquals(FormDone.Saved(1), viewModel.form.done)
     }
 
     @Test
@@ -187,7 +187,7 @@ class FoodFormErrorsTest : FoodFormViewModelSupport() {
         assertEquals(355.0, viewModel.form.macroEnergy())
         viewModel.save()
 
-        assertEquals(FormDone.Saved, viewModel.form.done)
+        assertEquals(FormDone.Saved(1), viewModel.form.done)
     }
 
     @Test

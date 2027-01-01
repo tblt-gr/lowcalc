@@ -79,7 +79,7 @@ class FoodFormValuesTest : FoodFormViewModelSupport() {
         assertEquals(FoodBase.G100, food.base)
         assertEquals(FoodOrigin.MANUAL, food.origin)
         assertNull(food.barcode)
-        assertEquals(FormDone.Saved, viewModel.form.done)
+        assertEquals(FormDone.Saved(1), viewModel.form.done)
     }
 
     @Test
@@ -119,7 +119,7 @@ class FoodFormValuesTest : FoodFormViewModelSupport() {
             val after = repository.rows.getValue(1)
             assertEquals(food, after.copy(updatedAt = food.updatedAt))
             assertEquals(food.bits(), after.bits())
-            assertEquals(FormDone.Saved, viewModel.form.done)
+            assertEquals(FormDone.Saved(1), viewModel.form.done)
         }
     }
 

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_button">Scanner le code-barres</string>
+    <string name="scan_title">Scanner</string>
+    <string name="scan_instruction">Place le code-barres dans le cadre.</string>
+    <string name="scan_close">Fermer</string>
+
+    <string name="scan_searching">Recherche du produit…</string>
+    <string name="scan_cancel">Annuler</string>
+
+    <string name="scan_archived_title">«\u00A0%1$s\u00A0» est archivé</string>
+    <string name="scan_archived_message">Le restaurer\u00A0?</string>
+    <string name="scan_restore">Restaurer</string>
+
+    <string name="scan_shop_label">Étiquette de magasin\u00A0: son numéro peut changer à chaque pesée. Cherche l’aliment par son nom, ou remplis la fiche à la main.</string>
+    <string name="scan_not_found">Ce produit n’est pas dans Open Food Facts. Remplis la fiche à la main.</string>
+    <string name="scan_offline">Pas de réseau. Remplis la fiche à la main.</string>
+    <string name="scan_timed_out">Open Food Facts n’a pas répondu à temps. Remplis la fiche à la main.</string>
+    <string name="scan_unavailable">Open Food Facts est indisponible pour le moment. Remplis la fiche à la main.</string>
+    <string name="scan_invalid_response">La réponse d’Open Food Facts est illisible. Remplis la fiche à la main.</string>
+    <string name="scan_camera_refused">Autorise l’appareil photo pour scanner, ou remplis la fiche à la main.</string>
+    <string name="scan_no_scanner">Le scanner n’est pas disponible sur ce téléphone. Remplis la fiche à la main.</string>
+</resources>

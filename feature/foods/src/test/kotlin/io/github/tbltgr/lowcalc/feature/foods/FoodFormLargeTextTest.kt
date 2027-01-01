@@ -40,7 +40,7 @@ class FoodFormLargeTextTest {
         RuntimeEnvironment.setQualifiers("+h4000dp")
         val repository = FakeFormRepository(stored(name = name, barcode = "3000000000017"))
         repository.used += 1
-        val viewModel = FoodFormViewModel(repository, SavedStateHandle(mapOf("id" to 1L)))
+        val viewModel = FoodFormViewModel(repository, FakeCatalog(), SavedStateHandle(mapOf("id" to 1L)))
         compose.setContent(foodForm({ viewModel }, FormCalls()))
         compose.type(ENERGY, "")
         compose.type(PROTEIN, "101")
@@ -66,7 +66,7 @@ class FoodFormLargeTextTest {
     @Test
     fun theFocusedFieldAndTheButtonAreBothOnScreenAtTwiceTheTextSize() {
         RuntimeEnvironment.setFontScale(2f)
-        val viewModel = FoodFormViewModel(FakeFormRepository(), SavedStateHandle())
+        val viewModel = FoodFormViewModel(FakeFormRepository(), FakeCatalog(), SavedStateHandle())
         compose.setContent(foodForm({ viewModel }, FormCalls()))
         compose.field(SUGAR).performScrollTo().performClick()
 

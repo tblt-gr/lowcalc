@@ -27,6 +27,8 @@ internal fun foodForm(
     viewModel: () -> FoodFormViewModel,
     calls: FormCalls,
     dark: Boolean = false,
+    scanner: BarcodeScanner = FakeScanner(),
+    returnsFood: Boolean = false,
 ): @Composable () -> Unit =
     {
         LowCalcTheme(dark) {
@@ -34,6 +36,9 @@ internal fun foodForm(
                 onClose = { calls.all += "close" },
                 onOpen = { calls.all += "open $it" },
                 onArchive = { calls.all += "archived ${it.id} ${it.name}" },
+                // The route of the whole scan gives the food back, that of a form closes it.
+                onFood = { calls.all += if (returnsFood) "food $it" else "close" },
+                scanner = scanner,
                 viewModel = viewModel(),
             )
         }

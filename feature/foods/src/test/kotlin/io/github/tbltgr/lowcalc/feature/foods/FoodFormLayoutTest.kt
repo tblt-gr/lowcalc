@@ -44,7 +44,7 @@ class FoodFormLayoutTest {
     ) {
         RuntimeEnvironment.setFontScale(fontScale)
         qualifiers?.let(RuntimeEnvironment::setQualifiers)
-        val viewModel = FoodFormViewModel(FakeFormRepository(), SavedStateHandle())
+        val viewModel = FoodFormViewModel(FakeFormRepository(), FakeCatalog(), SavedStateHandle())
         val form = foodForm({ viewModel }, FormCalls())
         compose.setContent {
             view = LocalView.current

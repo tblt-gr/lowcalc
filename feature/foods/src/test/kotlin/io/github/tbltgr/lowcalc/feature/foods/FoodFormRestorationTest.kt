@@ -39,7 +39,7 @@ class FoodFormRestorationTest {
 
     private val repository = FakeFormRepository(stored())
     private var handle = SavedStateHandle(mapOf("id" to 1L))
-    private var viewModel by mutableStateOf(FoodFormViewModel(repository, handle))
+    private var viewModel by mutableStateOf(FoodFormViewModel(repository, FakeCatalog(), handle))
     private val restoration by lazy { StateRestorationTester(compose) }
 
     private fun show() = restoration.setContent(foodForm({ viewModel }, FormCalls()))
@@ -49,7 +49,7 @@ class FoodFormRestorationTest {
     private fun killTheProcess() {
         compose.runOnIdle {
             handle = SavedStateHandle(handle.keys().associateWith { handle.get<Any?>(it) })
-            viewModel = FoodFormViewModel(repository, handle)
+            viewModel = FoodFormViewModel(repository, FakeCatalog(), handle)
         }
         restoration.emulateSavedInstanceStateRestore()
     }
@@ -152,7 +152,7 @@ class FoodFormRestorationTest {
     fun theFocusGoesToATakenBarcodeAndToAnErrorFarBelow() {
         repository.rows[2] = stored(id = 2, name = "Pain", barcode = "3000000000017")
         handle = SavedStateHandle(mapOf("barcode" to "3000000000017"))
-        viewModel = FoodFormViewModel(repository, handle)
+        viewModel = FoodFormViewModel(repository, FakeCatalog(), handle)
         show()
         compose.type(NAME, "Riz")
         listOf(ENERGY, PROTEIN, CARBS, FAT).forEach { compose.type(it, "1") }

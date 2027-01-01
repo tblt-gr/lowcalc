@@ -20,4 +20,7 @@ internal data class FoodFormActions(
     val onConfirmArchive: () -> Unit = {},
     val onDismissArchive: () -> Unit = {},
     val onAttend: () -> Unit = {},
+    val onScan: () -> Unit = {},
+    val onCancelScan: () -> Unit = {},
+    val onRestoreScanned: () -> Unit = {},
 )

@@ -27,6 +27,7 @@ internal fun FoodFields(
     val focus = rememberFormFocus(state.attention, actions.onAttend)
     val errors = state.shownErrors
     Column(modifier, verticalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.md)) {
+        ScanSection(state, actions.onScan, messageModifier = Modifier.formPlace(focus, FormTarget.SCAN))
         EntryField(
             value = state.input.name,
             onValueChange = actions.onName,

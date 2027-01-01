@@ -50,7 +50,7 @@ class FoodFormWritesTest : FoodFormViewModelSupport() {
         assertNull(viewModel.form.done)
         repository.writeFailure = null
         viewModel.save()
-        assertEquals(FormDone.Saved, viewModel.form.done)
+        assertEquals(FormDone.Saved(1), viewModel.form.done)
     }
 
     @Test
@@ -219,12 +219,12 @@ class FoodFormWritesTest : FoodFormViewModelSupport() {
         val handle = SavedStateHandle(mapOf("id" to 1L))
         formOn(repository, handle = handle)
         val fresh = SavedStateHandle(mapOf("barcode" to CODE))
-        val other = FoodFormViewModel(repository, fresh)
+        val other = FoodFormViewModel(repository, FakeCatalog(), fresh)
         other.typeRequired()
         other.save()
         repository.used += 1
 
         assertTrue(formOn(repository, handle = handle.copied()).form.locked)
-        assertEquals(2L, FoodFormViewModel(repository, fresh.copied()).form.barcodeTaken?.id)
+        assertEquals(2L, FoodFormViewModel(repository, FakeCatalog(), fresh.copied()).form.barcodeTaken?.id)
     }
 }
