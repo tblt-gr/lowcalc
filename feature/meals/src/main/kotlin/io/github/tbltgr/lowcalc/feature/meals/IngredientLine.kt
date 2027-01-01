@@ -3,7 +3,6 @@ package io.github.tbltgr.lowcalc.feature.meals
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -23,6 +22,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import io.github.tbltgr.lowcalc.core.designsystem.component.EvenRowOrStack
 import io.github.tbltgr.lowcalc.core.designsystem.component.Figure
 import io.github.tbltgr.lowcalc.core.designsystem.component.FigureField
 import io.github.tbltgr.lowcalc.core.designsystem.component.FormButton
@@ -173,12 +173,12 @@ private fun Steps(
     // Read by TalkBack as it changes under the finger, on the button that changed it.
     val quantity =
         stringResource(R.string.composer_quantity_said, ingredient.line.quantity, ingredient.unit().symbol)
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.xs)) {
+    // Both as tall as the taller one, and one under the other once a word no longer fits.
+    EvenRowOrStack(modifier, spacing = LowCalcTheme.spacing.xs) {
         LineButton(
             label = texts.less,
             name = ingredient.food.name,
             onClick = { actions.onDecrease(key) },
-            modifier = Modifier.weight(1f),
             enabled = ingredient.canDecrease,
             said = quantity,
         )
@@ -186,7 +186,6 @@ private fun Steps(
             label = texts.more,
             name = ingredient.food.name,
             onClick = { actions.onIncrease(key) },
-            modifier = Modifier.weight(1f),
             enabled = ingredient.canIncrease,
             said = quantity,
         )
