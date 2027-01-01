@@ -33,7 +33,7 @@ A list of foods kept elsewhere, in a spreadsheet for instance, is brought into t
 ## Cells
 
 - **An empty cell is unknown, not zero.** Write `0` when there is none.
-- A number takes a comma or a point for the decimals, and may have a space between thousands: `1 234,5`. No other thousands separator is accepted: `1,234` is read as 1.234. Anything else rejects the line: a unit, a sign, `-`, `<0,5`, `#N/A`. Spreadsheets often show a zero as `-`: format the cells as plain numbers.
+- A number takes a comma or a point for the decimals, and may have a space between thousands: `1 234,5`. A comma or a point is always the decimal mark: `1,234` is a little more than 1, not 1234. Anything else rejects the line: a unit, a sign, `-`, `<0,5`, `#N/A`. Spreadsheets often show a zero as `-`: format the cells as plain numbers.
 - The limits are those of the [food form](calculations.md#food-form-checks), and the names follow the [rule of names](calculations.md#names).
 - A barcode is read as it is written. One that a spreadsheet turned into `3,01E+12` rejects the line, as its last digits are lost. One that lost its leading zeros is rejected when fewer than 8 digits remain; with 8 digits or more the app cannot see it, and keeps the shorter code.
 
