@@ -198,11 +198,18 @@ private fun LayoutCoordinates.isWhollyInView(): Boolean {
 private val DataOutcome.entry: Entry
     get() =
         when (this) {
-            DataOutcome.EXPORTED, DataOutcome.EXPORT_FAILED, DataOutcome.EXPORT_LEFT_A_FILE -> Entry.EXPORT
+            DataOutcome.EXPORTED, DataOutcome.EXPORT_FAILED, DataOutcome.EXPORT_LEFT_A_FILE,
+            DataOutcome.EXPORT_CONTENT_UNCERTAIN,
+            -> Entry.EXPORT
+
             DataOutcome.EXPORT_LOST_EARLIER, DataOutcome.EXPORT_LOST_EARLIER_AND_LEFT_A_FILE -> Entry.EXPORT
+
             DataOutcome.EXPORT_MAY_HAVE_LOST, DataOutcome.EXPORT_MAY_HAVE_LOST_AND_LEFT_A_FILE -> Entry.EXPORT
+
             DataOutcome.TOO_RECENT, DataOutcome.UNREADABLE -> Entry.RESTORE
+
             DataOutcome.RESTORED, DataOutcome.RESTORE_FAILED -> Entry.RESTORE
+
             DataOutcome.IMPORTED, DataOutcome.IMPORT_FAILED -> Entry.IMPORT
         }
 
@@ -220,6 +227,7 @@ private val DataOutcome.message: Int
         when (this) {
             DataOutcome.EXPORTED -> R.string.settings_exported
             DataOutcome.EXPORT_FAILED -> R.string.settings_export_failed
+            DataOutcome.EXPORT_CONTENT_UNCERTAIN -> R.string.settings_export_content_uncertain
             DataOutcome.EXPORT_LEFT_A_FILE -> R.string.settings_export_left_a_file
             DataOutcome.EXPORT_LOST_EARLIER -> R.string.settings_export_lost
             DataOutcome.EXPORT_LOST_EARLIER_AND_LEFT_A_FILE -> R.string.settings_export_lost_left_a_file

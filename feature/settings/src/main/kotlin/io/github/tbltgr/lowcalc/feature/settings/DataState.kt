@@ -32,6 +32,9 @@ enum class DataOutcome {
     EXPORTED,
     EXPORT_FAILED,
 
+    /** Opening failed after the provider may have modified an existing backup. */
+    EXPORT_CONTENT_UNCERTAIN,
+
     /** The export failed and left a file that could not be removed. */
     EXPORT_LEFT_A_FILE,
 

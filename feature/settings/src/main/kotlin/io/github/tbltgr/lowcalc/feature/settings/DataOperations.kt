@@ -125,8 +125,9 @@ class DataOperations(
         } ?: BackupCheck.Invalid
 
     private suspend fun write(destination: Uri): DataOutcome {
-        // Asked before the document is opened, which empties it: what it held is then lost.
+        // Asked before opening the document, which may empty it even if no stream is returned.
         val held = size(destination)?.let { it > 0 }
+        var attempted = false
         var opened = false
         val written =
             attempt("The backup cannot be written") {
@@ -134,6 +135,7 @@ class DataOperations(
                     // Whole before the document is opened, which empties it: data that cannot be
                     // written leaves an earlier backup as it was.
                     val bytes = ByteArrayOutputStream().also { backups.export(it) }.toByteArray()
+                    attempted = true
                     val output = files.openToWrite(destination) ?: throw IOException("No stream")
                     opened = true
                     // A close that fails is a failed export.
@@ -143,18 +145,21 @@ class DataOperations(
                     }
                 }
             }
-        return if (written != null) DataOutcome.EXPORTED else discard(destination, opened, held)
+        return if (written != null) DataOutcome.EXPORTED else discard(destination, attempted, opened, held)
     }
 
-    // Removes what a failed export leaves: a document that it emptied, or that the picker made. One
-    // that holds something it did not write stays. [held] is null when the provider did not say.
+    // Removes a document known to be empty or opened for writing. An uncertain document stays.
+    // [held] is null when the provider did not say whether it held anything.
     private suspend fun discard(
         destination: Uri,
+        attempted: Boolean,
         opened: Boolean,
         held: Boolean?,
     ): DataOutcome {
         // A provider may empty a document and then fail to give its stream.
-        if (!opened && size(destination) != 0L) return DataOutcome.EXPORT_FAILED
+        if (!opened && size(destination) != 0L) {
+            return if (attempted && held != false) DataOutcome.EXPORT_CONTENT_UNCERTAIN else DataOutcome.EXPORT_FAILED
+        }
         val left =
             withContext(io) {
                 attempt("The broken file cannot be removed") { files.delete(destination) } != true

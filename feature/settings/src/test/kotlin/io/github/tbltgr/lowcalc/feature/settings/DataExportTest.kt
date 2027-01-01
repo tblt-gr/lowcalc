@@ -90,7 +90,7 @@ class DataExportTest {
         documents.put("an earlier backup")
         documents.noStream = true
 
-        assertEquals(DataOutcome.EXPORT_FAILED, export())
+        assertEquals(DataOutcome.EXPORT_CONTENT_UNCERTAIN, export())
 
         assertArrayEquals("an earlier backup".toByteArray(), left)
     }
@@ -185,8 +185,62 @@ class DataExportTest {
         documents.noStream = true
         documents.sizeFailure = SecurityException("no grant")
 
-        assertEquals(DataOutcome.EXPORT_FAILED, export())
+        assertEquals(DataOutcome.EXPORT_CONTENT_UNCERTAIN, export())
 
+        assertArrayEquals("an earlier backup".toByteArray(), left)
+    }
+
+    @Test
+    fun openingMayChangeAFileWithoutReturningAStream() {
+        for (throws in listOf(false, true)) {
+            for (content in listOf("", "truncated")) {
+                documents.put("an earlier backup")
+                documents.givesSize = false
+                documents.contentBeforeOpenFailure = content
+                documents.noStream = !throws
+                documents.openFailure = if (throws) IOException("offline") else null
+
+                assertEquals(DataOutcome.EXPORT_CONTENT_UNCERTAIN, export())
+                assertArrayEquals(content.toByteArray(), left)
+            }
+        }
+    }
+
+    @Test
+    fun openingMayTruncateToANonEmptyFile() {
+        documents.put("an earlier backup")
+        documents.contentBeforeOpenFailure = "truncated"
+        documents.noStream = true
+
+        assertEquals(DataOutcome.EXPORT_CONTENT_UNCERTAIN, export())
+        assertArrayEquals("truncated".toByteArray(), left)
+    }
+
+    @Test
+    fun anInitiallyEmptyFileDoesNotWarnOfAnEarlierBackupWhenOpeningFails() {
+        documents.sizeUnknownAfterOpen = true
+        documents.noStream = true
+
+        assertEquals(DataOutcome.EXPORT_FAILED, export())
+        assertArrayEquals(ByteArray(0), left)
+    }
+
+    @Test
+    fun generationFailureWithUnknownSizeKeepsTheEarlierFile() {
+        documents.put("an earlier backup")
+        documents.givesSize = false
+        backups.exportFailure = IOException("cannot generate")
+
+        assertEquals(DataOutcome.EXPORT_FAILED, export())
+        assertArrayEquals("an earlier backup".toByteArray(), left)
+    }
+
+    @Test
+    fun aRefusedOpeningKeepsAnIntactEarlierBackupAndWarns() {
+        documents.put("an earlier backup")
+        documents.openFailure = IOException("refused")
+
+        assertEquals(DataOutcome.EXPORT_CONTENT_UNCERTAIN, export())
         assertArrayEquals("an earlier backup".toByteArray(), left)
     }
 }
