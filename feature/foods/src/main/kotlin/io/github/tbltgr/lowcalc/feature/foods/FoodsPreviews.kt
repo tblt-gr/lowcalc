@@ -27,6 +27,7 @@ private fun FoodsScreenPreview() {
             onDismissArchive = {},
             onUndo = {},
             onForget = {},
+            onReveal = {},
             modifier = Modifier.background(LowCalcTheme.colors.background),
         )
     }

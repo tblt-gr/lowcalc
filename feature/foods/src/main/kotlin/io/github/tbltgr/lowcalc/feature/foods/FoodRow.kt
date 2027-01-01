@@ -1,30 +1,24 @@
 package io.github.tbltgr.lowcalc.feature.foods
 
-import androidx.annotation.DrawableRes
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import io.github.tbltgr.lowcalc.core.designsystem.component.Figure
 import io.github.tbltgr.lowcalc.core.designsystem.component.RowAction
 import io.github.tbltgr.lowcalc.core.designsystem.component.SwipeableRow
 import io.github.tbltgr.lowcalc.core.designsystem.component.formatFigure
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
-import io.github.tbltgr.lowcalc.core.designsystem.theme.tabularDigits
 import io.github.tbltgr.lowcalc.core.domain.food.Food
 import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
@@ -98,34 +92,6 @@ private fun FoodSummary(
                 incomplete?.let { Figure(it) }
             }
         }
-    }
-}
-
-@Composable
-private fun Figure(
-    text: String,
-    modifier: Modifier = Modifier,
-    @DrawableRes icon: Int? = null,
-) {
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.xxs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) {
-            Icon(
-                painter = painterResource(icon),
-                // The sentence of the row names it.
-                contentDescription = null,
-                modifier = Modifier.size(LowCalcTheme.sizes.iconSmall),
-                tint = LowCalcTheme.colors.textSecondary,
-            )
-        }
-        Text(
-            text = tabularDigits(text),
-            color = LowCalcTheme.colors.textSecondary,
-            style = LowCalcTheme.typography.label,
-        )
     }
 }
 

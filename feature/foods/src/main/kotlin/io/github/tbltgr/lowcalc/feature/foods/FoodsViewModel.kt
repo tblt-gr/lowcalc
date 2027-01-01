@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.tbltgr.lowcalc.core.designsystem.component.UndoableItem
 import io.github.tbltgr.lowcalc.core.domain.food.Food
 import io.github.tbltgr.lowcalc.core.domain.food.FoodRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -39,20 +40,16 @@ sealed interface FoodList {
     ) : FoodList
 }
 
-/** A food just archived, to be undone. Not a data class: each archiving is a message of its own. */
-class ArchivedFood(
-    val id: Long,
-    val name: String,
-)
-
 data class FoodsUiState(
     val query: String = "",
     val list: FoodList = FoodList.Loading,
     /** The food that the open sheet asks about. */
     val toArchive: Food? = null,
-    val archived: ArchivedFood? = null,
+    val archived: UndoableItem? = null,
     /** Failed writes since the last one that succeeded. */
     val failures: Int = 0,
+    /** A food just restored, to be brought into view. */
+    val revealId: Long? = null,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -65,7 +62,7 @@ class FoodsViewModel
     ) : ViewModel() {
         private val query = savedState.getStateFlow(QUERY, "")
         private val toArchive = MutableStateFlow<Food?>(null)
-        private val archived = MutableStateFlow<ArchivedFood?>(null)
+        private val archived = MutableStateFlow<UndoableItem?>(null)
         private val failures = MutableStateFlow(0)
 
         val state: StateFlow<FoodsUiState> =
@@ -95,19 +92,21 @@ class FoodsViewModel
             toArchive.value = null
             write {
                 repository.archive(food.id)
-                archived.value = ArchivedFood(food.id, food.name)
+                archived.value = UndoableItem(food.id, food.name)
             }
         }
 
-        fun undo(food: ArchivedFood) {
+        fun undo(food: UndoableItem) {
             forget(food)
             write { repository.restore(food.id) }
         }
 
         /** Takes the message of [food] away, unless a newer one has replaced it. */
-        fun forget(food: ArchivedFood) {
+        fun forget(food: UndoableItem) {
             archived.compareAndSet(food, null)
         }
+
+        fun revealed() = Unit
 
         // Caught here, so that the failure of one query leaves the next one to be read.
         private fun read(query: String): Flow<FoodList> =

@@ -21,6 +21,7 @@ fun FoodsRoute(
         onDismissArchive = viewModel::dismissArchive,
         onUndo = viewModel::undo,
         onForget = viewModel::forget,
+        onReveal = viewModel::revealed,
         modifier = modifier,
     )
 }
