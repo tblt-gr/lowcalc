@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -35,7 +36,14 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.ImeAction
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
+
+/**
+ * How much a field takes, far above what any value needs: a long paste is cut, and what is kept to be restored
+ * stays small.
+ */
+private const val MAX_TYPED_LENGTH = 1_000
 
 /** What is drawn and said around what is typed. */
 internal data class FieldDecoration(
@@ -49,7 +57,8 @@ internal data class FieldDecoration(
 
 /**
  * A field of a form: its label, what is typed in a box, and under it what is wrong. The whole of it takes a
- * touch, and TalkBack reads it as one. While it has the focus it stays in view, error included.
+ * touch, and TalkBack reads it as one. While it has the focus it stays in view, error included. [onNext] is
+ * what the key "Next" of the keyboard does, in place of going to what follows.
  */
 @Composable
 internal fun Field(
@@ -59,6 +68,7 @@ internal fun Field(
     keyboard: KeyboardOptions,
     lines: TextFieldLineLimits,
     modifier: Modifier = Modifier,
+    onNext: (() -> Unit)? = null,
 ) {
     val colors = LowCalcTheme.colors
     val input = rememberSyncedText(value)
@@ -80,12 +90,16 @@ internal fun Field(
                     for (index in length - 1 downTo 0) {
                         if (charAt(index) == '\n') replace(index, index + 1, " ")
                     }
+                    cut(MAX_TYPED_LENGTH)
                     input.report(asCharSequence().toString(), report)
                 },
             lineLimits = lines,
             textStyle = LowCalcTheme.typography.bodyRegular.copy(color = colors.textPrimary),
             cursorBrush = SolidColor(colors.accent),
             keyboardOptions = keyboard,
+            onKeyboardAction = { default ->
+                if (onNext != null && keyboard.imeAction == ImeAction.Next) onNext() else default()
+            },
             decorator = { textField ->
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -96,8 +110,15 @@ internal fun Field(
                 }
             },
         )
-        FieldError(decoration.error)
+        FieldError(decoration.error, decoration.spokenLabel)
     }
+}
+
+/** Keeps the first [length] characters, never the half of one. */
+private fun TextFieldBuffer.cut(length: Int) {
+    if (this.length <= length) return
+    val end = if (charAt(length - 1).isHighSurrogate()) length - 1 else length
+    replace(end, this.length, "")
 }
 
 @Composable

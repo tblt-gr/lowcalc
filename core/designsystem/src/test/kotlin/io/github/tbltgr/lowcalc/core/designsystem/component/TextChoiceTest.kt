@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -40,6 +41,7 @@ class TextChoiceTest {
     private var selected by mutableStateOf<String?>(null)
     private var error by mutableStateOf<String?>(null)
     private var disabled by mutableStateOf(emptySet<String>())
+    private var clearLabel: String? = null
     private val calls = mutableListOf<String>()
 
     private fun show() =
@@ -51,6 +53,7 @@ class TextChoiceTest {
                     selected = selected,
                     onSelect = { calls += it },
                     error = error,
+                    clearLabel = clearLabel,
                 )
             }
         }
@@ -103,5 +106,26 @@ class TextChoiceTest {
         compose
             .onNodeWithText("Indique le sucre total.")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+    }
+
+    @Test
+    fun theChosenOptionOffersToClearTheChoiceWhenItCanBeCleared() {
+        selected = "Tout"
+        clearLabel = "Effacer le choix"
+        show()
+
+        val actions = compose.onNodeWithText("Tout").fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        compose.runOnIdle { check(actions.single { it.label == "Effacer le choix" }.action()) }
+
+        assertEquals(listOf("Tout"), calls)
+        compose.onNodeWithText("Aucun").assert(SemanticsMatcher.keyNotDefined(SemanticsActions.CustomActions))
+    }
+
+    @Test
+    fun aChoiceThatCannotStayEmptyOffersNoSuchThing() {
+        selected = "Tout"
+        show()
+
+        compose.onNodeWithText("Tout").assert(SemanticsMatcher.keyNotDefined(SemanticsActions.CustomActions))
     }
 }

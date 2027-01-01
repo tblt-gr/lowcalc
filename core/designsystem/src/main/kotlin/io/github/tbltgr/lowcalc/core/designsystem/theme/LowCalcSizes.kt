@@ -22,6 +22,8 @@ data class LowCalcSizes(
     val hairline: Dp,
     /** How far a row is dragged, at least, for its action to fire. */
     val swipeThreshold: Dp,
+    /** Under this height, a screen lets its header and its button scroll with what lies between. */
+    val shortScreen: Dp,
 )
 
 internal val Sizes =
@@ -35,4 +37,5 @@ internal val Sizes =
         indicator = 2.dp,
         hairline = 1.dp,
         swipeThreshold = 96.dp,
+        shortScreen = 400.dp,
     )

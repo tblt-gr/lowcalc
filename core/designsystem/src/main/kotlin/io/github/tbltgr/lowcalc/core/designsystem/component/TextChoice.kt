@@ -23,7 +23,10 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 
@@ -37,6 +40,9 @@ data class TextOption<T>(
  * A value chosen among a few, side by side under [label], stacked when a word would not fit its share. The
  * chosen one is in the accent colour and underlined. None is while [selected] is null. Every tap is reported,
  * also on the chosen option. Asked for the focus, by a keyboard or to show its [error], it takes it.
+ *
+ * Give [clearLabel] when a tap on the chosen option clears the choice: a screen reader has no tap on a selected
+ * radio button, and gets an action of that name in its place.
  */
 @Composable
 fun <T> TextChoice(
@@ -46,6 +52,7 @@ fun <T> TextChoice(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     error: String? = null,
+    clearLabel: String? = null,
 ) {
     val colors = LowCalcTheme.colors
     val shape = LowCalcTheme.shapes.control
@@ -67,11 +74,17 @@ fun <T> TextChoice(
                 .selectableGroup(),
         ) {
             options.forEach { option ->
-                Option(option, chosen = option.value == selected, onSelect = { onSelect(option.value) })
+                val chosen = option.value == selected
+                Option(
+                    option = option,
+                    chosen = chosen,
+                    onSelect = { onSelect(option.value) },
+                    clearLabel = clearLabel.takeIf { chosen && option.enabled },
+                )
             }
         }
         // In touch mode no option takes the focus: the error does, for TalkBack to read it.
-        FieldError(error, Modifier.focusable())
+        FieldError(error, label, Modifier.focusable())
     }
 }
 
@@ -81,6 +94,7 @@ private fun <T> Option(
     chosen: Boolean,
     onSelect: () -> Unit,
     modifier: Modifier = Modifier,
+    clearLabel: String? = null,
 ) {
     val colors = LowCalcTheme.colors
     val color =
@@ -95,7 +109,16 @@ private fun <T> Option(
             modifier
                 .clip(LowCalcTheme.shapes.control)
                 .selectable(selected = chosen, enabled = option.enabled, role = Role.RadioButton, onClick = onSelect)
-                .heightIn(min = LowCalcTheme.sizes.touchTarget)
+                .semantics {
+                    if (clearLabel == null) return@semantics
+                    customActions =
+                        listOf(
+                            CustomAccessibilityAction(clearLabel) {
+                                onSelect()
+                                true
+                            },
+                        )
+                }.heightIn(min = LowCalcTheme.sizes.touchTarget)
                 .padding(horizontal = LowCalcTheme.spacing.xxs, vertical = LowCalcTheme.spacing.sm),
         contentAlignment = Alignment.Center,
     ) {
