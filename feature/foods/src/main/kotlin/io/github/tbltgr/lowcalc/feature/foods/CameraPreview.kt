@@ -18,7 +18,6 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.lifecycle.awaitInstance
 import androidx.camera.view.PreviewView
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -67,8 +66,12 @@ internal fun CameraPreview(
             // A texture, which Compose can clip and draw over.
             PreviewView(context).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE }
         }
-    LaunchedEffect(view, owner) { readCodes(context, owner, view, { found(it) }, { failed() }) }
-    AndroidView(factory = { view }, modifier = modifier)
+    BoundToSize(
+        key = view to owner,
+        bind = { readCodes(context, owner, view, { found(it) }, { failed() }) },
+    ) { sized ->
+        AndroidView(factory = { view }, modifier = modifier.then(sized))
+    }
 }
 
 /** Runs until cancelled. */
@@ -126,8 +129,7 @@ private fun LiveData<CameraState>.statuses(owner: LifecycleOwner): Flow<CameraSt
             Observer<CameraState> {
                 trySend(
                     CameraStatus(
-                        open = it.type == CameraState.Type.OPEN,
-                        pendingOpen = it.type == CameraState.Type.PENDING_OPEN,
+                        state = it.type,
                         failed = it.error != null,
                         critical = it.error?.type == CameraState.ErrorType.CRITICAL,
                     ),

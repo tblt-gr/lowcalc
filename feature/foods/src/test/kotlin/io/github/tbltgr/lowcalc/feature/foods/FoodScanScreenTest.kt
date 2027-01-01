@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
@@ -232,5 +234,20 @@ class FoodScanScreenTest : FoodScanScreenSupport() {
         compose.onNodeWithText("Restaurer").performClick()
         settle()
         assertEquals(listOf("food 7"), calls.all)
+    }
+
+    // The camera would otherwise be laid out above a keyboard that is leaving.
+    @Test
+    fun theKeyboardIsGivenUpBeforeTheCameraOpens() {
+        compose.setContent {
+            LowCalcTheme(darkTheme = false) {
+                FoodFormScreen(FoodFormState(status = FormStatus.READY), FoodFormActions())
+            }
+        }
+        compose.field(NAME).performClick().assertIsFocused()
+
+        compose.onNodeWithText(SCAN).performClick()
+
+        compose.field(NAME).assertIsNotFocused()
     }
 }

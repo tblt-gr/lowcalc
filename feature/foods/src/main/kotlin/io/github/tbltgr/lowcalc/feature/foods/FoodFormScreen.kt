@@ -84,6 +84,11 @@ internal fun FoodFormScreen(
                             state = state,
                             actions =
                                 actions.copy(
+                                    onScan = {
+                                        // The camera would open above a keyboard that is leaving.
+                                        focus.clearFocus()
+                                        actions.onScan()
+                                    },
                                     onCopy = { name ->
                                         focus.clearFocus()
                                         actions.onCopy(name)

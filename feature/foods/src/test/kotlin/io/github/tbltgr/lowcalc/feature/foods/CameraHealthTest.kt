@@ -1,5 +1,6 @@
 package io.github.tbltgr.lowcalc.feature.foods
 
+import androidx.camera.core.CameraState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -11,13 +12,14 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private val Open = CameraStatus(open = true, pendingOpen = false, failed = false, critical = false)
-private val Waiting = CameraStatus(open = false, pendingOpen = true, failed = false, critical = false)
+private val Open = CameraStatus(CameraState.Type.OPEN, failed = false, critical = false)
+private val Waiting = CameraStatus(CameraState.Type.PENDING_OPEN, failed = false, critical = false)
+private val Opening = CameraStatus(CameraState.Type.OPENING, failed = false, critical = false)
 
 // Taken by another app, or disconnected: CameraX says it may come back.
-private val Busy = CameraStatus(open = false, pendingOpen = true, failed = true, critical = false)
-private val Retrying = CameraStatus(open = false, pendingOpen = false, failed = true, critical = false)
-private val Broken = CameraStatus(open = false, pendingOpen = false, failed = true, critical = true)
+private val Busy = CameraStatus(CameraState.Type.PENDING_OPEN, failed = true, critical = false)
+private val Retrying = CameraStatus(CameraState.Type.OPENING, failed = true, critical = false)
+private val Broken = CameraStatus(CameraState.Type.CLOSING, failed = true, critical = true)
 
 /** When a camera that does not open is given up. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -75,6 +77,29 @@ class CameraHealthTest {
             after(1_000)
 
             assertTrue(givenUp())
+        }
+
+    // Android 10 to 12L: CameraX tries a busy camera again for half an hour, without ever waiting for it.
+    @Test
+    fun aCameraThatIsOnlyEverTriedAgainIsGivenUp() =
+        runTest {
+            val givenUp = watch()
+            status.value = Retrying
+
+            after(5_000)
+
+            assertTrue(givenUp())
+        }
+
+    @Test
+    fun aSlowCameraWithoutAnErrorIsKept() =
+        runTest {
+            val givenUp = watch()
+            status.value = Opening
+
+            after(60_000)
+
+            assertFalse(givenUp())
         }
 
     @Test
