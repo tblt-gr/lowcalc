@@ -48,6 +48,15 @@ internal interface SavedMealDao {
     @Query("SELECT EXISTS(SELECT 1 FROM saved_meal_item WHERE food_id = :foodId)")
     suspend fun usesFood(foodId: Long): Boolean
 
+    // Called in the same write transaction as insert, including archived rows.
+    @Query(
+        "SELECT CASE WHEN COALESCE(MAX(id), 0) < :limit THEN COALESCE(MAX(id), 0) + 1 " +
+            "WHEN NOT EXISTS (SELECT 1 FROM saved_meal WHERE id = 1) THEN 1 " +
+            "ELSE (SELECT MIN(f.id + 1) FROM saved_meal f WHERE f.id < :limit " +
+            "AND NOT EXISTS (SELECT 1 FROM saved_meal next WHERE next.id = f.id + 1)) END FROM saved_meal",
+    )
+    suspend fun nextId(limit: Long): Long?
+
     @Insert
     suspend fun insert(meal: SavedMealEntity): Long
 

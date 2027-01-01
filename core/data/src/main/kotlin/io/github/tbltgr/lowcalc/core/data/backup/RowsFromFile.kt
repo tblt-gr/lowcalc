@@ -24,7 +24,7 @@ import java.time.DateTimeException
 import java.time.Instant
 
 /** The highest whole number that every JSON reader keeps exact, far above the ids that the app gives. */
-private const val MAX_ID = (1L shl 53) - 1
+internal const val MAX_ID = (1L shl 53) - 1
 
 /** What a restore writes. */
 internal class BackupRows(

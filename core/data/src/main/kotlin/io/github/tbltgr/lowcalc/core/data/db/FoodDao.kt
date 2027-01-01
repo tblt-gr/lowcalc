@@ -24,6 +24,15 @@ internal interface FoodDao {
     @Query("SELECT * FROM food WHERE barcode = :barcode")
     suspend fun foodByBarcode(barcode: String): FoodEntity?
 
+    // Called in the same write transaction as insert, including archived rows.
+    @Query(
+        "SELECT CASE WHEN COALESCE(MAX(id), 0) < :limit THEN COALESCE(MAX(id), 0) + 1 " +
+            "WHEN NOT EXISTS (SELECT 1 FROM food WHERE id = 1) THEN 1 " +
+            "ELSE (SELECT MIN(f.id + 1) FROM food f WHERE f.id < :limit " +
+            "AND NOT EXISTS (SELECT 1 FROM food next WHERE next.id = f.id + 1)) END FROM food",
+    )
+    suspend fun nextId(limit: Long): Long?
+
     @Insert
     suspend fun insert(food: FoodEntity): Long
 
