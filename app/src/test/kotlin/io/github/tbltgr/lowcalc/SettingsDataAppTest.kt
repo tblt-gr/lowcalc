@@ -110,6 +110,16 @@ class SettingsDataAppTest {
     }
 
     @Test
+    fun theMessageOfARestoreStaysThroughARecreation() {
+        launch()
+        restoreTheBackup()
+
+        controller.recreate()
+
+        shows("Données restaurées.")
+    }
+
+    @Test
     fun theArchivedFoodAndMealAreRestoredFromTheArchives() {
         launch()
         restoreTheBackup()

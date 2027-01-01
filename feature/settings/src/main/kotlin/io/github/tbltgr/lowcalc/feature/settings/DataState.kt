@@ -50,4 +50,6 @@ data class DataState(
     val outcome: DataOutcome? = null,
     /** Counts the outcomes, so that the same one said twice is announced twice. */
     val outcomes: Int = 0,
+    /** Whether [outcome] has been on screen. */
+    val seen: Boolean = false,
 )

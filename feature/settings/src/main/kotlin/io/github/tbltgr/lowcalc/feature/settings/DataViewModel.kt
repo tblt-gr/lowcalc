@@ -38,6 +38,10 @@ class DataViewModel
         fun dismissRestore() = operations.dismiss()
 
         fun fail(outcome: DataOutcome) = operations.fail(outcome)
+
+        fun outcomeShown() = operations.shown()
+
+        fun leave() = operations.left()
     }
 
 private val DataStep.picked: Uri?

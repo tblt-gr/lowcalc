@@ -19,6 +19,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -38,6 +40,7 @@ internal fun DataSection(
     onRestore: () -> Unit,
     onOpenArchives: () -> Unit,
     modifier: Modifier = Modifier,
+    onSeeOutcome: () -> Unit = {},
 ) {
     val running =
         when (state.step) {
@@ -59,7 +62,7 @@ internal fun DataSection(
                 enabled = free,
                 running = running == Entry.EXPORT,
             )
-            OutcomeLine(state, Entry.EXPORT)
+            OutcomeLine(state, Entry.EXPORT, onSeeOutcome)
             Separator()
             DataRow(
                 title = stringResource(R.string.settings_restore),
@@ -68,7 +71,7 @@ internal fun DataSection(
                 enabled = free,
                 running = running == Entry.RESTORE,
             )
-            OutcomeLine(state, Entry.RESTORE)
+            OutcomeLine(state, Entry.RESTORE, onSeeOutcome)
             Separator()
             DataRow(
                 title = stringResource(R.string.settings_archives),
@@ -137,18 +140,23 @@ private fun DataRow(
 private fun OutcomeLine(
     state: DataState,
     entry: Entry,
+    onSee: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val outcome = state.outcome?.takeIf { it.entry == entry } ?: return
     // A screen reader announces the message when it appears: each outcome makes a new one.
     key(state.outcomes) {
         val inView = remember { BringIntoViewRequester() }
+        // Already read before a rotation, it does not move the screen again.
+        val new = remember { !state.seen }
         Text(
             text = stringResource(outcome.message),
             modifier =
                 modifier
                     .fillMaxWidth()
                     .bringIntoViewRequester(inView)
+                    // Seen once some of it is in the window, not merely composed off it.
+                    .onGloballyPositioned { if (!it.boundsInWindow().isEmpty) onSee() }
                     .padding(horizontal = LowCalcTheme.spacing.md)
                     .padding(bottom = LowCalcTheme.spacing.sm)
                     .semantics { liveRegion = LiveRegionMode.Polite },
@@ -156,7 +164,7 @@ private fun OutcomeLine(
             style = LowCalcTheme.typography.bodyRegular,
         )
         // At large text the row that was tapped can be at the bottom of the screen.
-        LaunchedEffect(Unit) { inView.bringIntoView() }
+        LaunchedEffect(Unit) { if (new) inView.bringIntoView() }
     }
 }
 

@@ -70,6 +70,12 @@ class DataOperations(
         if (current.value.step == DataStep.Idle) end(outcome)
     }
 
+    /** The outcome has been on screen. */
+    fun shown() = current.update { it.copy(seen = true) }
+
+    /** The screen of the data is left: an outcome that was seen is not said again, another one waits. */
+    fun left() = current.update { if (it.seen) it.copy(outcome = null) else it }
+
     /** Runs [restore], that of an archived item, unless something else is under way. */
     fun restoreArchived(restore: suspend () -> Unit) =
         start(DataStep.RestoringArchived) {
@@ -135,16 +141,21 @@ class DataOperations(
                 attempt("The broken file cannot be removed") { files.delete(destination) } != true
             }
         return when (held) {
-            false -> if (left) DataOutcome.EXPORT_LEFT_A_FILE else DataOutcome.EXPORT_FAILED
+            false -> {
+                if (left) DataOutcome.EXPORT_LEFT_A_FILE else DataOutcome.EXPORT_FAILED
+            }
 
-            true -> if (left) DataOutcome.EXPORT_LOST_EARLIER_AND_LEFT_A_FILE else DataOutcome.EXPORT_LOST_EARLIER
+            true -> {
+                if (left) DataOutcome.EXPORT_LOST_EARLIER_AND_LEFT_A_FILE else DataOutcome.EXPORT_LOST_EARLIER
+            }
 
-            null ->
+            null -> {
                 if (left) {
                     DataOutcome.EXPORT_MAY_HAVE_LOST_AND_LEFT_A_FILE
                 } else {
                     DataOutcome.EXPORT_MAY_HAVE_LOST
                 }
+            }
         }
     }
 

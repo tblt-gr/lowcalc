@@ -2,9 +2,11 @@ package io.github.tbltgr.lowcalc.feature.settings
 
 import android.content.ActivityNotFoundException
 import android.util.Log
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -55,11 +57,18 @@ fun DataRoute(
         }
     }
 
+    val activity = LocalActivity.current
+    // Gone to another tab or screen, what was read is not said again. A rotation goes nowhere.
+    DisposableEffect(viewModel) {
+        onDispose { if (activity?.isChangingConfigurations != true) viewModel.leave() }
+    }
+
     DataSection(
         state = state,
         onExport = { if (!picking) askingExport = true },
         onRestore = { pick(DataOutcome.RESTORE_FAILED) { open.launch(AnyType) } },
         onOpenArchives = { if (!picking) onOpenArchives() },
+        onSeeOutcome = viewModel::outcomeShown,
         modifier = modifier,
     )
     if (askingExport) {
