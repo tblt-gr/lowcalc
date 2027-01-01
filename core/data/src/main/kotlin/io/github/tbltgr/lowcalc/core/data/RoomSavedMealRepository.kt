@@ -6,6 +6,7 @@ import io.github.tbltgr.lowcalc.core.data.db.LowCalcDatabase
 import io.github.tbltgr.lowcalc.core.data.db.SavedMealEntity
 import io.github.tbltgr.lowcalc.core.data.db.SavedMealItemEntity
 import io.github.tbltgr.lowcalc.core.data.db.SavedMealWithItems
+import io.github.tbltgr.lowcalc.core.data.db.idSequence
 import io.github.tbltgr.lowcalc.core.domain.meal.MealIngredient
 import io.github.tbltgr.lowcalc.core.domain.meal.SavedMeal
 import io.github.tbltgr.lowcalc.core.domain.meal.SavedMealDraft
@@ -72,7 +73,10 @@ internal class RoomSavedMealRepository(
         val name = storedName(draft.name)
         val row =
             SavedMealEntity(
-                id = previous?.id ?: requireNotNull(dao.nextId(MAX_ID)) { "No id is available" },
+                id =
+                    previous?.id ?: requireNotNull(dao.nextId(database.idSequence("saved_meal"), MAX_ID)) {
+                        "No id is available"
+                    },
                 name = name,
                 normalizedName = normalizeName(name),
                 createdAt = previous?.createdAt ?: now,

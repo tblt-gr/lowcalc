@@ -4,6 +4,7 @@ import androidx.room3.withWriteTransaction
 import io.github.tbltgr.lowcalc.core.data.backup.MAX_ID
 import io.github.tbltgr.lowcalc.core.data.db.FoodEntity
 import io.github.tbltgr.lowcalc.core.data.db.LowCalcDatabase
+import io.github.tbltgr.lowcalc.core.data.db.idSequence
 import io.github.tbltgr.lowcalc.core.domain.food.Food
 import io.github.tbltgr.lowcalc.core.domain.food.FoodDraft
 import io.github.tbltgr.lowcalc.core.domain.food.FoodProblem
@@ -73,7 +74,10 @@ internal class RoomFoodRepository(
         val name = storedName(draft.name)
         val row =
             FoodEntity(
-                id = previous?.id ?: requireNotNull(dao.nextId(MAX_ID)) { "No id is available" },
+                id =
+                    previous?.id ?: requireNotNull(dao.nextId(database.idSequence("food"), MAX_ID)) {
+                        "No id is available"
+                    },
                 name = name,
                 normalizedName = normalizeName(name),
                 base = draft.base,

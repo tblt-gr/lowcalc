@@ -61,4 +61,18 @@ class BackupIdAllocationTest {
             assertTrue(ids.all { it in 1..LIMIT })
             store.backups.valid(store.backups.bytes())
         }
+    @Test
+    fun whenTheTwoHighestIdsAreOccupiedCreationsFindGaps() =
+        runTest {
+            store.backups.restore(store.backups.valid(resource("v0.2.0-limits.json")))
+            val food = store.create(draft("À déplacer"))
+            store.execute("UPDATE food SET id = ${LIMIT - 1} WHERE id = $food")
+            val before = store.rows("id").map { it.single()!!.toLong() }.toSet()
+
+            val added = (1..3).map { store.create(draft("Autre $it")) }
+
+            assertEquals(3, added.toSet().size)
+            assertTrue(added.all { it in 1..LIMIT && it !in before })
+            store.backups.valid(store.backups.bytes())
+        }
 }

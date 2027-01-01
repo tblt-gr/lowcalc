@@ -26,12 +26,17 @@ internal interface FoodDao {
 
     // Called in the same write transaction as insert, including archived rows.
     @Query(
-        "SELECT CASE WHEN COALESCE(MAX(id), 0) < :limit THEN COALESCE(MAX(id), 0) + 1 " +
+        "SELECT CASE WHEN :sequence < :limit THEN :sequence + 1 " +
+            "WHEN COALESCE((SELECT MAX(id) FROM food WHERE id < :limit), 0) < :limit - 1 " +
+            "THEN COALESCE((SELECT MAX(id) FROM food WHERE id < :limit), 0) + 1 " +
             "WHEN NOT EXISTS (SELECT 1 FROM food WHERE id = 1) THEN 1 " +
             "ELSE (SELECT MIN(f.id + 1) FROM food f WHERE f.id < :limit " +
-            "AND NOT EXISTS (SELECT 1 FROM food next WHERE next.id = f.id + 1)) END FROM food",
+            "AND NOT EXISTS (SELECT 1 FROM food next WHERE next.id = f.id + 1)) END",
     )
-    suspend fun nextId(limit: Long): Long?
+    suspend fun nextId(
+        sequence: Long,
+        limit: Long,
+    ): Long?
 
     @Insert
     suspend fun insert(food: FoodEntity): Long
