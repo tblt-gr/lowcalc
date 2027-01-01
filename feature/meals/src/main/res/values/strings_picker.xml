@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picker_title">Choisir un aliment</string>
+    <string name="picker_search">Chercher un aliment</string>
+    <string name="picker_search_clear">Effacer la recherche</string>
+    <string name="picker_values_caption">Valeurs pour 100\u00A0g, sauf mention</string>
+    <string name="picker_base_millilitres">pour 100\u00A0ml</string>
+    <string name="picker_base_piece">pour 1\u00A0pièce</string>
+    <string name="picker_incomplete">À compléter dans Aliments avant de l’ajouter.</string>
+    <string name="picker_empty">Aucun aliment</string>
+    <string name="picker_unreadable">Les aliments n’ont pas pu être lus.</string>
+</resources>

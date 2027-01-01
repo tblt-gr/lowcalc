@@ -19,6 +19,9 @@ data class Macros(
     val fat: Double?,
 )
 
+/** One of the figures of [Macros]. Their order here is the one of a row. */
+enum class RowFigure { ENERGY, PROTEIN, CARBS, FAT }
+
 /**
  * How a screen writes and says one figure: [written] and [spoken] take the figure, and [unknown] is said in
  * place of one that is not known.
@@ -37,37 +40,60 @@ data class MacroTexts(
     val fat: FigureTexts,
 )
 
-/** [macros] in a row, each macro after its icon. TalkBack is told by the row of the list, with [spokenMacros]. */
+/**
+ * [macros] in a row, in [order], each macro after its icon. TalkBack is told by the row of the list, with
+ * [spokenMacros].
+ */
 @Composable
 fun MacroRow(
     macros: Macros,
     texts: MacroTexts,
     modifier: Modifier = Modifier,
+    order: List<RowFigure> = RowFigure.entries,
 ) {
     FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.sm),
         verticalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.xxs),
     ) {
-        Figure(written(macros.energy, texts.energy))
-        Figure(written(macros.protein, texts.protein), icon = R.drawable.ic_drumstick)
-        Figure(written(macros.carbs, texts.carbs), icon = R.drawable.ic_wheat)
-        Figure(written(macros.fat, texts.fat), icon = R.drawable.ic_droplet)
+        order.forEach { figure ->
+            Figure(written(macros.of(figure), texts.of(figure)), icon = figure.icon)
+        }
     }
 }
 
-/** What TalkBack reads for each figure of [macros], in the order they are shown. */
+/** What TalkBack reads for each figure of [macros], in [order], as they are shown. */
 @Composable
 fun spokenMacros(
     macros: Macros,
     texts: MacroTexts,
-): List<String> =
-    listOf(
-        spoken(macros.energy, texts.energy),
-        spoken(macros.protein, texts.protein),
-        spoken(macros.carbs, texts.carbs),
-        spoken(macros.fat, texts.fat),
-    )
+    order: List<RowFigure> = RowFigure.entries,
+): List<String> = order.map { figure -> spoken(macros.of(figure), texts.of(figure)) }
+
+private fun Macros.of(figure: RowFigure): Double? =
+    when (figure) {
+        RowFigure.ENERGY -> energy
+        RowFigure.PROTEIN -> protein
+        RowFigure.CARBS -> carbs
+        RowFigure.FAT -> fat
+    }
+
+private fun MacroTexts.of(figure: RowFigure): FigureTexts =
+    when (figure) {
+        RowFigure.ENERGY -> energy
+        RowFigure.PROTEIN -> protein
+        RowFigure.CARBS -> carbs
+        RowFigure.FAT -> fat
+    }
+
+private val RowFigure.icon: Int?
+    get() =
+        when (this) {
+            RowFigure.ENERGY -> null
+            RowFigure.PROTEIN -> R.drawable.ic_drumstick
+            RowFigure.CARBS -> R.drawable.ic_wheat
+            RowFigure.FAT -> R.drawable.ic_droplet
+        }
 
 @Composable
 private fun written(

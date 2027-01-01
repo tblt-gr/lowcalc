@@ -4,12 +4,13 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 import org.junit.Assert.assertEquals
@@ -21,13 +22,16 @@ private const val SEARCH_FOOD = "Chercher un aliment"
 private const val NONE = "Aucun aliment"
 
 private const val OATS_SAID =
-    "Flocons d’avoine, 372 kilocalories, 14 grammes de protéines, 59 grammes de glucides, " +
-        "7 grammes de lipides"
+    "Flocons d’avoine, 372 kilocalories, 7 grammes de lipides, 59 grammes de glucides, " +
+        "14 grammes de protéines"
+private const val MILK_SAID =
+    "Lait demi-écrémé, 46 kilocalories, 2 grammes de lipides, 5 grammes de glucides, " +
+        "3 grammes de protéines, pour 100\u00A0ml"
 private const val EGG_SAID =
-    "Œuf, 72 kilocalories, 6 grammes de protéines, 0 gramme de glucides, 5 grammes de lipides, " +
+    "Œuf, 72 kilocalories, 5 grammes de lipides, 0 gramme de glucides, 6 grammes de protéines, " +
         "pour 1\u00A0pièce"
 private const val SOUP_SAID =
-    "Soupe, 40 kilocalories, protéines inconnues, glucides inconnus, lipides inconnus, " +
+    "Soupe, 40 kilocalories, lipides inconnus, glucides inconnus, protéines inconnues, " +
         "À compléter dans Aliments avant de l’ajouter."
 
 /** The picker that the composer opens to add a food. */
@@ -45,7 +49,7 @@ internal class ComposerPickerTest : ComposerRouteTest() {
     }
 
     private fun search(text: String) {
-        compose.onNodeWithText(SEARCH_FOOD).performTextInput(text)
+        compose.onNode(hasSetTextAction()).performTextReplacement(text)
         compose.waitForIdle()
     }
 
@@ -150,13 +154,16 @@ internal class ComposerPickerTest : ComposerRouteTest() {
     fun aTapThatComesAtOnceAfterThePickerClosesDoesNothing() {
         show(id = 1)
         openPicker()
+        compose.mainClock.autoAdvance = false
         food(EGG_SAID).performClick()
-        compose.waitForIdle()
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeByFrame()
 
         compose.onNodeWithText(SAVE_MEAL).performClick()
-        compose.waitForIdle()
+        compose.mainClock.advanceTimeByFrame()
 
         assertEquals(emptyList<String>(), repository.writes)
+        compose.mainClock.autoAdvance = true
         rest()
         compose.onNodeWithText(SAVE_MEAL).performClick()
         compose.waitForIdle()
@@ -168,6 +175,7 @@ internal class ComposerPickerTest : ComposerRouteTest() {
         show()
         type(MEAL_NAME, "Goûter")
         openPicker()
+        compose.onNodeWithText(SEARCH_FOOD).assertExists()
         search("lait")
 
         killTheProcess()
@@ -176,10 +184,7 @@ internal class ComposerPickerTest : ComposerRouteTest() {
         compose.onNodeWithText(TITLE).assertIsDisplayed()
         compose.onNodeWithText("lait").assertIsDisplayed()
         food(EGG_SAID).assertDoesNotExist()
-        pick(
-            "Lait demi-écrémé, 46 kilocalories, 3 grammes de protéines, 5 grammes de glucides, " +
-                "2 grammes de lipides, pour 100\u00A0ml",
-        )
+        pick(MILK_SAID)
         assertEquals("Goûter", typed(MEAL_NAME))
         assertEquals("100", typed(MILK_QUANTITY))
     }

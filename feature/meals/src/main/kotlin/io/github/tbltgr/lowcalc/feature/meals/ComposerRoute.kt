@@ -5,9 +5,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.tbltgr.lowcalc.core.designsystem.component.SettledTouches
 
 /**
  * The composer of a saved meal, new or stored. [onClose] leaves it, and [onArchive] leaves it for the list,
@@ -25,7 +27,8 @@ fun ComposerRoute(
     val close by rememberUpdatedState(onClose)
     val archived by rememberUpdatedState(onArchive)
     // Back goes the way of the cross. Otherwise the system handles it, and shows what is under the composer.
-    BackHandler(enabled = state.done == null && (state.changed || state.busy), onBack = viewModel::leave)
+    val guarded = !state.picking && state.done == null && (state.changed || state.busy)
+    BackHandler(enabled = guarded, onBack = viewModel::leave)
     LaunchedEffect(state.done) {
         when (val done = state.done) {
             null -> {}
@@ -39,30 +42,52 @@ fun ComposerRoute(
             }
         }
     }
-    ComposerScreen(
-        state = state,
-        actions =
-            ComposerActions(
-                onClose = viewModel::leave,
-                onStay = viewModel::stay,
-                onAbandon = viewModel::abandon,
-                onName = viewModel::name,
-                line =
-                    LineActions(
-                        onQuantity = viewModel::quantity,
-                        onIncrease = viewModel::increase,
-                        onDecrease = viewModel::decrease,
-                        onToggle = viewModel::toggle,
-                        onRemove = viewModel::remove,
-                    ),
-                onAddFood = viewModel::openPicker,
-                onSave = viewModel::save,
-                onAskToArchive = viewModel::askToArchive,
-                onConfirmArchive = viewModel::confirmArchive,
-                onDismissArchive = viewModel::dismissArchive,
-                onAttend = viewModel::attended,
-                onReveal = viewModel::revealed,
-            ),
-        modifier = modifier,
-    )
+    // The composer keeps where it was scrolled to while the picker covers it.
+    val saved = rememberSaveableStateHolder()
+    SettledTouches(state.picking, modifier) {
+        if (state.picking) {
+            val foods by picker.state.collectAsStateWithLifecycle()
+            val closePicker = {
+                picker.clear()
+                viewModel.closePicker()
+            }
+            BackHandler(onBack = closePicker)
+            FoodPicker(
+                state = foods,
+                onSearch = picker::search,
+                onPick = { food ->
+                    picker.clear()
+                    viewModel.pick(food)
+                },
+                onClose = closePicker,
+            )
+        } else {
+            saved.SaveableStateProvider("composer") {
+                ComposerScreen(state = state, actions = viewModel.actions())
+            }
+        }
+    }
 }
+
+private fun ComposerViewModel.actions() =
+    ComposerActions(
+        onClose = ::leave,
+        onStay = ::stay,
+        onAbandon = ::abandon,
+        onName = ::name,
+        line =
+            LineActions(
+                onQuantity = ::quantity,
+                onIncrease = ::increase,
+                onDecrease = ::decrease,
+                onToggle = ::toggle,
+                onRemove = ::remove,
+            ),
+        onAddFood = ::openPicker,
+        onSave = ::save,
+        onAskToArchive = ::askToArchive,
+        onConfirmArchive = ::confirmArchive,
+        onDismissArchive = ::dismissArchive,
+        onAttend = ::attended,
+        onReveal = ::revealed,
+    )
