@@ -23,7 +23,7 @@ fun FoodFormRoute(
     onArchive: (ArchivedFood) -> Unit,
     modifier: Modifier = Modifier,
     onFood: (Long) -> Unit = { onClose() },
-    scanner: BarcodeScanner = BarcodeScanner { },
+    scanner: BarcodeScanner = CameraBarcodeScanner,
     viewModel: FoodFormViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

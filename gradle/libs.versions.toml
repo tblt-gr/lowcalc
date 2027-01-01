@@ -6,6 +6,7 @@ android-compileSdkMinor = "1"
 android-minSdk = "28"
 android-targetSdk = "37"
 androidxHilt = "1.4.0"
+camerax = "1.7.0"
 composeBom = "2026.12.00"
 composeRules = "0.6.10"
 coreSplashscreen = "1.2.0"
@@ -26,6 +27,7 @@ serialization = "1.13.0"
 spotless = "8.12.0"
 sqlite = "2.7.1"
 turbine = "1.2.1"
+zxingCpp = "3.2.3"
 # Patched versions of libraries that the build tools bring: see the bundle "patched-build".
 bouncycastle = "1.87"
 commonsLang3 = "3.18.0"
@@ -37,6 +39,9 @@ jose4j = "0.9.6"
 [libraries]
 activity = { module = "androidx.activity:activity", version.ref = "activity" }
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
+camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }
+camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-foundation = { module = "androidx.compose.foundation:foundation" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
@@ -70,6 +75,7 @@ serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-jso
 sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
 sqlite-bundled-jvm = { module = "androidx.sqlite:sqlite-bundled-jvm", version.ref = "sqlite" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
+zxing-cpp = { module = "io.github.zxing-cpp:android", version.ref = "zxingCpp" }
 
 # Plugins that build-logic compiles against.
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }

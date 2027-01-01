@@ -6,8 +6,13 @@ plugins {
 }
 
 dependencies {
-    // The back handler of the form.
+    // The back handler of the form and the permission of the camera.
     implementation(libs.activity.compose)
+    // The scanner: see docs/adr/0003-barcode-scanner.md.
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
+    implementation(libs.zxing.cpp)
     implementation(libs.compose.material3)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.hilt.android)
