@@ -1,0 +1,9 @@
+{
+  "format": "lowcalc-backup",
+  "version": 1,
+  "appVersion": "0.2.0",
+  "createdAt": "2027-01-05T09:00:00Z",
+  "profile": { "weightKg": null, "bodyFat": null, "targetBodyFat": null, "activity": null, "themeMode": "LIGHT" },
+  "foods": [],
+  "meals": []
+}
