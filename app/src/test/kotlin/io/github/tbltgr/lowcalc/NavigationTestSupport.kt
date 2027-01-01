@@ -67,7 +67,7 @@ internal fun NavigationApp(
     onController(navController)
     LowCalcTheme(darkTheme = false) {
         AppNavHost(navController, graphs = { testScreens(navController, onTouch) }) { tab ->
-            TabPage(tab, navController, foods = { TappedPage() }, settings = {})
+            TabPage(tab, navController, meals = {}, foods = { TappedPage() }, settings = {})
         }
     }
 }

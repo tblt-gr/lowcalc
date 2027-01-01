@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.AccessibilityManager
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.dismiss
@@ -39,18 +40,20 @@ fun UndoHost(
     val data = state.currentSnackbarData ?: return
     val accessibility = LocalAccessibilityManager.current
     LaunchedEffect(data, accessibility) {
-        val millis =
-            accessibility?.calculateRecommendedTimeoutMillis(
-                originalTimeoutMillis = UNDO_MILLIS,
-                containsIcons = false,
-                containsText = true,
-                containsControls = true,
-            ) ?: UNDO_MILLIS
-        delay(millis)
+        delay(accessibility.undoMillis())
         data.dismiss()
     }
     UndoMessage(data, modifier)
 }
+
+/** How long the message stays: 5 s, or longer when the accessibility settings ask for it. */
+internal fun AccessibilityManager?.undoMillis(): Long =
+    this?.calculateRecommendedTimeoutMillis(
+        originalTimeoutMillis = UNDO_MILLIS,
+        containsIcons = false,
+        containsText = true,
+        containsControls = true,
+    ) ?: UNDO_MILLIS
 
 @Composable
 private fun UndoMessage(

@@ -1,6 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="meals_title">Repas</string>
+    <string name="meals_search">Chercher un repas</string>
+    <string name="meals_search_clear">Effacer la recherche</string>
     <string name="meals_empty_title">Aucun repas</string>
-    <string name="meals_empty_message">Tes repas enregistrés seront ici.</string>
+    <string name="meals_empty_message">Compose ton premier repas avec le bouton plus.</string>
+    <string name="meals_no_result">Aucun résultat pour «\u00A0%1$s\u00A0»</string>
+    <string name="meals_unreadable">Les repas n’ont pas pu être lus.</string>
+    <string name="meals_operation_failed">L’opération n’a pas abouti. Réessaie.</string>
+
+    <string name="meals_archive">Archiver</string>
+    <string name="meals_archive_title">Archiver «\u00A0%1$s\u00A0»\u00A0?</string>
+    <string name="meals_archive_message">Il disparaît de tes repas. Les journées passées ne changent pas, et tu peux le restaurer depuis Réglages.</string>
+    <string name="meals_cancel">Annuler</string>
+    <string name="meals_archived">«\u00A0%1$s\u00A0» archivé</string>
+
+    <string name="meals_energy">%1$s\u00A0kcal</string>
+    <string name="meals_grams">%1$s\u00A0g</string>
+
+    <!-- What TalkBack reads in place of the figures and their icons. -->
+    <plurals name="meals_energy_spoken">
+        <item quantity="one">%1$s kilocalorie</item>
+        <item quantity="other">%1$s kilocalories</item>
+    </plurals>
+    <plurals name="meals_protein">
+        <item quantity="one">%1$s gramme de protéines</item>
+        <item quantity="other">%1$s grammes de protéines</item>
+    </plurals>
+    <plurals name="meals_carbs">
+        <item quantity="one">%1$s gramme de glucides</item>
+        <item quantity="other">%1$s grammes de glucides</item>
+    </plurals>
+    <plurals name="meals_fat">
+        <item quantity="one">%1$s gramme de lipides</item>
+        <item quantity="other">%1$s grammes de lipides</item>
+    </plurals>
+    <string name="meals_energy_unknown">énergie inconnue</string>
+    <string name="meals_protein_unknown">protéines inconnues</string>
+    <string name="meals_carbs_unknown">glucides inconnus</string>
+    <string name="meals_fat_unknown">lipides inconnus</string>
 </resources>

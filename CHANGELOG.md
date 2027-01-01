@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - Aliments tab: the list of your foods with their values, a search that ignores accents and case, and archiving by swiping a food left, with a few seconds to undo.
+- The Repas tab lists the saved meals with their energy, protein, carbs and fat, and searches them by name. A swipe to the left archives a meal after a confirmation, with 5 seconds to undo.
 
 ### Changed
 

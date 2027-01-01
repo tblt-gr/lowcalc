@@ -14,6 +14,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * A list on one card, its rows divided by hairlines and kept apart by [key]. A new [scrollKey], a
@@ -40,7 +43,13 @@ fun <T> ListCard(
                     if (index < 0) return@LaunchedEffect
                     // Until the next frame, the list has not laid out the rows it now has.
                     withFrameNanos {}
-                    state.bringIntoView(index, revealKey)
+                    try {
+                        state.bringIntoView(index, revealKey)
+                    } catch (_: CancellationException) {
+                        // A finger holds the list, which stays where it is put. The request is answered
+                        // all the same, or the list would move later. Unless the effect itself ends.
+                        currentCoroutineContext().ensureActive()
+                    }
                     reveal()
                 }
             }

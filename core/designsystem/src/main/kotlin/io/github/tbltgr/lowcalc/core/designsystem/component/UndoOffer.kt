@@ -8,8 +8,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalAccessibilityManager
 
-// Later than this, a screen that comes back no longer shows the message.
+// Later than this, or than the accessibility timeout when it is longer, a screen that comes back no
+// longer shows the message.
 private const val OFFERED_MILLIS = 10_000L
 
 /**
@@ -27,7 +29,8 @@ class UndoableItem(
  * Shows [message] with a button to undo [item], in a host of its own, while both are there. [onUndo]
  * is the button, [onClose] a message that goes by itself. A screen that leaves, for a recreation or
  * another tab, keeps the item: the message is shown again when it comes back, unless the item was
- * made more than 10 s before, in which case it closes.
+ * made more than 10 s before, or more than the accessibility timeout when that is longer, in which
+ * case it closes.
  */
 @Composable
 fun UndoOffer(
@@ -41,9 +44,11 @@ fun UndoOffer(
     val host = remember { SnackbarHostState() }
     val undo by rememberUpdatedState(onUndo)
     val close by rememberUpdatedState(onClose)
+    val accessibility = LocalAccessibilityManager.current
     if (item != null && message != null) {
         LaunchedEffect(item) {
-            val stale = SystemClock.elapsedRealtime() - item.doneAt > OFFERED_MILLIS
+            val offered = maxOf(OFFERED_MILLIS, accessibility.undoMillis())
+            val stale = SystemClock.elapsedRealtime() - item.doneAt > offered
             if (!stale && host.showUndo(message, undoLabel)) undo(item) else close(item)
         }
     }
