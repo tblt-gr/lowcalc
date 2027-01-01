@@ -13,4 +13,6 @@ internal abstract class LowCalcDatabase : RoomDatabase() {
     abstract fun foodDao(): FoodDao
 
     abstract fun savedMealDao(): SavedMealDao
+
+    abstract fun backupDao(): BackupDao
 }

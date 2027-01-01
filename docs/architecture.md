@@ -71,7 +71,7 @@ About 12,000 `day_item` rows a year, a few megabytes: nothing is purged.
 
 ### Backup and restore
 
-A JSON file with a format version, written through the Android file picker. Restore validates the whole file, shows what it contains, asks for confirmation, then replaces the data in one transaction; any failure leaves the data intact. A file newer than the app is refused with an explanation. The file is not encrypted and the export screen says so. The exact format is documented with the code that writes it.
+A JSON file with a format version, written through the Android file picker. Restore validates the whole file, shows what it contains, asks for confirmation, then replaces the data in one transaction; any failure leaves the data intact. A file newer than the app is refused with an explanation. The file is not encrypted and the export screen says so. The format, and what a reader accepts, are in [backup-format.md](backup-format.md).
 
 ### Food import
 

@@ -114,7 +114,8 @@ class ConcurrentBaseChangeTest {
         val result = first()
         val otherResult = requireNotNull(other) { "no statement holds $check" }.await()
         // What follows the end of the first transaction belongs to the other save.
-        return Race(result, otherResult, steps.take(ONE_TRANSACTION.size))
+        // A copy first: taken from the list itself, a step added meanwhile would come along.
+        return Race(result, otherResult, steps.toList().take(ONE_TRANSACTION.size))
     }
 
     /** Whether another connection is refused the write lock, at once. */

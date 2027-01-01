@@ -32,6 +32,24 @@ class FoodProblemsTest {
     }
 
     @Test
+    fun `a name that would be stored empty is blank`() {
+        for (name in listOf("\uFEFF", "\uFFFE", "\uFFFE\uFFFE", "\uFFFE\u2000", " \uFFFF \uFEFF", "\uD800")) {
+            assertEquals("'$name'", setOf(FoodProblem.BlankName), draft(name = name).problems())
+        }
+    }
+
+    @Test
+    fun `a name has at most 200 characters as it is stored`() {
+        // The second is a character of two units.
+        for (name in listOf("a".repeat(200), "a".repeat(198) + "\uD83E\uDD5B", " \uFEFF" + "a".repeat(200) + " ")) {
+            assertEquals("'$name'", none, draft(name = name).problems())
+        }
+        for (name in listOf("a".repeat(201), "a".repeat(199) + "\uD83E\uDD5B", "a".repeat(199) + " b")) {
+            assertEquals("'$name'", setOf(FoodProblem.NameTooLong), draft(name = name).problems())
+        }
+    }
+
+    @Test
     fun `every missing required value is reported at once`() {
         val empty = FoodDraft(" ", FoodBase.G100, null, Nutrients(emptyMap()), FoodOrigin.MANUAL)
 

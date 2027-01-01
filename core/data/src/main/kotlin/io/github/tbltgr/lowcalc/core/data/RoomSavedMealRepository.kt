@@ -11,6 +11,7 @@ import io.github.tbltgr.lowcalc.core.domain.meal.SavedMealDraft
 import io.github.tbltgr.lowcalc.core.domain.meal.SavedMealRepository
 import io.github.tbltgr.lowcalc.core.domain.meal.problems
 import io.github.tbltgr.lowcalc.core.domain.text.normalizeName
+import io.github.tbltgr.lowcalc.core.domain.text.storedName
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.Clock
@@ -67,7 +68,7 @@ internal class RoomSavedMealRepository(
         previous: SavedMealEntity?,
     ): Long {
         val now = clock.millis()
-        val name = draft.name.trim()
+        val name = storedName(draft.name)
         val row =
             SavedMealEntity(
                 // 0 lets the database choose the id.

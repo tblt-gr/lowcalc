@@ -3,7 +3,10 @@ package io.github.tbltgr.lowcalc.core.domain.food
 import io.github.tbltgr.lowcalc.core.domain.isAbove
 import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
+import io.github.tbltgr.lowcalc.core.domain.text.MAX_NAME_LENGTH
+import io.github.tbltgr.lowcalc.core.domain.text.storedName
 
+// Backups of version 1 depend on these three limits: never lower one.
 private const val WEIGHT_LIMIT_G = 100.0
 private const val ENERGY_LIMIT_KCAL = 900.0
 
@@ -13,6 +16,8 @@ private val BARCODE = Regex("[0-9]{8,14}")
 
 sealed interface FoodProblem {
     data object BlankName : FoodProblem
+
+    data object NameTooLong : FoodProblem
 
     data class Missing(
         val nutrient: Nutrient,
@@ -35,13 +40,18 @@ fun FoodBase.limitFor(nutrient: Nutrient): Double =
         FoodBase.PIECE -> PIECE_LIMIT
     }
 
-/** Whether [code] can be the barcode of a food: 8 to 14 digits. */
+/**
+ * Whether [code] can be the barcode of a food: 8 to 14 digits.
+ * Backups of version 1 depend on it: never refuse a code it accepts.
+ */
 fun isBarcode(code: String): Boolean = BARCODE.matches(code)
 
 /** Everything that keeps this draft from being saved as typed, all at once. */
 fun FoodDraft.problems(): Set<FoodProblem> =
     buildSet {
-        if (name.isBlank()) add(FoodProblem.BlankName)
+        val stored = storedName(name)
+        if (stored.isEmpty()) add(FoodProblem.BlankName)
+        if (stored.length > MAX_NAME_LENGTH) add(FoodProblem.NameTooLong)
         for (nutrient in REQUIRED_NUTRIENTS) {
             if (nutrients[nutrient] == null) add(FoodProblem.Missing(nutrient))
         }

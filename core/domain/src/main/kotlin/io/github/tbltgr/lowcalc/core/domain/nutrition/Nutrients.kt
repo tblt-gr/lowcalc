@@ -4,7 +4,10 @@ enum class Nutrient { ENERGY, PROTEIN, CARBS, FAT, FIBER, SALT, SUGAR, FREE_SUGA
 
 enum class FoodBase { G100, ML100, PIECE }
 
-/** Energy in kcal, the rest in grams. A nutrient absent from [values] is unknown, not zero. */
+/**
+ * Energy in kcal, the rest in grams. A nutrient absent from [values] is unknown, not zero.
+ * Backups of version 1 depend on any finite value from 0 being accepted.
+ */
 data class Nutrients(
     val values: Map<Nutrient, Double>,
 ) {

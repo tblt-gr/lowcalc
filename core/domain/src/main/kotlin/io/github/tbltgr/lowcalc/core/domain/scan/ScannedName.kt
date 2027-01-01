@@ -1,14 +1,14 @@
 package io.github.tbltgr.lowcalc.core.domain.scan
 
+import io.github.tbltgr.lowcalc.core.domain.text.MAX_NAME_LENGTH
+import io.github.tbltgr.lowcalc.core.domain.text.isNeverStored
+import io.github.tbltgr.lowcalc.core.domain.text.storedName
 import java.text.BreakIterator
 
-private const val MAX_NAME_LENGTH = 200
-
-/** Control and format characters, separators, and code points that stand for no character. */
+/** Control characters, separators, and code points that stand for no character. */
 private val INVISIBLE_TYPES =
     setOf(
         Character.CONTROL,
-        Character.FORMAT,
         Character.SURROGATE,
         Character.PRIVATE_USE,
         Character.SPACE_SEPARATOR,
@@ -28,19 +28,24 @@ private val MARK_TYPES =
     ).map { it.toInt() }.toSet()
 
 /**
- * [name] as a product read elsewhere can be shown: each run of blank or invisible characters is one space, and
- * it has [MAX_NAME_LENGTH] characters at most. Null when nothing of it would be seen.
+ * [name] as a product read elsewhere can be shown: format characters are removed, each run of other blank or
+ * invisible characters is one space, and it is a stored name of [MAX_NAME_LENGTH] characters at most. Null when
+ * nothing of it would be seen.
  */
 fun cleanProductName(name: String): String? {
     val spaced = StringBuilder()
     for (codePoint in name.codePoints()) {
-        if (Character.getType(codePoint) !in INVISIBLE_TYPES && codePoint !in BLANKS) {
+        val type = Character.getType(codePoint)
+        val invisible = type in INVISIBLE_TYPES || codePoint in BLANKS
+        // Removed, so that a soft hyphen leaves one word. A lone surrogate is a space, as a separator is.
+        if (type == Character.FORMAT.toInt() || (!invisible && codePoint.isNeverStored())) continue
+        if (!invisible) {
             spaced.appendCodePoint(codePoint)
         } else if (spaced.isNotEmpty() && spaced.last() != ' ') {
             spaced.append(' ')
         }
     }
-    val cleaned = spaced.toString().cutAt(MAX_NAME_LENGTH).trimEnd()
+    val cleaned = storedName(spaced.toString()).cutAt(MAX_NAME_LENGTH).trimEnd()
     return cleaned.takeIf { shown -> shown.codePoints().anyMatch { it != ' '.code && it.isNoMark() } }
 }
 

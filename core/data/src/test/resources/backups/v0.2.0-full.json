@@ -1,0 +1,90 @@
+{
+  "format": "lowcalc-backup",
+  "version": 1,
+  "appVersion": "0.2.0",
+  "createdAt": "2027-01-05T09:00:00.120Z",
+  "profile": { "weightKg": 35.0, "bodyFat": 0.6, "targetBodyFat": 0.05, "activity": 1.8, "themeMode": "DARK" },
+  "foods": [
+    {
+      "id": 1, "name": "Flocons d’avoine complets", "base": "G100", "barcode": "2000000000008",
+      "nutrients": { "energy": 370.0, "protein": 13.0, "carbs": 60.0, "fat": 7.0, "fiber": 10.0, "salt": 0.0, "sugar": 1.1, "freeSugar": 0.0 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-01T08:00:00Z", "updatedAt": "2027-01-01T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 2, "name": "Jus d’orange pressé", "base": "ML100", "barcode": "20000004",
+      "nutrients": { "energy": 45.0, "protein": 0.7, "carbs": 10.4, "fat": 0.2, "fiber": 0.2, "sugar": 8.4, "freeSugar": 8.4 },
+      "origin": "OFF",
+      "createdAt": "2027-01-01T08:15:30.250Z", "updatedAt": "2027-01-02T07:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 3, "name": "Œuf à la coque", "base": "PIECE", "barcode": null,
+      "nutrients": { "energy": 72.0, "protein": 6.3, "carbs": 0.4, "fat": 4.8, "salt": 0.18 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-01T09:00:00Z", "updatedAt": "2026-12-31T21:00:00.001Z", "archivedAt": null
+    },
+    {
+      "id": 5, "name": "Graines mystère", "base": "G100", "barcode": null,
+      "nutrients": { "protein": 21.0, "fat": 0.0 },
+      "origin": "IMPORT",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 6, "name": "Article sans aucune valeur", "base": "PIECE", "barcode": null,
+      "nutrients": {},
+      "origin": "IMPORT",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-03T10:00:00Z", "archivedAt": "2027-01-03T11:00:00Z"
+    },
+    {
+      "id": 8, "name": "Mélange aux limites", "base": "ML100", "barcode": "00000000000017",
+      "nutrients": { "energy": 900.0, "protein": 0.0, "carbs": 0.0, "fat": 100.0, "fiber": 0.0, "salt": 100.00000000000001, "sugar": 0.3, "freeSugar": 0.30000000000000004 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-02T09:00:00Z", "updatedAt": "2027-01-02T09:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 9, "name": "Plateau \"géant\" \\ 🍱\n\tsur deux lignes\u0000", "base": "PIECE", "barcode": null,
+      "nutrients": { "energy": 100000.0, "protein": 100000.0, "carbs": 1.0E-5, "fat": 4.9E-324, "sugar": 12.0 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-02T09:30:00Z", "updatedAt": "2027-01-02T09:30:00Z", "archivedAt": null
+    },
+    {
+      "id": 10, "name": "Cafe\u0301 ÉTIQUETTE", "base": "G100", "barcode": null,
+      "nutrients": { "energy": 2.0, "protein": 0.1, "carbs": 0.0, "fat": 0.0, "freeSugar": 1.5 },
+      "origin": "MANUAL",
+      "createdAt": "1969-07-20T20:17:40Z", "updatedAt": "1969-07-20T20:17:40Z", "archivedAt": null
+    },
+    {
+      "id": 11, "name": "Yaourt d’autrefois", "base": "G100", "barcode": "3000000000007",
+      "nutrients": { "energy": 60.0, "protein": 4.0, "carbs": 5.0, "fat": 3.0, "sugar": 5.0, "freeSugar": 3.0 },
+      "origin": "OFF",
+      "createdAt": "2027-01-01T08:00:00Z", "updatedAt": "2027-01-04T08:00:00Z", "archivedAt": "2027-01-04T08:30:00Z"
+    },
+    {
+      "id": 12, "name": "\u200B", "base": "G100", "barcode": null,
+      "nutrients": { "energy": 0.0, "protein": 0.0, "carbs": 0.0, "fat": 0.0 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-04T10:00:00Z", "updatedAt": "2027-01-04T10:00:00Z", "archivedAt": null
+    }
+  ],
+  "meals": [
+    {
+      "id": 1, "name": "Porridge du matin",
+      "createdAt": "2027-01-02T10:00:00Z", "updatedAt": "2027-01-02T10:00:00Z", "archivedAt": null,
+      "items": [
+        { "foodId": 1, "quantity": 80.0 },
+        { "foodId": 2, "quantity": 200.0 },
+        { "foodId": 1, "quantity": 30.5 }
+      ]
+    },
+    {
+      "id": 4, "name": "Petit-déjeuner d’été",
+      "createdAt": "2027-01-02T11:00:00Z", "updatedAt": "2027-01-04T09:00:00.999Z", "archivedAt": "2027-01-04T09:30:00Z",
+      "items": [
+        { "foodId": 11, "quantity": 125.0 },
+        { "foodId": 9, "quantity": 4.9E-324 },
+        { "foodId": 8, "quantity": 100000.0 },
+        { "foodId": 3, "quantity": 2.0 }
+      ]
+    }
+  ]
+}
