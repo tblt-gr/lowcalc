@@ -155,6 +155,19 @@ class ImportViewModelTest {
         }
 
     @Test
+    fun confirmingWithTheDuplicatesAddsThemAndCountsThem() =
+        runTest {
+            val viewModel = viewModel()
+            viewModel.includeDuplicates(true)
+
+            viewModel.confirm()
+
+            assertEquals(listOf("Pain", "Riz", "Sel"), importer.imports.single().map { it.name })
+            assertEquals(DataOutcome.IMPORTED, data.outcome)
+            assertEquals(3, data.imported)
+        }
+
+    @Test
     fun aSecondConfirmationDoesNothing() =
         runTest {
             importer.gate = CompletableDeferred()
