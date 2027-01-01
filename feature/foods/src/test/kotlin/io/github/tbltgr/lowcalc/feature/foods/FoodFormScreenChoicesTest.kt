@@ -2,7 +2,6 @@ package io.github.tbltgr.lowcalc.feature.foods
 
 import android.database.SQLException
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
@@ -34,13 +33,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Instant
 
-private const val REQUIRED = "Ce champ est obligatoire."
-private const val NOT_A_NUMBER = "Entre un nombre positif."
 private const val LOCKED =
     "Un repas utilise cet aliment\u00A0: sa base ne change plus, sinon «\u00A030\u00A0g\u00A0» deviendrait " +
         "«\u00A030\u00A0pièces\u00A0»."
-private const val HELP = "Fruits entiers et lait nature\u00A0: aucun. Miel, sirop, jus, sucre ajouté\u00A0: tout."
-private const val SAVE_FAILED = "L’aliment n’a pas pu être enregistré."
 private const val CODE = "3000000000017"
 private const val ASK = "Archiver «\u00A0Riz\u00A0»\u00A0?"
 
@@ -83,13 +78,6 @@ class FoodFormScreenChoicesTest {
     }
 
     private fun said(text: String) = compose.onNodeWithText(text).performScrollTo().assertIsDisplayed()
-
-    private fun texts(label: String) =
-        compose
-            .field(label)
-            .fetchSemanticsNode()
-            .config[SemanticsProperties.Text]
-            .map { it.text }
 
     @Test
     fun aFoodUsedByAMealKeepsItsBaseAndCanBeCopied() {

@@ -171,6 +171,23 @@ class FoodFormScreenshotTest {
     @Test
     fun sheetDarkAtTwiceTheTextSize() = sheet("food_form_sheet_dark_200", dark = true, fontScale = 2f)
 
+    @Test
+    fun leaveSheetLight() = sheet("food_form_leave_light", dark = false, state = Warned.copy(asksLeave = true))
+
+    @Test
+    fun leaveSheetDarkAtTwiceTheTextSize() =
+        sheet("food_form_leave_dark_200", dark = true, fontScale = 2f, state = Warned.copy(asksLeave = true))
+
+    @Test
+    fun archiveChangedSheetLight() =
+        sheet("food_form_sheet_changed_light", dark = false, state = Warned.copy(asksArchive = true))
+
+    @Test
+    fun shortLandscape() {
+        RuntimeEnvironment.setQualifiers("w800dp-h360dp-land-xhdpi")
+        captureScreenshot("food_form_short_light", 1f) { Shown(Errors, dark = false) }
+    }
+
     private fun screen(
         name: String,
         state: FoodFormState,
@@ -196,9 +213,10 @@ class FoodFormScreenshotTest {
         name: String,
         dark: Boolean,
         fontScale: Float = 1f,
+        state: FoodFormState = Stored.copy(asksArchive = true),
     ) {
         RuntimeEnvironment.setFontScale(fontScale)
-        compose.setContent { Shown(Stored.copy(asksArchive = true), dark) }
+        compose.setContent { Shown(state, dark) }
         compose.waitForIdle()
         captureScreenRoboImage("$name.png", roborazziOptions = Strict)
     }

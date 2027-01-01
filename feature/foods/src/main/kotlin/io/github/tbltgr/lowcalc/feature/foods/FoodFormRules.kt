@@ -50,10 +50,12 @@ internal fun formOf(
             .toMap()
     val kind = choice?.kind
     val freeSugar = food.nutrients[Nutrient.FREE_SUGAR]
+    val input = FoodInput(food.name, food.base, numbers, kind)
     return FoodFormState(
         status = FormStatus.READY,
         id = food.id,
-        input = FoodInput(food.name, food.base, numbers, kind),
+        input = input,
+        opened = input,
         barcode = food.barcode,
         origin = food.origin,
         storedName = food.name,
@@ -151,6 +153,18 @@ internal fun FoodFormState.errors(): Map<FormTarget, FormError> {
     }
     return errors
 }
+
+/** What a save would take of what is typed: two inputs that give the same leave nothing to lose. */
+private fun FoodInput.saved(): List<Any?> =
+    listOf(storedName(name), base, freeSugar) +
+        Nutrient.entries.map { nutrient ->
+            val counts = nutrient != Nutrient.FREE_SUGAR || freeSugar == FreeSugarKind.VALUE
+            number(nutrient).takeIf { counts && it.isNotBlank() }
+        }
+
+/** Whether leaving the form would lose something. */
+internal val FoodFormState.changed: Boolean
+    get() = status == FormStatus.READY && opened?.saved() != input.saved()
 
 /** The energy the macros give, as it is shown, when it disagrees with the typed one. */
 internal fun FoodFormState.macroEnergy(): Double? =

@@ -43,14 +43,21 @@ internal fun FoodsScreen(
     Box(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             ScreenHeader(title = stringResource(R.string.foods_title)) {
-                AddButton(contentDescription = stringResource(R.string.foods_add), onClick = onAdd)
+                AddButton(
+                    contentDescription = stringResource(R.string.foods_add),
+                    onClick = onAdd,
+                    // At the margin of the content, not at that of a bare icon.
+                    modifier = Modifier.padding(end = LowCalcTheme.spacing.md - LowCalcTheme.spacing.xs),
+                )
             }
             SearchField(
                 query = state.query,
                 onQueryChange = onQueryChange,
                 placeholder = stringResource(R.string.foods_search),
                 clearLabel = stringResource(R.string.foods_search_clear),
-                modifier = Modifier.padding(horizontal = LowCalcTheme.spacing.md),
+                // Room under the button of the header.
+                modifier =
+                    Modifier.padding(horizontal = LowCalcTheme.spacing.md).padding(top = LowCalcTheme.spacing.xs),
             )
             FailureLine(stringResource(R.string.foods_operation_failed), state.failures)
             FoodListContent(state.list, state.revealId, onReveal, onOpen, onAskToArchive)

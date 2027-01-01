@@ -1,5 +1,6 @@
 package io.github.tbltgr.lowcalc.feature.foods
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,11 +25,13 @@ fun FoodFormRoute(
     val close by rememberUpdatedState(onClose)
     val open by rememberUpdatedState(onOpen)
     val archived by rememberUpdatedState(onArchive)
+    // Back goes the way of the cross. Otherwise the system handles it, and shows what is under the form.
+    BackHandler(enabled = state.done == null && (state.changed || state.busy), onBack = viewModel::leave)
     LaunchedEffect(state.done) {
         when (val done = state.done) {
             null -> {}
 
-            FormDone.Saved -> {
+            FormDone.Saved, FormDone.Left -> {
                 close()
             }
 
@@ -47,7 +50,9 @@ fun FoodFormRoute(
         state = state,
         actions =
             FoodFormActions(
-                onClose = { close() },
+                onClose = viewModel::leave,
+                onStay = viewModel::stay,
+                onAbandon = viewModel::abandon,
                 onName = viewModel::name,
                 onNumber = viewModel::number,
                 onBase = viewModel::base,

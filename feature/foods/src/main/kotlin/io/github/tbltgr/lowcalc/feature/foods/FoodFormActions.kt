@@ -6,6 +6,8 @@ import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 /** What the form screen can ask. */
 internal data class FoodFormActions(
     val onClose: () -> Unit = {},
+    val onStay: () -> Unit = {},
+    val onAbandon: () -> Unit = {},
     val onName: (String) -> Unit = {},
     val onNumber: (Nutrient, String) -> Unit = { _, _ -> },
     val onBase: (FoodBase) -> Unit = {},

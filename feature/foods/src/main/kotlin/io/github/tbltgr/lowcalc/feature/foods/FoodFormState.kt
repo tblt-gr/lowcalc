@@ -65,6 +65,9 @@ internal enum class FormFailure { SAVE, OPERATION }
 internal sealed interface FormDone {
     data object Saved : FormDone
 
+    /** Left without anything being written. */
+    data object Left : FormDone
+
     data class Archived(
         val food: ArchivedFood,
     ) : FormDone
@@ -81,6 +84,8 @@ internal data class FoodFormState(
     /** Null for a food that is not stored yet. */
     val id: Long? = null,
     val input: FoodInput = FoodInput(),
+    /** What the form opened with; null for a copy, which holds from the start what nothing else has. */
+    val opened: FoodInput? = FoodInput(),
     val barcode: String? = null,
     val origin: FoodOrigin = FoodOrigin.MANUAL,
     /** The name and the base the food is stored with. */
@@ -93,6 +98,8 @@ internal data class FoodFormState(
     /** A save has been asked: the errors show. */
     val tried: Boolean = false,
     val asksArchive: Boolean = false,
+    /** The form is being left with changes. */
+    val asksLeave: Boolean = false,
     /** A write is under way. */
     val busy: Boolean = false,
     val failure: FormFailure? = null,

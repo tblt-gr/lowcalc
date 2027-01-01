@@ -9,10 +9,15 @@ import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 private const val PREFIX = "form."
 private const val READY = PREFIX + "ready"
 private const val ID = PREFIX + "id"
-private const val NAME = PREFIX + "name"
-private const val BASE = PREFIX + "base"
-private const val NUMBER = PREFIX + "number."
-private const val FREE_SUGAR = PREFIX + "freeSugar"
+private const val TYPED = PREFIX + "typed."
+private const val OPENED = PREFIX + "opened."
+private const val HAS_OPENED = PREFIX + "hasOpened"
+
+// Under TYPED or OPENED.
+private const val NAME = "name"
+private const val BASE = "base"
+private const val NUMBER = "number."
+private const val FREE_SUGAR = "freeSugar"
 private const val BARCODE = PREFIX + "barcode"
 private const val ORIGIN = PREFIX + "origin"
 private const val STORED_NAME = PREFIX + "storedName"
@@ -23,16 +28,16 @@ private const val KEPT_FREE_SUGAR = PREFIX + "keptFreeSugar"
 private const val LOCKED = PREFIX + "locked"
 private const val TRIED = PREFIX + "tried"
 private const val ASKS_ARCHIVE = PREFIX + "asksArchive"
+private const val ASKS_LEAVE = PREFIX + "asksLeave"
 private const val BARCODE_TAKEN = PREFIX + "barcodeTaken"
 
 /** Keeps what the user would lose with the process. Nothing until the food is read. */
 internal fun SavedStateHandle.keep(form: FoodFormState) {
     if (form.status != FormStatus.READY) return
     this[ID] = form.id
-    this[NAME] = form.input.name
-    this[BASE] = form.input.base
-    Nutrient.entries.forEach { this[NUMBER + it.name] = form.input.numbers[it] }
-    this[FREE_SUGAR] = form.input.freeSugar
+    keep(TYPED, form.input)
+    this[HAS_OPENED] = form.opened != null
+    form.opened?.let { keep(OPENED, it) }
     this[BARCODE] = form.barcode
     this[ORIGIN] = form.origin
     this[STORED_NAME] = form.storedName
@@ -43,6 +48,7 @@ internal fun SavedStateHandle.keep(form: FoodFormState) {
     this[LOCKED] = form.locked
     this[TRIED] = form.tried
     this[ASKS_ARCHIVE] = form.asksArchive
+    this[ASKS_LEAVE] = form.asksLeave
     this[BARCODE_TAKEN] = form.barcodeTaken != null
     this[READY] = true
 }
@@ -50,22 +56,13 @@ internal fun SavedStateHandle.keep(form: FoodFormState) {
 /** The form as it was kept, or null when there is none. */
 internal fun SavedStateHandle.keptForm(): FoodFormState? {
     if (get<Boolean>(READY) != true) return null
-    val numbers =
-        Nutrient.entries
-            .mapNotNull { nutrient -> get<String>(NUMBER + nutrient.name)?.let { nutrient to it } }
-            .toMap()
     val keptSugar = get<String>(KEPT_SUGAR)
     val keptFreeSugar = get<Double>(KEPT_FREE_SUGAR)
     return FoodFormState(
         status = FormStatus.READY,
         id = get<Long>(ID),
-        input =
-            FoodInput(
-                name = get<String>(NAME).orEmpty(),
-                base = get<FoodBase>(BASE) ?: FoodBase.G100,
-                numbers = numbers,
-                freeSugar = get<FreeSugarKind>(FREE_SUGAR),
-            ),
+        input = keptInput(TYPED),
+        opened = if (get<Boolean>(HAS_OPENED) == true) keptInput(OPENED) else null,
         barcode = get<String>(BARCODE),
         origin = get<FoodOrigin>(ORIGIN) ?: FoodOrigin.MANUAL,
         storedName = get<String>(STORED_NAME).orEmpty(),
@@ -76,8 +73,30 @@ internal fun SavedStateHandle.keptForm(): FoodFormState? {
         locked = get<Boolean>(LOCKED) == true,
         tried = get<Boolean>(TRIED) == true,
         asksArchive = get<Boolean>(ASKS_ARCHIVE) == true,
+        asksLeave = get<Boolean>(ASKS_LEAVE) == true,
     )
 }
+
+private fun SavedStateHandle.keep(
+    under: String,
+    input: FoodInput,
+) {
+    this[under + NAME] = input.name
+    this[under + BASE] = input.base
+    Nutrient.entries.forEach { this[under + NUMBER + it.name] = input.numbers[it] }
+    this[under + FREE_SUGAR] = input.freeSugar
+}
+
+private fun SavedStateHandle.keptInput(under: String): FoodInput =
+    FoodInput(
+        name = get<String>(under + NAME).orEmpty(),
+        base = get<FoodBase>(under + BASE) ?: FoodBase.G100,
+        numbers =
+            Nutrient.entries
+                .mapNotNull { nutrient -> get<String>(under + NUMBER + nutrient.name)?.let { nutrient to it } }
+                .toMap(),
+        freeSugar = get<FreeSugarKind>(under + FREE_SUGAR),
+    )
 
 /** Whether the form said that another food has its barcode. */
 internal val SavedStateHandle.saidBarcodeTaken: Boolean

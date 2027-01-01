@@ -22,6 +22,7 @@
     <string name="food_form_free_sugar_all">Tout</string>
     <string name="food_form_free_sugar_value">Valeur</string>
     <string name="food_form_free_sugar_help">Fruits entiers et lait nature\u00A0: aucun. Miel, sirop, jus, sucre ajouté\u00A0: tout.</string>
+    <string name="food_form_free_sugar_clear">Effacer le choix</string>
     <string name="food_form_unknown">inconnu</string>
     <string name="food_form_grams">g</string>
     <string name="food_form_grams_spoken">grammes</string>
@@ -56,4 +57,11 @@
     <string name="food_form_save_failed">L’aliment n’a pas pu être enregistré.</string>
     <string name="food_form_gone">Cet aliment n’existe plus.</string>
     <string name="food_form_unreadable">L’aliment n’a pas pu être lu.</string>
+
+    <string name="food_form_leave_title">Abandonner les changements\u00A0?</string>
+    <string name="food_form_leave_message">Ils ne seront pas enregistrés.</string>
+    <string name="food_form_leave_stay">Continuer</string>
+    <string name="food_form_leave_confirm">Abandonner</string>
+    <!-- After the message that asks to archive, when the form holds changes. -->
+    <string name="food_form_archive_unsaved">Tes changements ne seront pas enregistrés.</string>
 </resources>

@@ -1,16 +1,18 @@
 package io.github.tbltgr.lowcalc.feature.foods
 
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import io.github.tbltgr.lowcalc.core.designsystem.component.FormButton
+import io.github.tbltgr.lowcalc.core.designsystem.component.SaidText
 import io.github.tbltgr.lowcalc.core.designsystem.component.TextChoice
 import io.github.tbltgr.lowcalc.core.designsystem.component.TextOption
 import io.github.tbltgr.lowcalc.core.designsystem.component.formatFigure
@@ -103,6 +105,7 @@ internal fun FreeSugarSection(
                 ),
             selected = state.input.freeSugar,
             onSelect = actions.onFreeSugar,
+            clearLabel = stringResource(R.string.food_form_free_sugar_clear),
             error = state.shownErrors[FormTarget.FREE_SUGAR]?.text(),
         )
         Text(
@@ -113,30 +116,20 @@ internal fun FreeSugarSection(
     }
 }
 
-/** Under the energy, when it disagrees with the macros. It keeps nothing from being saved. */
+/**
+ * Under the energy, when it disagrees with the macros. It keeps nothing from being saved. Announced as it
+ * appears, not again at each digit that changes the energy it gives.
+ */
 @Composable
 internal fun EnergyWarning(
     macroEnergy: Double,
     modifier: Modifier = Modifier,
 ) {
+    val first = remember { macroEnergy }
     Text(
         text = stringResource(R.string.food_form_energy_mismatch, formatFigure(macroEnergy)),
-        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = modifier.semantics { if (macroEnergy == first) liveRegion = LiveRegionMode.Polite },
         color = LowCalcTheme.colors.textPrimary,
         style = LowCalcTheme.typography.label,
-    )
-}
-
-/** A sentence announced as it appears, which can be given the focus. */
-@Composable
-private fun SaidText(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(
-        text = text,
-        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite }.focusable(),
-        color = LowCalcTheme.colors.textPrimary,
-        style = LowCalcTheme.typography.bodyRegular,
     )
 }

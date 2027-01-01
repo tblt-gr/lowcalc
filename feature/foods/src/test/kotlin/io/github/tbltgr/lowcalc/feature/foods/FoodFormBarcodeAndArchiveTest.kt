@@ -136,4 +136,17 @@ class FoodFormBarcodeAndArchiveTest : FoodFormViewModelSupport() {
         assertFalse(formOn(FakeFormRepository(stored(archivedAt = Instant.EPOCH))).form.archivable)
         assertTrue(formOn(FakeFormRepository(stored())).form.archivable)
     }
+
+    @Test
+    fun aFormRestoredAfterTheArchivingDoesNotOfferItAgain() {
+        val repository = FakeFormRepository(stored())
+        val handle = SavedStateHandle(mapOf("id" to 1L))
+        val viewModel = formOn(repository, handle = handle)
+        viewModel.askToArchive()
+        viewModel.confirmArchive()
+
+        val restored = formOn(repository, handle = handle.copied())
+
+        assertFalse(restored.form.archivable)
+    }
 }

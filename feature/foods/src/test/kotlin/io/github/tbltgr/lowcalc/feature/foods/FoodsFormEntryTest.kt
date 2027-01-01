@@ -7,9 +7,12 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
@@ -19,6 +22,7 @@ import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_QUALIFIERS
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_SDK
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -109,5 +113,17 @@ class FoodsFormEntryTest {
         compose.row("Riz").assertIsDisplayed()
         assertEquals(listOf("received"), calls)
         assertEquals(listOf("restore 7"), repository.writes)
+    }
+
+    @Test
+    fun thePlusButtonEndsAtTheMarginOfTheContentWithRoomUnderIt() {
+        show()
+
+        val screen = compose.onRoot().getBoundsInRoot()
+        val button = compose.onNodeWithContentDescription("Ajouter un aliment").getBoundsInRoot()
+        val search = compose.onNode(hasSetTextAction()).getBoundsInRoot()
+
+        assertEquals(screen.right - 16.dp, button.right)
+        assertTrue("${search.top - button.bottom} under the button", search.top - button.bottom >= 8.dp)
     }
 }

@@ -94,6 +94,7 @@ class FoodFormViewModel
                 copy(
                     id = null,
                     input = input.copy(name = name),
+                    opened = null,
                     barcode = null,
                     origin = FoodOrigin.MANUAL,
                     storedName = "",
@@ -143,6 +144,20 @@ class FoodFormViewModel
             }
         }
 
+        /** Leaves the form, at once when nothing would be lost, and once asked otherwise. Not while it writes. */
+        internal fun leave() {
+            val current = form.value
+            if (current.busy || current.done != null) return
+            change { if (changed) copy(asksLeave = true) else copy(done = FormDone.Left) }
+        }
+
+        internal fun stay() = change { copy(asksLeave = false) }
+
+        internal fun abandon() {
+            if (!form.value.asksLeave || form.value.done != null) return
+            change { copy(asksLeave = false, done = FormDone.Left) }
+        }
+
         internal fun attended() = change { copy(attention = null) }
 
         internal fun opened() = change { copy(opens = null) }
@@ -172,8 +187,13 @@ class FoodFormViewModel
             read {
                 kept.id?.let { id ->
                     val locked = repository.isBaseLocked(id)
+                    // Archived by this very form, maybe: it is not offered again.
+                    val archivable = repository.food(id)?.let { it.archivedAt == null } == true
                     // Not those of a copy made meanwhile.
-                    change { if (this.id == id) copy(locked = locked) else this }
+                    change {
+                        if (this.id != id) return@change this
+                        copy(locked = locked, archivable = archivable, asksArchive = asksArchive && archivable)
+                    }
                 }
                 barcode?.let { code ->
                     val holder = repository.foodByBarcode(code)

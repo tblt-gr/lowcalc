@@ -11,6 +11,8 @@ import androidx.compose.ui.text.input.ImeAction
 import io.github.tbltgr.lowcalc.core.designsystem.component.EntryField
 import io.github.tbltgr.lowcalc.core.designsystem.component.FieldUnit
 import io.github.tbltgr.lowcalc.core.designsystem.component.FigureField
+import io.github.tbltgr.lowcalc.core.designsystem.component.FormButton
+import io.github.tbltgr.lowcalc.core.designsystem.component.FormButtonKind
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 import io.github.tbltgr.lowcalc.core.designsystem.R as DesignR
@@ -29,8 +31,9 @@ internal fun FoodFields(
             value = state.input.name,
             onValueChange = actions.onName,
             label = stringResource(R.string.food_form_name),
-            modifier = Modifier.formPlace(focus, FormTarget.NAME, next = FormTarget.ENERGY),
+            modifier = Modifier.formPlace(focus, FormTarget.NAME),
             error = errors[FormTarget.NAME]?.text(),
+            onNext = { focus.request(FormTarget.ENERGY) },
         )
         state.barcode?.let { BarcodeSection(it, state, actions, Modifier.formPlace(focus, FormTarget.BARCODE)) }
         BaseSection(state, actions, Modifier.formPlace(focus, FormTarget.BASE))
@@ -43,9 +46,9 @@ internal fun FoodFields(
             nutrient = nutrient,
             value = state.input.number(nutrient),
             onValueChange = { actions.onNumber(nutrient, it) },
-            modifier = Modifier.formPlace(focus, nutrient.target, next),
+            modifier = Modifier.formPlace(focus, nutrient.target),
             error = errors[nutrient.target]?.text(),
-            last = next == null,
+            onNext = next?.let { target -> { focus.request(target) } },
         )
         field(Nutrient.ENERGY, FormTarget.PROTEIN)
         state.macroEnergy()?.let { EnergyWarning(it) }
@@ -74,9 +77,9 @@ private fun NutrientField(
     nutrient: Nutrient,
     value: String,
     onValueChange: (String) -> Unit,
-    last: Boolean,
     modifier: Modifier = Modifier,
     error: String? = null,
+    onNext: (() -> Unit)? = null,
 ) {
     val energy = nutrient == Nutrient.ENERGY
     val label = stringResource(nutrient.label)
@@ -100,7 +103,9 @@ private fun NutrientField(
         modifier = modifier,
         icon = nutrient.icon,
         error = error,
-        imeAction = if (last) ImeAction.Done else ImeAction.Next,
+        // With no field after it, the keyboard is done with.
+        imeAction = if (onNext == null) ImeAction.Done else ImeAction.Next,
+        onNext = onNext,
     )
 }
 

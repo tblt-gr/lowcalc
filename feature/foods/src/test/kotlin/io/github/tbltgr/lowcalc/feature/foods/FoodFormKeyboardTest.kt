@@ -1,8 +1,6 @@
 package io.github.tbltgr.lowcalc.feature.foods
 
-import android.graphics.Insets
 import android.view.View
-import android.view.WindowInsets
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
@@ -47,18 +45,7 @@ class FoodFormKeyboardTest {
         }
     }
 
-    private fun raiseTheKeyboard() {
-        compose.runOnUiThread {
-            val insets =
-                WindowInsets
-                    .Builder()
-                    .setInsets(WindowInsets.Type.ime(), Insets.of(0, 0, 0, KEYBOARD_PIXELS))
-                    .setVisible(WindowInsets.Type.ime(), true)
-                    .build()
-            view.dispatchApplyWindowInsets(insets)
-        }
-        compose.waitForIdle()
-    }
+    private fun raiseTheKeyboard() = compose.raiseKeyboard(view, KEYBOARD_PIXELS)
 
     private fun bounds(node: SemanticsNodeInteraction) = node.fetchSemanticsNode().boundsInRoot
 
