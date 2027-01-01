@@ -22,8 +22,8 @@ import androidx.compose.ui.unit.IntSize
  * where such a parent can see to it that the drag does not move it.
  *
  * Calls [onRowGone] when such a row leaves the screen under a finger: the row no longer keeps the
- * drag, which the parent would take up. It may also be called with no finger left, after a cancelled
- * gesture.
+ * drag, which the parent would take up. After a cancelled gesture, it may also be called for a finger
+ * long gone: the parent checks that the gesture under way is one that [onPress] told it of.
  */
 fun Modifier.onRowPressed(
     onRowGone: () -> Unit = {},

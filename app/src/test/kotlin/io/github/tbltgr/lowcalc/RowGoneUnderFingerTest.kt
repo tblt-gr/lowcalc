@@ -44,12 +44,14 @@ class RowGoneUnderFingerTest {
         compose.waitForIdle()
     }
 
+    private fun centreOf(tag: String) =
+        compose
+            .onNodeWithTag(tag)
+            .fetchSemanticsNode()
+            .boundsInRoot.center
+
     private fun downOn(tag: String) {
-        val spot =
-            compose
-                .onNodeWithTag(tag)
-                .fetchSemanticsNode()
-                .boundsInRoot.center
+        val spot = centreOf(tag)
         touch { down(spot) }
     }
 
@@ -131,15 +133,34 @@ class RowGoneUnderFingerTest {
         compose.tab("Repas").assertIsSelected()
     }
 
-    // A row that goes once the finger has left it holds nothing.
+    // A finger stays down beside the row while another one taps it: once that one has left, the row that
+    // goes holds nothing.
     @Test
     fun aRowGoneAfterItWasTouchedHoldsNothing() {
         show()
-        downOn("row ${Tab.DAY}")
-        touch { up() }
+        downOn("outside ${Tab.DAY}")
+        val row = centreOf("row ${Tab.DAY}")
+        touch {
+            down(1, row)
+            up(1)
+        }
+
         rowsGo()
+        dragLeft()
+        touch { up() }
+
+        compose.tab("Repas").assertIsSelected()
+    }
+
+    // The system takes the gesture over, as for its back gesture: the row is not under a finger any more.
+    @Test
+    fun aRowGoneAfterACancelledGestureHoldsNothing() {
+        show()
+        downOn("row ${Tab.DAY}")
+        touch { cancel() }
 
         downOn("outside ${Tab.DAY}")
+        rowsGo()
         dragLeft()
         touch { up() }
 

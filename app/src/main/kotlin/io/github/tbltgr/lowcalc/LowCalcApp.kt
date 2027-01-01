@@ -78,6 +78,8 @@ internal fun AppShell(
     val dragged by pagerState.interactionSource.collectIsDraggedAsState()
     var hold by remember { mutableStateOf<Job?>(null) }
     var fingersDown by remember { mutableStateOf(false) }
+    // Whether the gesture under way has landed on a row.
+    var onARow by remember { mutableStateOf(false) }
 
     // Compose gives a new touch to a pager still on its way before the row under the finger, and a
     // drag from there would change tab. The settle is carried on where no drag can take it.
@@ -88,9 +90,10 @@ internal fun AppShell(
         hold = scope.launch(start = CoroutineStart.UNDISPATCHED) { pagerState.settleOn(pagerState.targetPage, slide) }
     }
 
-    // A row that goes from under a finger no longer keeps its drag, which the pager would take up.
+    // A row that goes from under a finger no longer keeps its drag, which the pager would take up. A row
+    // of an earlier gesture, cancelled by the system, may say the same when it goes.
     fun holdStill() {
-        if (pagerState.isScrollInProgress) return
+        if (!onARow || pagerState.isScrollInProgress) return
         hold =
             scope.launch(start = CoroutineStart.UNDISPATCHED) {
                 pagerState.scroll(MutatePriority.PreventUserInput) { snapshotFlow { fingersDown }.first { !it } }
@@ -126,8 +129,13 @@ internal fun AppShell(
             modifier =
                 Modifier
                     .weight(1f)
-                    .onFingers { fingersDown = it }
-                    .onRowPressed(onRowGone = ::holdStill, onPress = ::keepSettling),
+                    .onFingers {
+                        fingersDown = it
+                        if (!it) onARow = false
+                    }.onRowPressed(onRowGone = ::holdStill) {
+                        onARow = true
+                        keepSettling()
+                    },
             overscrollEffect = overscroll,
         ) { index ->
             val sides = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
