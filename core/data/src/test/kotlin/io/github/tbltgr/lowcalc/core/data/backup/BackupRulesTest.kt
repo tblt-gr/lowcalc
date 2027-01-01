@@ -107,9 +107,15 @@ class BackupRulesTest {
                 "\"Flocons\"" to "\"\\uFEFF\"",
                 "\"Flocons\"" to "\"\\uFEFF\\uFEFF \"",
                 "\"Flocons\"" to "\"\\uFFFE\"",
-                // The database would change a half of a character.
+                // The database would change each of these.
                 "\"Flocons\"" to "\"a\\uD800b\"",
                 "\"Flocons\"" to "\"ab\\uDC00\"",
+                "\"Flocons\"" to "\"\\uFEFFFlocons\"",
+                "\"Flocons\"" to "\"Flocons\\uFFFE\"",
+                "\"Flocons\"" to "\"Flo\\uFFFFcons\"",
+                "\"Flocons\"" to "\"${"a".repeat(201)}\"",
+                "\"Porridge\"" to "\"${"a".repeat(201)}\"",
+                "\"Porridge\"" to "\"Porridge\\uFFFF\"",
                 "\"0.2.0\"" to "\"\\uD800\"",
                 "\"Porridge\"" to "\" \"",
                 "\"Porridge\"" to "\"\\uFEFF \"",

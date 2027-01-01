@@ -29,6 +29,24 @@ class MealProblemsTest {
     }
 
     @Test
+    fun `a name that would be stored empty is blank`() {
+        for (name in listOf("\uFEFF", "\uFFFE", "\uFFFE\uFFFE", "\uFFFE\u2000", " \uFFFF \uFEFF", "\uD800")) {
+            assertEquals("'$name'", setOf(MealProblem.BlankName), draft(oats, name = name).problems())
+        }
+    }
+
+    @Test
+    fun `a name has at most 200 characters as it is stored`() {
+        // The second is a character of two units.
+        for (name in listOf("a".repeat(200), "a".repeat(198) + "\uD83E\uDD5B", " \uFEFF" + "a".repeat(200) + " ")) {
+            assertEquals("'$name'", none, draft(oats, name = name).problems())
+        }
+        for (name in listOf("a".repeat(201), "a".repeat(199) + "\uD83E\uDD5B", "a".repeat(199) + " b")) {
+            assertEquals("'$name'", setOf(MealProblem.NameTooLong), draft(oats, name = name).problems())
+        }
+    }
+
+    @Test
     fun `a meal without an ingredient is refused`() {
         assertEquals(setOf(MealProblem.NoIngredient), draft().problems())
     }

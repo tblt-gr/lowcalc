@@ -18,6 +18,7 @@ import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrients
 import io.github.tbltgr.lowcalc.core.domain.settings.ThemeMode
+import io.github.tbltgr.lowcalc.core.domain.text.MAX_NAME_LENGTH
 import io.github.tbltgr.lowcalc.core.domain.text.normalizeName
 import java.time.DateTimeException
 import java.time.Instant
@@ -118,13 +119,16 @@ private fun requireIds(ids: List<Long>) =
     require(ids.all { it in 1..MAX_ID } && ids.size == ids.toSet().size) { "An id is out of range or comes twice" }
 
 /**
- * A name as the database keeps it. SQLite drops a leading byte order mark, reads a text after U+FFFE with its
- * bytes swapped, and changes a half of a character.
+ * A name that the database keeps as it is: it drops a leading U+FEFF, swaps the bytes after a leading U+FFFE,
+ * and changes U+FFFE, U+FFFF and a lone surrogate. Whether it is blank, the problems of its owner say.
  */
 private fun requireName(name: String) =
-    require(name.trimStart('\uFEFF').isNotBlank() && !name.startsWith('\uFFFE') && name.isWellFormed()) {
-        "Blank or unreadable name"
-    }
+    require(
+        name.length <= MAX_NAME_LENGTH &&
+            !name.startsWith('\uFEFF') &&
+            name.none { it == '\uFFFE' || it == '\uFFFF' } &&
+            name.isWellFormed(),
+    ) { "A name that cannot be stored, or too long" }
 
 /** Whether no half of a character, a lone surrogate, is in this text. */
 private fun String.isWellFormed(): Boolean =

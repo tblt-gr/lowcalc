@@ -26,6 +26,8 @@ If `carbs` is negative (judged before rounding), the carbs target is 0, the scre
 
 A value outside these bounds is rejected. The bounds themselves are accepted; a value that is not a finite number is rejected.
 
+[Backups of version 1](backup-format.md) depend on the body bounds, the food form checks, the quantity bounds and the `1e-9` tolerance of this document: each may be loosened, never made stricter.
+
 | Input | Minimum | Maximum |
 |---|---|---|
 | Weight (kg) | 35 | 250 |
@@ -93,18 +95,22 @@ With no adjustment, the target is reached when the rounded energy eaten differs 
 
 A step is computed in decimal: 70.1 g less one step is 60.1 g. There is no step to 0 or below, nor above the highest quantity.
 
-- A meal needs a name (not blank once trimmed) and at least one ingredient. An incomplete food cannot be in it, and a food may appear twice.
+- A meal needs a [name](#names) and at least one ingredient. An incomplete food cannot be in it, and a food may appear twice.
 - A meal refers to its foods and copies nothing: editing a food changes the totals of the meals that use it, and an archived food stays in them and keeps counting.
 
 ## Food form checks
 
-- The name (not blank once trimmed), energy, protein, carbs and fat are required. Fibre, salt, sugar and free sugar may stay unknown. A food is incomplete when energy, protein, carbs or fat is unknown.
+- A [name](#names), energy, protein, carbs and fat are required. Fibre, salt, sugar and free sugar may stay unknown. A food is incomplete when energy, protein, carbs or fat is unknown.
 - For a food given per 100 g or 100 ml, each weight is at most 100 g and energy at most 900 kcal. For a food given per piece, each value is at most 100,000 (kcal or g).
 - A barcode is absent or 8 to 14 digits, `0` to `9`.
 - Free sugar is none (0), all (equal to total sugar) or a value. With no choice it is unknown. It cannot exceed total sugar. A stored 0 reads back as none, a value equal to a known total sugar as all, any other as a value.
 - A non-blocking warning appears when `4 × protein + 4 × carbs + 9 × fat + 2 × fibre` differs from the stated energy by more than 20 % and by more than 40 kcal. Alcohol can explain it. Nothing is judged when energy, protein, carbs or fat is unknown; an unknown fibre leaves its term out.
 
 A value equal to a limit is accepted. The limits, free sugar against total sugar and the two thresholds of the warning are compared with the `1e-9` tolerance of the rounding: 94.9 + 0.2 + 4.9 g is 100 g, not more.
+
+## Names
+
+The name of a food or of a meal is stored without U+FEFF, U+FFFE, U+FFFF and lone surrogates, which the database would change, then trimmed. It must not be blank once stored, and has at most 200 characters, counted in UTF-16 units.
 
 ## Display rounding
 

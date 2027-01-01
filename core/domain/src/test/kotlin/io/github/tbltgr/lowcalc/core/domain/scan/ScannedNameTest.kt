@@ -26,21 +26,11 @@ class ScannedNameTest {
                 "\u007F",
                 "\u0085",
                 "\u00A0",
-                "\u00AD",
-                "\u061C",
-                "\u200B",
-                "\u200D",
-                "\u200E",
                 "\u2028",
                 "\u2029",
-                "\u202E",
-                "\u2060",
-                "\u2066",
                 "\u2800",
                 "\u3164",
-                "\uFEFF",
-                // A tag character, outside the first plane, and half of a surrogate pair.
-                "\uDB40\uDC41",
+                // Half of a surrogate pair.
                 "\uD800",
             )
         for (character in invisible) {
@@ -48,6 +38,33 @@ class ScannedNameTest {
 
             assertEquals(code, "Essai lait", cleanProductName("Essai${character}lait"))
             assertEquals(code, "Essai lait", cleanProductName("Essai $character$character lait"))
+        }
+    }
+
+    @Test
+    fun `format characters, and what cannot be stored, are removed`() {
+        val removed =
+            listOf(
+                "\u00AD",
+                "\u061C",
+                "\u200B",
+                "\u200D",
+                "\u200E",
+                "\u202E",
+                "\u2060",
+                "\u2066",
+                "\uFEFF",
+                // A tag character, outside the first plane.
+                "\uDB40\uDC41",
+                "\uFFFE",
+                "\uFFFF",
+            )
+        for (character in removed) {
+            val code = character.map { it.code.toString(16) }.toString()
+
+            assertEquals(code, "chocolat", cleanProductName("choco${character}lat"))
+            assertEquals(code, "choco lat", cleanProductName("choco $character$character lat"))
+            assertEquals(code, null, cleanProductName(character))
         }
     }
 

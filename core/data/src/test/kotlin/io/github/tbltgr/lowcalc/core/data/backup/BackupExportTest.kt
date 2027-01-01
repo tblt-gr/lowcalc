@@ -124,16 +124,18 @@ class BackupExportTest {
     @Test
     fun aFileTooLargeToBeReadIsNotWritten() =
         runTest {
-            repeat(3) { store.create(draft("a".repeat(7 * 1024 * 1024))) }
+            // Names that no repository saves, of 7,000,000 characters each.
+            repeat(3) { store.create(draft()) }
+            store.execute("UPDATE food SET name = printf('%.*c', 7000000, 'a')")
 
             assertNothingWritten()
         }
 
-    // A name of one byte order mark is not blank for the form, and the database stores it empty.
     @Test
     fun aFileThatCouldNotBeReadBackIsNotWritten() =
         runTest {
-            store.create(draft("\uFEFF"))
+            store.create(draft())
+            store.execute("UPDATE food SET name = ''")
 
             assertNothingWritten()
         }

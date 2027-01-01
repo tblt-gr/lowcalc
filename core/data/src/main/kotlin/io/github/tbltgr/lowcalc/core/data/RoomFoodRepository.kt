@@ -12,6 +12,7 @@ import io.github.tbltgr.lowcalc.core.domain.food.problems
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrients
 import io.github.tbltgr.lowcalc.core.domain.text.normalizeName
+import io.github.tbltgr.lowcalc.core.domain.text.storedName
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.Clock
@@ -68,7 +69,7 @@ internal class RoomFoodRepository(
         previous: FoodEntity?,
     ): Long {
         val now = clock.millis()
-        val name = draft.name.trim()
+        val name = storedName(draft.name)
         val row =
             FoodEntity(
                 // 0 lets the database choose the id.

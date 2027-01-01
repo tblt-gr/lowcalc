@@ -3,7 +3,10 @@ package io.github.tbltgr.lowcalc.core.domain.meal
 import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.core.domain.nutrition.isPositiveFinite
 
-/** The highest quantity of a food, in grams, millilitres or pieces. */
+/**
+ * The highest quantity of a food, in grams, millilitres or pieces.
+ * Backups of version 1 depend on it, and on any quantity above 0 being valid: never lower it.
+ */
 const val MAX_QUANTITY = 100_000.0
 
 internal fun Double.isValidQuantity(): Boolean = isPositiveFinite() && this <= MAX_QUANTITY

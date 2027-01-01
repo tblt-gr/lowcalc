@@ -5,6 +5,7 @@ import kotlin.math.floor
 /**
  * Binary floating point can hold an exact half just below it, 2.0 x 116.25 gives 232.49999999999997, or a sum
  * just above the bound it equals, 94.9 + 0.2 + 4.9 gives 100.00000000000001.
+ * Backups of version 1 depend on it: never lower it.
  */
 private const val TOLERANCE = 1e-9
 

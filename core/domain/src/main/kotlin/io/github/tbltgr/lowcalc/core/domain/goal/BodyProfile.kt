@@ -2,7 +2,10 @@ package io.github.tbltgr.lowcalc.core.domain.goal
 
 import io.github.tbltgr.lowcalc.core.domain.requireWithin
 
-/** Body fat rates are fractions: 0.20 for 20 %. */
+/**
+ * Body fat rates are fractions: 0.20 for 20 %.
+ * Backups of version 1 depend on these bounds: widen them only.
+ */
 data class BodyProfile(
     val weightKg: Double,
     val bodyFat: Double,
