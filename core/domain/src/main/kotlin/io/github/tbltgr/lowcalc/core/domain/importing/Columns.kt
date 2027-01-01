@@ -10,12 +10,13 @@ import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrients
 import io.github.tbltgr.lowcalc.core.domain.text.DecimalInput
 import io.github.tbltgr.lowcalc.core.domain.text.parseDecimal
 import io.github.tbltgr.lowcalc.core.domain.text.storedName
+import java.util.EnumMap
 
 /**
  * A number with a space between thousands, as a spreadsheet formats it: "1 234,5". No value a food can have
- * needs more than two groups.
+ * needs more than two groups. None starts with a zero: "0 012" is not 12.
  */
-private val GROUPED = Regex("[0-9]{1,3}(?:[ \u00A0\u202F][0-9]{3}){1,2}(?:[.,][0-9]*)?")
+private val GROUPED = Regex("[1-9][0-9]{0,2}(?:[ \u00A0\u202F][0-9]{3}){1,2}(?:[.,][0-9]*)?")
 private val GROUP_SPACE = Regex("[ \u00A0\u202F]")
 
 /** What a spreadsheet makes of a long number, such as "3,01E+12": the last digits are lost. */
@@ -33,7 +34,8 @@ internal class Columns(
     fun row(record: CsvRecord): CsvRow {
         if (!holds(record)) return CsvRow.Rejected(record.line, RejectionReason.CellCount)
         val base = base(record.cell(Column.BASE))
-        val values = HashMap<Nutrient, Double>()
+        // In the order of the nutrients, so that a line with several faults always gives the same reason.
+        val values = EnumMap<Nutrient, Double>(Nutrient::class.java)
         var unreadable: Nutrient? = null
         for (column in Column.entries) {
             val nutrient = column.nutrient ?: continue

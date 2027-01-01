@@ -65,6 +65,10 @@ class FoodCsvLineTest {
                 "12 34",
                 "1234 567",
                 "1 23,5",
+                // No thousand is written with a zero in front: the number meant is not this one.
+                "0 012",
+                "0 123",
+                "001 234",
                 "9".repeat(400),
             )
 
@@ -86,6 +90,38 @@ class FoodCsvLineTest {
         // The limits themselves are accepted, and a piece has others.
         val accepted = drafts(HEADER + "Huile;100g;900;100;100;\nCôte inventée;piece;1 500;;;\n")
         assertEquals(listOf(FoodBase.G100, FoodBase.PIECE), accepted.map { it.base })
+    }
+
+    // The same file must give the same reason each time it is read.
+    @Test
+    fun theFirstOfSeveralValuesAboveTheirLimitIsTheOneSaid() {
+        val header = "nom;base;sucre_libre_g;sucre_g;sel_g;fibres_g;lipides_g;glucides_g;proteines_g;energie_kcal\n"
+
+        val reason = reason(header + "Pain;100g;101;101;101;101;101;101;101;901\n")
+
+        assertEquals(RejectionReason.Problem(FoodProblem.AboveLimit(Nutrient.ENERGY, 900.0)), reason)
+        // Whatever the order of the columns, the values are in the order of the nutrients.
+        val nutrients = drafts(header + "Pain;100g;1;1;1;1;1;1;1;1\n").single().nutrients
+        assertEquals(Nutrient.entries, nutrients.values.keys.toList())
+    }
+
+    // Excel writes a sheet in blocks of 16 rows, and drops the separators at the end of the rows of a block whose
+    // last columns are all empty. A row that lacks a cell is not told apart from one where a cell was forgotten.
+    @Test
+    fun theRowsThatExcelCutShortAreRejectedUnlessTheLastColumnIsAlwaysFilled() {
+        val cut = "nom;base;energie_kcal;sel_g\n" + "Pain;100g;250;1\n".repeat(15) + "Riz;100g;350\n".repeat(16)
+
+        val rows = rows(cut).rows
+
+        assertEquals((17..32).toList(), rows.filterIsInstance<CsvRow.Rejected>().map { it.line })
+        assertEquals(
+            List(16) { RejectionReason.CellCount },
+            rows.filterIsInstance<CsvRow.Rejected>().map { it.reason },
+        )
+
+        // With `base` last, no row has an empty cell at its end.
+        val whole = "nom;energie_kcal;sel_g;base\n" + "Pain;250;1;100g\n".repeat(15) + "Riz;350;;100g\n".repeat(16)
+        assertEquals(31, drafts(whole).size)
     }
 
     @Test
