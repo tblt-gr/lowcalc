@@ -23,32 +23,38 @@ private fun RowPage(
     tab: Tab,
     onAction: (String) -> Unit,
     modifier: Modifier = Modifier,
+    hasRow: Boolean = true,
 ) {
     Column(modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().height(200.dp).testTag("outside $tab")) { Text("Page $tab") }
-        SwipeableRow(
-            modifier = Modifier.testTag("row $tab"),
-            startAction = RowAction("Modifier", DesignR.drawable.ic_pencil) { onAction("start $tab") },
-            endAction = RowAction("Archiver", DesignR.drawable.ic_archive) { onAction("end $tab") },
-        ) {
-            Text("Ligne $tab")
+        if (hasRow) {
+            SwipeableRow(
+                modifier = Modifier.testTag("row $tab"),
+                startAction = RowAction("Modifier", DesignR.drawable.ic_pencil) { onAction("start $tab") },
+                endAction = RowAction("Archiver", DesignR.drawable.ic_archive) { onAction("end $tab") },
+            ) {
+                Text("Ligne $tab")
+            }
         }
     }
 }
 
-/** The app with a row on each of its pages. */
+/** The app with a row on each of its pages, for as long as [hasRows] says so. */
 @Composable
-internal fun RowsApp(onAction: (String) -> Unit) {
+internal fun RowsApp(
+    onAction: (String) -> Unit,
+    hasRows: () -> Boolean = { true },
+) {
     val navController = rememberNavController()
     LowCalcTheme(darkTheme = false) {
         AppNavHost(navController) { tab ->
             TabPage(
                 tab = tab,
                 navController = navController,
-                day = { RowPage(tab, onAction) },
-                meals = { RowPage(tab, onAction) },
-                foods = { RowPage(tab, onAction) },
-                settings = { RowPage(tab, onAction) },
+                day = { RowPage(tab, onAction, hasRow = hasRows()) },
+                meals = { RowPage(tab, onAction, hasRow = hasRows()) },
+                foods = { RowPage(tab, onAction, hasRow = hasRows()) },
+                settings = { RowPage(tab, onAction, hasRow = hasRows()) },
             )
         }
     }

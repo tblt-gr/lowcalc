@@ -20,8 +20,15 @@ import androidx.compose.ui.unit.IntSize
  * Calls [onPress] when a finger lands on a [SwipeableRow] below, before any ancestor acts on it.
  * Compose gives a touch to a pager or a list that is still moving before the row under it: this is
  * where such a parent can see to it that the drag does not move it.
+ *
+ * Calls [onRowGone] when such a row leaves the screen under a finger: the row no longer keeps the
+ * drag, which the parent would take up. It may also be called with no finger left, after a cancelled
+ * gesture.
  */
-fun Modifier.onRowPressed(onPress: () -> Unit): Modifier = this then RowPressListenerElement(onPress)
+fun Modifier.onRowPressed(
+    onRowGone: () -> Unit = {},
+    onPress: () -> Unit,
+): Modifier = this then RowPressListenerElement(onPress, onRowGone)
 
 /** Tells the nearest [onRowPressed] above that a finger has landed. */
 internal fun Modifier.reportsPress(): Modifier = this then RowPressElement
@@ -30,6 +37,7 @@ private object RowPressKey
 
 private class RowPressListenerNode(
     var onPress: () -> Unit,
+    var onRowGone: () -> Unit,
 ) : Modifier.Node(),
     TraversableNode {
     override val traverseKey: Any = RowPressKey
@@ -37,28 +45,43 @@ private class RowPressListenerNode(
 
 private data class RowPressListenerElement(
     private val onPress: () -> Unit,
+    private val onRowGone: () -> Unit,
 ) : ModifierNodeElement<RowPressListenerNode>() {
-    override fun create() = RowPressListenerNode(onPress)
+    override fun create() = RowPressListenerNode(onPress, onRowGone)
 
     override fun update(node: RowPressListenerNode) {
         node.onPress = onPress
+        node.onRowGone = onRowGone
     }
 }
 
 private class RowPressNode :
     Modifier.Node(),
     PointerInputModifierNode {
+    // The listener told of the finger on the row, until it is lifted.
+    private var pressed: RowPressListenerNode? = null
+
     override fun onPointerEvent(
         pointerEvent: PointerEvent,
         pass: PointerEventPass,
         bounds: IntSize,
     ) {
+        if (pass != PointerEventPass.Initial) return
         // A pager consumes the down it takes, and is heard all the same.
-        if (pass != PointerEventPass.Initial || pointerEvent.changes.none { it.changedToDownIgnoreConsumed() }) return
-        (findNearestAncestor(RowPressKey) as? RowPressListenerNode)?.onPress?.invoke()
+        if (pointerEvent.changes.any { it.changedToDownIgnoreConsumed() }) {
+            pressed = findNearestAncestor(RowPressKey) as? RowPressListenerNode
+            pressed?.onPress?.invoke()
+        }
+        if (pointerEvent.changes.none { it.pressed }) pressed = null
     }
 
+    // Not forgotten here: this also comes just before a row that goes is detached.
     override fun onCancelPointerInput() = Unit
+
+    override fun onDetach() {
+        pressed?.onRowGone?.invoke()
+        pressed = null
+    }
 }
 
 private data object RowPressElement : ModifierNodeElement<RowPressNode>() {

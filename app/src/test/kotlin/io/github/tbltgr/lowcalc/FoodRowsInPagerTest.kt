@@ -23,6 +23,7 @@ import io.github.tbltgr.lowcalc.feature.settings.SettingsViewModel
 import io.github.tbltgr.lowcalc.navigation.AppNavHost
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_QUALIFIERS
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_SDK
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -58,13 +59,15 @@ class FoodRowsInPagerTest {
     @get:Rule(order = 1)
     val compose = createAndroidComposeRule<ComponentActivity>()
 
+    private val foods = FakeFoodRepository(Rice)
+
     private fun row() = compose.onNodeWithContentDescription("Riz, ", substring = true)
 
     private fun showFoods() {
         val pages =
             fakedPages(
                 settings = SettingsViewModel(FakeProfileRepository()),
-                foods = FoodsViewModel(FakeFoodRepository(Rice), SavedStateHandle()),
+                foods = FoodsViewModel(foods, SavedStateHandle()),
             )
         compose.setContent {
             LowCalcTheme(darkTheme = false) { AppNavHost(rememberNavController(), page = pages) }
@@ -122,6 +125,29 @@ class FoodRowsInPagerTest {
         drag(title, 1f)
 
         compose.tab("Repas").assertIsSelected()
+    }
+
+    // A lazy list keeps the item of a row that is gone, to use it again.
+    @Test
+    fun aFoodThatLeavesTheListUnderADragChangesNoTab() {
+        showFoods()
+        val from = centreOfRow()
+        compose.onRoot().performTouchInput {
+            down(from)
+            moveBy(Offset(width * 0.1f, 0f))
+        }
+        compose.waitForIdle()
+
+        runBlocking { foods.archive(Rice.id) }
+        compose.waitForIdle()
+        row().assertDoesNotExist()
+        compose.onRoot().performTouchInput {
+            repeat(STEPS) { moveBy(Offset(width / STEPS.toFloat(), 0f)) }
+            up()
+        }
+        compose.waitForIdle()
+
+        compose.tab("Aliments").assertIsSelected()
     }
 
     @Test
