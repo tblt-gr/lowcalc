@@ -1,8 +1,5 @@
 package io.github.tbltgr.lowcalc
 
-import android.app.Activity
-import android.content.Intent
-import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -28,7 +25,6 @@ import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.Instant
 
@@ -81,14 +77,7 @@ class UndoAfterRestoreTest {
     /** Picks a file to restore, up to the confirmation. */
     private fun pick() {
         tab("Réglages")
-        val document = Uri.parse("content://documents/backup")
-        shadowOf(compose.activity.contentResolver).registerInputStream(document, "backup".byteInputStream())
-        click("Restaurer une sauvegarde")
-        val picker = shadowOf(compose.activity).nextStartedActivityForResult
-        compose.runOnUiThread {
-            shadowOf(compose.activity).receiveResult(picker.intent, Activity.RESULT_OK, Intent().setData(document))
-        }
-        compose.waitForIdle()
+        compose.pickABackup()
     }
 
     private fun tab(label: String) {
@@ -133,6 +122,19 @@ class UndoAfterRestoreTest {
         tab("Aliments")
 
         compose.onNodeWithText(MESSAGE).assertIsDisplayed()
+    }
+
+    // Tapped then, "Annuler" would act on an id of data that is on its way out.
+    @Test
+    fun aPendingMessageIsGoneAsSoonAsTheRestoreIsConfirmed() {
+        backups.restoreGate = CompletableDeferred()
+        archive()
+        pick()
+
+        click("Restaurer")
+        tab("Aliments")
+
+        compose.onNodeWithText(MESSAGE).assertDoesNotExist()
     }
 
     @Test

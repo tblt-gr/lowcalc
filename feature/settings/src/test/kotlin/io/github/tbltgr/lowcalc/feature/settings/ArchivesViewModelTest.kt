@@ -89,7 +89,7 @@ class ArchivesViewModelTest {
         }
 
     @Test
-    fun aSecondRestoreWaitsForTheFirst() =
+    fun aSecondRestoreIsIgnoredWhileTheFirstRuns() =
         runTest {
             foods.restoreGate = CompletableDeferred()
             val viewModel = viewModel()
