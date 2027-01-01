@@ -29,11 +29,11 @@ internal fun FoodFields(
             value = state.input.name,
             onValueChange = actions.onName,
             label = stringResource(R.string.food_form_name),
-            modifier = focus.at(FormTarget.NAME, next = FormTarget.ENERGY),
+            modifier = Modifier.formPlace(focus, FormTarget.NAME, next = FormTarget.ENERGY),
             error = errors[FormTarget.NAME]?.text(),
         )
-        state.barcode?.let { BarcodeSection(it, state, actions, focus.at(FormTarget.BARCODE)) }
-        BaseSection(state, actions, focus.at(FormTarget.BASE))
+        state.barcode?.let { BarcodeSection(it, state, actions, Modifier.formPlace(focus, FormTarget.BARCODE)) }
+        BaseSection(state, actions, Modifier.formPlace(focus, FormTarget.BASE))
 
         @Composable
         fun field(
@@ -43,7 +43,7 @@ internal fun FoodFields(
             nutrient = nutrient,
             value = state.input.number(nutrient),
             onValueChange = { actions.onNumber(nutrient, it) },
-            modifier = focus.at(nutrient.target, next),
+            modifier = Modifier.formPlace(focus, nutrient.target, next),
             error = errors[nutrient.target]?.text(),
             last = next == null,
         )
@@ -56,7 +56,7 @@ internal fun FoodFields(
         field(Nutrient.SALT, FormTarget.SUGAR)
         val valued = state.input.freeSugar == FreeSugarKind.VALUE
         field(Nutrient.SUGAR, FormTarget.FREE_SUGAR_VALUE.takeIf { valued })
-        FreeSugarSection(state, actions, focus.at(FormTarget.FREE_SUGAR))
+        FreeSugarSection(state, actions, Modifier.formPlace(focus, FormTarget.FREE_SUGAR))
         if (valued) field(Nutrient.FREE_SUGAR, next = null)
         if (state.archivable) {
             FormButton(

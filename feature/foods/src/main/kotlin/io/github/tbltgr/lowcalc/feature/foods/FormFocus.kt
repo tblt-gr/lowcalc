@@ -25,27 +25,35 @@ internal class FormFocus(
     private var focused by focused
     private val requesters = FormTarget.entries.associateWith { FocusRequester() }
 
-    /** For the place of [target], whose keyboard goes on to [next]. */
-    fun at(
+    fun requester(target: FormTarget): FocusRequester = requesters.getValue(target)
+
+    /** Keeps track of the place that has the focus. */
+    fun follow(
         target: FormTarget,
-        next: FormTarget? = null,
-    ): Modifier =
-        Modifier
-            .focusRequester(requesters.getValue(target))
-            .focusProperties { if (next != null) this.next = requesters.getValue(next) }
-            .onFocusChanged {
-                if (it.hasFocus) {
-                    focused = target
-                } else if (focused == target) {
-                    focused = null
-                }
-            }
+        hasFocus: Boolean,
+    ) {
+        if (hasFocus) {
+            focused = target
+        } else if (focused == target) {
+            focused = null
+        }
+    }
 
     /** [target] is on screen. */
     fun request(target: FormTarget) {
-        requesters.getValue(target).requestFocus()
+        requester(target).requestFocus()
     }
 }
+
+/** For the place of [target] in the form of [focus], whose keyboard goes on to [next]. */
+internal fun Modifier.formPlace(
+    focus: FormFocus,
+    target: FormTarget,
+    next: FormTarget? = null,
+): Modifier =
+    focusRequester(focus.requester(target))
+        .focusProperties { if (next != null) this.next = focus.requester(next) }
+        .onFocusChanged { focus.follow(target, it.hasFocus) }
 
 /**
  * Gives the focus back after a rotation or the death of the process, where the cursor was, and gives it to
