@@ -82,4 +82,28 @@ class FoodScanRestorationTest : FoodScanSupport() {
 
         assertEquals(ScanMessage.CAMERA_REFUSED, back.form.scanMessage)
     }
+
+    @Test
+    fun aScanCancelledAfterAFoundProductKeepsTheRestoredForm() {
+        catalog.answer = found()
+        val handle = SavedStateHandle(mapOf("scan" to true))
+        scanFlow(FakeFormRepository(), handle).scan.scanned(ScanResult.Code(SCANNED))
+        val back = scanFlow(FakeFormRepository(), handle.copied())
+
+        back.answer(ScanResult.Cancelled)
+
+        assertNull(back.form.done)
+    }
+
+    // Still on its first scan, it leaves.
+    @Test
+    fun aFirstScanCancelledAfterTheDeathOfTheProcessLeaves() {
+        val handle = SavedStateHandle(mapOf("scan" to true))
+        scanFlow(FakeFormRepository(), handle)
+        val back = scanFlow(FakeFormRepository(), handle.copied())
+
+        back.scan.cancel()
+
+        assertEquals(FormDone.Left, back.form.done)
+    }
 }

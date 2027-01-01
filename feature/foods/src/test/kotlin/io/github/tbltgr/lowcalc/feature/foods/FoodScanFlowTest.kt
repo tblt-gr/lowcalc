@@ -157,4 +157,28 @@ class FoodScanFlowTest : FoodScanSupport() {
         assertNull(viewModel.form.done)
         assertEquals("Riz", viewModel.form.input.name)
     }
+
+    // Found once, the scan has led somewhere: a later one cancelled keeps the form.
+    @Test
+    fun aScanCancelledAfterAFoundProductKeepsTheForm() {
+        catalog.answer = found()
+        val viewModel = scanFlow(FakeFormRepository())
+        viewModel.scan.scanned(ScanResult.Code(SCANNED))
+
+        viewModel.answer(ScanResult.Cancelled)
+
+        assertNull(viewModel.form.done)
+        assertEquals("Muesli", viewModel.form.input.name)
+    }
+
+    @Test
+    fun aScanCancelledAfterAnUnexpectedFailureKeepsTheForm() {
+        catalog.failure = IllegalStateException("broken catalog")
+        val viewModel = scanFlow(FakeFormRepository())
+        viewModel.scan.scanned(ScanResult.Code(SCANNED))
+
+        viewModel.answer(ScanResult.Cancelled)
+
+        assertNull(viewModel.form.done)
+    }
 }

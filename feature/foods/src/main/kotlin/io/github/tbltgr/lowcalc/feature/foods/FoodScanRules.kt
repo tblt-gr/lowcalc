@@ -28,7 +28,27 @@ internal fun FoodFormState.attached(code: String): FoodFormState =
 private fun FoodFormState.unfilled(
     code: String,
     message: ScanMessage,
-): FoodFormState = attached(code).said(message)
+): FoodFormState = emptied(code).attached(code).said(message)
+
+/**
+ * The form without what the product of another code than [code] had put in it and nobody has changed since.
+ * The base stays if it was chosen by hand, or if a figure is left, which was typed for it.
+ */
+private fun FoodFormState.emptied(code: String): FoodFormState {
+    val put = filled?.takeIf { code != barcode } ?: return this
+    val numbers = input.numbers.filterNot { (nutrient, text) -> put.numbers[nutrient] == text }
+    val untouched = input.base == put.base && numbers.values.all(String::isBlank)
+    return copy(
+        input =
+            input.copy(
+                name = input.name.takeUnless { it == put.name }.orEmpty(),
+                base = if (untouched) FoodInput().base else input.base,
+                numbers = numbers,
+            ),
+        filled = null,
+        origin = FoodOrigin.MANUAL,
+    )
+}
 
 /** The scan is over, with something to say. */
 internal fun FoodFormState.said(message: ScanMessage): FoodFormState =
@@ -44,11 +64,17 @@ private fun FoodFormState.filledWith(product: ScannedProduct): FoodFormState {
             .filter { it != Nutrient.FREE_SUGAR }
             .mapNotNull { nutrient -> product.nutrients[nutrient]?.let { nutrient to editableDecimal(it) } }
             .toMap()
-    return attached(product.barcode).copy(
-        input = FoodInput(name = product.name ?: input.name, base = product.base, numbers = numbers),
+    val kept = emptied(product.barcode)
+    // Found again without its name, the product keeps the one it had put.
+    val put = FoodInput(name = product.name ?: kept.filled?.name.orEmpty(), base = product.base, numbers = numbers)
+    return kept.attached(product.barcode).copy(
+        input = put.copy(name = product.name ?: kept.input.name),
+        filled = put,
         keptFreeSugar = null,
         origin = FoodOrigin.OFF,
         scanStep = null,
         firstScan = false,
+        // The fields fill with no word: the code that brought them is read out.
+        attention = FormTarget.BARCODE,
     )
 }

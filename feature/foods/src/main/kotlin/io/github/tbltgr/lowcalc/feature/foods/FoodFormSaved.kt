@@ -30,6 +30,8 @@ private const val TRIED = PREFIX + "tried"
 private const val ASKS_ARCHIVE = PREFIX + "asksArchive"
 private const val ASKS_LEAVE = PREFIX + "asksLeave"
 private const val BARCODE_TAKEN = PREFIX + "barcodeTaken"
+private const val HAS_FILLED = PREFIX + "hasFilled"
+private const val FILLED = PREFIX + "filled."
 private const val OPENED_BARCODE = PREFIX + "openedBarcode"
 private const val SCANNING = PREFIX + "scanning"
 private const val SCANNED_CODE = PREFIX + "scannedCode"
@@ -57,6 +59,8 @@ internal fun SavedStateHandle.keep(form: FoodFormState) {
     this[ASKS_LEAVE] = form.asksLeave
     this[BARCODE_TAKEN] = form.barcodeTaken != null
     this[OPENED_BARCODE] = form.openedBarcode
+    this[HAS_FILLED] = form.filled != null
+    form.filled?.let { keep(FILLED, it) }
     keep(form.scanStep)
     this[SCAN_MESSAGE] = form.scanMessage
     this[RETURNS_FOOD] = form.returnsFood
@@ -86,6 +90,7 @@ internal fun SavedStateHandle.keptForm(): FoodFormState? {
         asksArchive = get<Boolean>(ASKS_ARCHIVE) == true,
         asksLeave = get<Boolean>(ASKS_LEAVE) == true,
         openedBarcode = get<String>(OPENED_BARCODE),
+        filled = if (get<Boolean>(HAS_FILLED) == true) keptInput(FILLED) else null,
         scanStep = keptScanStep(),
         scanMessage = get<ScanMessage>(SCAN_MESSAGE),
         returnsFood = get<Boolean>(RETURNS_FOOD) == true,
@@ -101,6 +106,7 @@ private fun SavedStateHandle.keep(step: ScanStep?) {
             null, ScanStep.Camera -> null
             is ScanStep.Reading -> step.code
             is ScanStep.Searching -> step.code
+            is ScanStep.Dropping -> step.food.barcode
             is ScanStep.Archived -> step.food.barcode
         }
 }

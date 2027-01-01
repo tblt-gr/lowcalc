@@ -53,6 +53,15 @@ internal class FoodScan(
         job?.cancel()
     }
 
+    /** Drops the changes of the form, once asked, and goes on with the known food. */
+    fun drop() {
+        val food = (form().scanStep as? ScanStep.Dropping)?.food ?: return
+        // Taken at once, as a restoration.
+        if (form().busy) return
+        change { copy(busy = true) }
+        launch { goOn(food) }
+    }
+
     /** Restores the archived food of the code, then goes on as for any known one. */
     fun restore() {
         val food = (form().scanStep as? ScanStep.Archived)?.food ?: return
@@ -79,12 +88,13 @@ internal class FoodScan(
                         change { lookedUp(code, lookup) }
                     }
 
-                    food.archivedAt != null -> {
-                        change { copy(scanStep = ScanStep.Archived(food)) }
+                    // The whole scan would end on the food, and lose what the form holds.
+                    form().returnsFood && form().changed -> {
+                        change { copy(scanStep = ScanStep.Dropping(food)) }
                     }
 
                     else -> {
-                        open(food)
+                        goOn(food)
                     }
                 }
             }
@@ -97,13 +107,22 @@ internal class FoodScan(
             }
 
             form().id != null -> {
-                change { attached(code).copy(scanStep = null) }
+                change { attached(code).copy(scanStep = null, attention = FormTarget.BARCODE) }
             }
 
             else -> {
                 change { copy(scanStep = ScanStep.Reading(code)) }
                 resolve(code)
             }
+        }
+    }
+
+    /** To a known food, which an archived one is once restored. */
+    private suspend fun goOn(food: Food) {
+        if (food.archivedAt != null) {
+            change { copy(busy = false, scanStep = ScanStep.Archived(food)) }
+        } else {
+            open(food)
         }
     }
 

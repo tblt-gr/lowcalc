@@ -128,16 +128,28 @@ private fun FormSheets(
             onDismiss = actions.onDismissArchive,
         )
     }
-    if (state.asksLeave) {
-        ConfirmSheet(
-            title = stringResource(R.string.food_form_leave_title),
-            message = stringResource(R.string.food_form_leave_message),
-            confirmLabel = stringResource(R.string.food_form_leave_confirm),
-            dismissLabel = stringResource(R.string.food_form_leave_stay),
-            onConfirm = actions.onAbandon,
-            onDismiss = actions.onStay,
-        )
+    if (state.asksLeave) LeaveSheet(actions.onAbandon, actions.onStay)
+    // The same question before a scan ends on a known food.
+    if (state.scanStep is ScanStep.Dropping && !state.busy) {
+        LeaveSheet(actions.onDropForScanned, actions.onCancelScan)
     }
+}
+
+@Composable
+private fun LeaveSheet(
+    onAbandon: () -> Unit,
+    onStay: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ConfirmSheet(
+        title = stringResource(R.string.food_form_leave_title),
+        message = stringResource(R.string.food_form_leave_message),
+        confirmLabel = stringResource(R.string.food_form_leave_confirm),
+        dismissLabel = stringResource(R.string.food_form_leave_stay),
+        onConfirm = onAbandon,
+        onDismiss = onStay,
+        modifier = modifier,
+    )
 }
 
 /** What failed, and the button that saves. In sight under the fields, unless the screen is short. */

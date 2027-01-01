@@ -1,18 +1,30 @@
 package io.github.tbltgr.lowcalc.feature.foods
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
+
+private val isPoliteLiveRegion =
+    SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
 
 /** The camera, the search and the way back from each. */
 class FoodScanScreenTest : FoodScanScreenSupport() {
@@ -158,5 +170,67 @@ class FoodScanScreenTest : FoodScanScreenSupport() {
         compose.waitForIdle()
 
         assertEquals(listOf("food 1"), calls.all)
+    }
+
+    // TalkBack says nothing of fields that fill by themselves: the code that brought them is read.
+    @Test
+    fun theCodeOfAFoundProductTakesTheFocusAndIsAnnounced() {
+        catalog.answer = found()
+        show()
+
+        scan()
+
+        compose.onNodeWithText("Code-barres $SCANNED").assertIsFocused().assert(isPoliteLiveRegion)
+    }
+
+    @Test
+    fun theCodeAttachedToAStoredFoodTakesTheFocusAndIsAnnounced() {
+        show(FakeFormRepository(stored()), mapOf("id" to 1L))
+
+        scan()
+
+        compose.onNodeWithText("Code-barres $SCANNED").assertIsFocused().assert(isPoliteLiveRegion)
+    }
+
+    @Test
+    fun aKnownFoodOverAChangedFormAsksWithTheSheetOfTheForm() {
+        val viewModel = show(FakeFormRepository(stored(id = 7, barcode = SCANNED)), mapOf("scan" to true))
+        answer(ScanResult.Refused)
+        compose.type(NAME, "Riz maison")
+
+        scan()
+
+        assertShown("Abandonner les changements\u00A0?")
+        compose.onNodeWithText("Continuer").performClick()
+        settle()
+        assertEquals("Riz maison", compose.field(NAME).editableText())
+        assertEquals(emptyList<String>(), calls.all)
+        scan()
+        compose.onNodeWithText("Abandonner").performClick()
+        settle()
+        assertEquals(listOf("food 7"), calls.all)
+        assertNull(viewModel.state.value.scanStep)
+    }
+
+    // The two sheets have their right button at the same place.
+    @Test
+    fun aSecondTapOnAbandonnerDoesNotRestore() {
+        val repository = FakeFormRepository(stored(id = 7, barcode = SCANNED, archivedAt = Instant.EPOCH))
+        show(repository, mapOf("scan" to true))
+        answer(ScanResult.Refused)
+        compose.type(NAME, "Riz maison")
+        scan()
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithText("Abandonner").performClick()
+        repeat(3) { compose.mainClock.advanceTimeByFrame() }
+
+        compose.onNodeWithText("Restaurer").performSemanticsAction(SemanticsActions.OnClick)
+
+        assertEquals(emptyList<String>(), repository.writes)
+        compose.mainClock.autoAdvance = true
+        settle()
+        compose.onNodeWithText("Restaurer").performClick()
+        settle()
+        assertEquals(listOf("food 7"), calls.all)
     }
 }

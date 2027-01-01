@@ -95,6 +95,7 @@ fun FoodFormRoute(
                         onScan = viewModel.scan::start,
                         onCancelScan = viewModel.scan::cancel,
                         onRestoreScanned = viewModel.scan::restore,
+                        onDropForScanned = viewModel.scan::drop,
                     ),
             )
         }

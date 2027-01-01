@@ -122,6 +122,8 @@ internal data class FoodFormState(
     val done: FormDone? = null,
     /** A food to open above this form, once. */
     val opens: Long? = null,
+    /** What the product found by a scan put in the fields, to take back if another code follows. */
+    val filled: FoodInput? = null,
     val scanStep: ScanStep? = null,
     val scanMessage: ScanMessage? = null,
     /** The form of the whole scan: it ends on a food, which it gives back. */

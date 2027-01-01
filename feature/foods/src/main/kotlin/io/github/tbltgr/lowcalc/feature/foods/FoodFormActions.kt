@@ -23,4 +23,5 @@ internal data class FoodFormActions(
     val onScan: () -> Unit = {},
     val onCancelScan: () -> Unit = {},
     val onRestoreScanned: () -> Unit = {},
+    val onDropForScanned: () -> Unit = {},
 )

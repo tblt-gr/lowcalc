@@ -16,6 +16,11 @@ internal sealed interface ScanStep {
         val code: String,
     ) : ScanStep
 
+    /** The code is that of a food, and the form holds changes: asks to drop them. */
+    data class Dropping(
+        val food: Food,
+    ) : ScanStep
+
     /** The food of the code is archived: asks to restore it. */
     data class Archived(
         val food: Food,
