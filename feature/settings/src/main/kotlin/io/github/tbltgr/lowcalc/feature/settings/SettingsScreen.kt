@@ -31,6 +31,7 @@ internal fun SettingsScreen(
     versionName: String,
     onSelectTheme: (ThemeMode) -> Unit,
     modifier: Modifier = Modifier,
+    data: @Composable () -> Unit = {},
 ) {
     val ready = state as? SettingsUiState.Ready
     Column(modifier.fillMaxSize()) {
@@ -65,9 +66,17 @@ internal fun SettingsScreen(
                     )
                 }
             }
+            Column(Modifier.padding(top = LowCalcTheme.spacing.xl)) { data() }
+            Text(
+                text = stringResource(R.string.settings_credit),
+                modifier = Modifier.fillMaxWidth().padding(top = LowCalcTheme.spacing.xl),
+                color = LowCalcTheme.colors.textSecondary,
+                textAlign = TextAlign.Center,
+                style = LowCalcTheme.typography.caption,
+            )
             Text(
                 text = stringResource(R.string.settings_version, versionName),
-                modifier = Modifier.fillMaxWidth().padding(top = LowCalcTheme.spacing.xl),
+                modifier = Modifier.fillMaxWidth().padding(top = LowCalcTheme.spacing.xs),
                 color = LowCalcTheme.colors.textSecondary,
                 textAlign = TextAlign.Center,
                 style = LowCalcTheme.typography.caption,

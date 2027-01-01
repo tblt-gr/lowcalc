@@ -165,7 +165,7 @@ class DataRestoreTest {
         runTest {
             val gate = CompletableDeferred<Unit>()
             val operations = dataOperations(backups, documents)
-            operations.whenIdle { gate.await() }
+            operations.restoreArchived { gate.await() }
 
             assertNothingStarts(operations)
             assertEquals(DataStep.RestoringArchived, operations.step)
@@ -180,7 +180,7 @@ class DataRestoreTest {
 
         operations.export(PICKED_DOCUMENT)
         operations.read(PICKED_DOCUMENT)
-        operations.whenIdle { ran = true }
+        operations.restoreArchived { ran = true }
 
         assertEquals(before, operations.step)
         assertTrue(!ran)

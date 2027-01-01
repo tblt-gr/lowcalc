@@ -32,12 +32,12 @@ class DataOperations(
     val state: StateFlow<DataState> = current.asStateFlow()
 
     fun export(destination: Uri) =
-        whenIdle(DataStep.Exporting) {
+        start(DataStep.Exporting) {
             end(write(destination))
         }
 
     fun read(source: Uri) =
-        whenIdle(DataStep.Reading(source)) {
+        start(DataStep.Reading(source)) {
             when (val check = check(source)) {
                 is BackupCheck.Valid -> step(DataStep.Confirming(source, check.backup))
                 BackupCheck.TooRecent -> end(DataOutcome.TOO_RECENT)
@@ -65,8 +65,8 @@ class DataOperations(
     }
 
     /** Runs [restore], that of an archived item, unless something else is under way. */
-    fun whenIdle(restore: suspend () -> Unit) =
-        whenIdle(DataStep.RestoringArchived) {
+    fun restoreArchived(restore: suspend () -> Unit) =
+        start(DataStep.RestoringArchived) {
             try {
                 restore()
             } finally {
@@ -74,12 +74,12 @@ class DataOperations(
             }
         }
 
-    private fun whenIdle(
+    private fun start(
         step: DataStep,
         work: suspend () -> Unit,
     ) {
         if (current.value.step != DataStep.Idle) return
-        // The message of an archived item leaves that of the last export or restore.
+        // Restoring an archived item leaves what was said of the last export or restore.
         current.update { it.copy(step = step, outcome = it.outcome.takeIf { step == DataStep.RestoringArchived }) }
         scope.launch { work() }
     }
