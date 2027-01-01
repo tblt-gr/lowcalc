@@ -44,14 +44,12 @@ internal class FoodFormDriver {
     /** As the system does with an app it ends in the background: only what was saved comes back. */
     fun killAndRestart() {
         val saved = Bundle()
-        controller
-            .saveInstanceState(saved)
-            .pause()
-            .stop()
-            .destroy()
-        // Through a parcel, as it would leave the process.
+        controller.saveInstanceState(saved)
+        // Through a parcel, as it would leave the process, and at once: ending the activity here clears
+        // what a screen saved from the maps that the bundle still holds.
         val parcel = Parcel.obtain()
         parcel.writeBundle(saved)
+        controller.pause().stop().destroy()
         parcel.setDataPosition(0)
         val back = checkNotNull(parcel.readBundle(javaClass.classLoader))
         parcel.recycle()
@@ -90,6 +88,9 @@ internal class FoodFormDriver {
     fun says(text: String): Boolean = nodes().any { node -> texts(node).any { text in it } }
 
     fun describes(start: String): Boolean = nodes().any { node -> descriptions(node).any { it.startsWith(start) } }
+
+    /** The whole sentence of what is described and starts with [start], a row of the list for instance. */
+    fun description(start: String): String? = nodes().flatMap(::descriptions).firstOrNull { it.startsWith(start) }
 
     fun await(text: String) = await("saying $text") { says(text) }
 
