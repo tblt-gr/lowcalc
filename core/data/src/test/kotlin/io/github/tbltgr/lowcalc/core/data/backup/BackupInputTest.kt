@@ -216,6 +216,37 @@ class BackupInputTest {
             assertTrue("$served", served <= MAX_BYTES + 64 * 1024)
         }
 
+    // A hostile name can be as long as the file: nothing may work on it before its length is judged.
+    @Test
+    fun aHugeMealNameCostsNoMoreThanAHugeFoodName() {
+        val long = "é".repeat(2_000_000)
+
+        fun cost(file: String): Long {
+            val bytes = file.encodeToByteArray()
+            val before = allocatedBytes()
+            assertEquals(BackupCheck.Invalid, readBackup(bytes))
+            return allocatedBytes() - before
+        }
+
+        val food = cost(broken("\"Flocons\"", "\"$long\""))
+        val meal = cost(broken("\"Porridge\"", "\"$long\""))
+
+        assertTrue("food $food, meal $meal", meal < food * 3 / 2)
+    }
+
+    /** What this thread has allocated so far. By reflection: the classes of Android do not have it. */
+    private fun allocatedBytes(): Long {
+        val threads =
+            Class
+                .forName("java.lang.management.ManagementFactory")
+                .getMethod("getThreadMXBean")
+                .invoke(null)
+        return Class
+            .forName("com.sun.management.ThreadMXBean")
+            .getMethod("getCurrentThreadAllocatedBytes")
+            .invoke(threads) as Long
+    }
+
     @Test
     fun aStreamThatFails() =
         runTest {

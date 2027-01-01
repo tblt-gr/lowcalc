@@ -96,8 +96,10 @@ private fun FoodRecord.toEntity(): FoodEntity {
     )
 }
 
-private fun MealRecord.toEntity() =
-    SavedMealEntity(
+private fun MealRecord.toEntity(): SavedMealEntity {
+    // Before the name is worked on: a hostile one is as long as the file.
+    requireName(name)
+    return SavedMealEntity(
         id = id,
         name = name,
         normalizedName = normalizeName(name),
@@ -105,9 +107,9 @@ private fun MealRecord.toEntity() =
         updatedAt = millis(updatedAt),
         archivedAt = archivedAt?.let(::millis),
     )
+}
 
 private fun MealRecord.toItems(foods: Map<Long, Food>): List<SavedMealItemEntity> {
-    requireName(name)
     val ingredients = items.map { MealIngredient(requireNotNull(foods[it.foodId]) { "No food" }, it.quantity) }
     val problems = SavedMealDraft(name, ingredients).problems()
     require(problems.isEmpty()) { "Meal $id: $problems" }
