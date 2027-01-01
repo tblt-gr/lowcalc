@@ -9,8 +9,17 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.lifecycle.SavedStateHandle
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
+import io.github.tbltgr.lowcalc.core.domain.food.Food
+import io.github.tbltgr.lowcalc.core.domain.food.FoodOrigin
+import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
+import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrients
+import io.github.tbltgr.lowcalc.feature.foods.FoodsViewModel
 import io.github.tbltgr.lowcalc.feature.settings.SettingsViewModel
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_QUALIFIERS
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_SDK
@@ -23,6 +32,20 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.Instant
+
+private fun food(id: Long) =
+    Food(
+        id = id,
+        name = "Aliment $id",
+        base = FoodBase.G100,
+        barcode = null,
+        nutrients = Nutrients(emptyMap()),
+        origin = FoodOrigin.MANUAL,
+        createdAt = Instant.EPOCH,
+        updatedAt = Instant.EPOCH,
+        archivedAt = null,
+    )
 
 /** The tabs while a keyboard takes the bottom of the window: the page ends above it, the bar waits under it. */
 @RunWith(RobolectricTestRunner::class)
@@ -37,8 +60,12 @@ class TabsWithKeyboardTest {
 
     private lateinit var view: View
 
-    private fun show() {
-        val pages = fakedPages(SettingsViewModel(FakeProfileRepository()))
+    private fun show(vararg foods: Food) {
+        val pages =
+            fakedPages(
+                settings = SettingsViewModel(FakeProfileRepository()),
+                foods = FoodsViewModel(FakeFoodRepository(*foods), SavedStateHandle()),
+            )
         compose.setContent {
             view = LocalView.current
             LowCalcTheme(darkTheme = false) { AppShell(initialTab = Tab.FOODS, page = pages) }
@@ -87,6 +114,23 @@ class TabsWithKeyboardTest {
         keyboard(0)
         compose.tab("Aliments").assertIsDisplayed()
         assertEquals(resting, compose.tab("Aliments").getBoundsInRoot())
+    }
+
+    @Test
+    fun theEndOfAListIsReachedAboveTheKeyboard() {
+        show(*Array(30) { food(it + 1L) })
+        keyboard(600)
+        val top = compose.onRoot().getBoundsInRoot().bottom - with(compose.density) { 600.toDp() }
+
+        // With fingers, above the keyboard, and well past the end.
+        repeat(10) {
+            compose.onRoot().performTouchInput { swipeUp(startY = height - 700f, endY = height - 1100f) }
+        }
+
+        val last = compose.onNodeWithContentDescription("Aliment 30, ", substring = true)
+        last.assertIsDisplayed()
+        val bottom = last.getBoundsInRoot().bottom
+        assertTrue("the last food ends at $bottom, the keyboard starts at $top", bottom <= top)
     }
 
     @Test
