@@ -15,16 +15,16 @@ import io.github.tbltgr.lowcalc.core.domain.nutrition.rounded
 import io.github.tbltgr.lowcalc.core.domain.text.DecimalInput
 import io.github.tbltgr.lowcalc.core.domain.text.parseDecimal
 
-/** The nutrients the composer shows, in its order. */
+/** The nutrients the composer shows, in the order of a French nutrition label. */
 internal val COMPOSER_NUTRIENTS =
     listOf(
         Nutrient.ENERGY,
-        Nutrient.PROTEIN,
-        Nutrient.CARBS,
         Nutrient.FAT,
-        Nutrient.SALT,
+        Nutrient.CARBS,
         Nutrient.FREE_SUGAR,
         Nutrient.FIBER,
+        Nutrient.PROTEIN,
+        Nutrient.SALT,
     )
 
 /** Rounded for display; a nutrient with no known value is null. */
