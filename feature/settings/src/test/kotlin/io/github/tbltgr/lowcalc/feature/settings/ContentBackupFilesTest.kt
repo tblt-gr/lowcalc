@@ -10,7 +10,7 @@ import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -111,15 +111,14 @@ class ContentBackupFilesTest {
     }
 
     @Test
-    fun onlyADocumentOfNoByteIsEmpty() {
-        assertTrue(files.isEmpty(document))
+    fun theSizeIsThatTheProviderGivesIfItGivesOne() {
+        assertEquals(0L, files.size(document))
 
         provider.file.writeText("x")
-        assertFalse(files.isEmpty(document))
+        assertEquals(1L, files.size(document))
 
-        provider.file.writeText("")
         provider.givesSize = false
-        assertFalse(files.isEmpty(document))
+        assertNull(files.size(document))
     }
 
     @Test

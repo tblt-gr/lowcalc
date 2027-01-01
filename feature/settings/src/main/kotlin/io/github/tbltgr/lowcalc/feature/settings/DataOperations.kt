@@ -100,6 +100,8 @@ class DataOperations(
         } ?: BackupCheck.Invalid
 
     private suspend fun write(destination: Uri): DataOutcome {
+        // Asked before the document is opened, which empties it: what it held is then lost.
+        val held = size(destination)?.let { it > 0 }
         var opened = false
         val written =
             attempt("The backup cannot be written") {
@@ -116,22 +118,38 @@ class DataOperations(
                     }
                 }
             }
-        return if (written != null) DataOutcome.EXPORTED else discard(destination, opened)
+        return if (written != null) DataOutcome.EXPORTED else discard(destination, opened, held)
     }
 
     // Removes what a failed export leaves: a document that it emptied, or that the picker made. One
-    // that holds something it did not write stays.
+    // that holds something it did not write stays. [held] is null when the provider did not say.
     private suspend fun discard(
         destination: Uri,
         opened: Boolean,
+        held: Boolean?,
     ): DataOutcome {
+        // A provider may empty a document and then fail to give its stream.
+        if (!opened && size(destination) != 0L) return DataOutcome.EXPORT_FAILED
         val left =
             withContext(io) {
-                val broken = opened || attempt("The size is unknown") { files.isEmpty(destination) } == true
-                broken && attempt("The broken file cannot be removed") { files.delete(destination) } != true
+                attempt("The broken file cannot be removed") { files.delete(destination) } != true
             }
-        return if (left) DataOutcome.EXPORT_LEFT_A_FILE else DataOutcome.EXPORT_FAILED
+        return when (held) {
+            false -> if (left) DataOutcome.EXPORT_LEFT_A_FILE else DataOutcome.EXPORT_FAILED
+
+            true -> if (left) DataOutcome.EXPORT_LOST_EARLIER_AND_LEFT_A_FILE else DataOutcome.EXPORT_LOST_EARLIER
+
+            null ->
+                if (left) {
+                    DataOutcome.EXPORT_MAY_HAVE_LOST_AND_LEFT_A_FILE
+                } else {
+                    DataOutcome.EXPORT_MAY_HAVE_LOST
+                }
+        }
     }
+
+    private suspend fun size(document: Uri): Long? =
+        withContext(io) { attempt("The size is unknown") { files.size(document) } }
 
     // A document is provided by another app, which may throw anything: it is said, not a crash.
     private inline fun <T> attempt(

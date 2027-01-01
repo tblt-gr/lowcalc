@@ -97,12 +97,59 @@ class DataExportTest {
 
     @Test
     fun aWriteThatFailsRemovesTheBrokenFile() {
-        documents.put("an earlier backup")
         documents.writeFailure = IOException("no space left")
 
         assertEquals(DataOutcome.EXPORT_FAILED, export())
 
         assertNull(left)
+    }
+
+    @Test
+    fun anEarlierBackupThatAFailedWriteEmptiedIsSaidLost() {
+        documents.put("an earlier backup")
+        documents.writeFailure = IOException("no space left")
+
+        assertEquals(DataOutcome.EXPORT_LOST_EARLIER, export())
+
+        assertNull(left)
+    }
+
+    @Test
+    fun anEarlierBackupThatAFailedCloseEmptiedIsSaidLost() {
+        documents.put("an earlier backup")
+        documents.closeFailure = IOException("upload refused")
+
+        assertEquals(DataOutcome.EXPORT_LOST_EARLIER, export())
+    }
+
+    @Test
+    fun anEarlierBackupLostWithItsBrokenFileLeftSaysBoth() {
+        documents.put("an earlier backup")
+        documents.writeFailure = IOException("no space left")
+        documents.keepsDocuments = true
+
+        assertEquals(DataOutcome.EXPORT_LOST_EARLIER_AND_LEFT_A_FILE, export())
+    }
+
+    @Test
+    fun aDocumentEmptiedByAnOpeningThatFailsIsSaidLost() {
+        documents.put("an earlier backup")
+        documents.emptiesWithoutAStream = true
+
+        assertEquals(DataOutcome.EXPORT_LOST_EARLIER, export())
+    }
+
+    // Nothing then tells a new file from an earlier backup: what is said holds for both.
+    @Test
+    fun aFailedWriteOnADocumentOfUnknownSizeSaysAnEarlierBackupMayBeLost() {
+        documents.givesSize = false
+        documents.writeFailure = IOException("no space left")
+
+        assertEquals(DataOutcome.EXPORT_MAY_HAVE_LOST, export())
+
+        documents.put("")
+        documents.keepsDocuments = true
+        assertEquals(DataOutcome.EXPORT_MAY_HAVE_LOST_AND_LEFT_A_FILE, export())
     }
 
     @Test

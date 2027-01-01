@@ -31,6 +31,14 @@ enum class DataOutcome {
 
     /** The export failed and left a file that could not be removed. */
     EXPORT_LEFT_A_FILE,
+
+    /** The export failed and emptied an earlier backup, which is lost. */
+    EXPORT_LOST_EARLIER,
+    EXPORT_LOST_EARLIER_AND_LEFT_A_FILE,
+
+    /** As above, when the provider did not say whether the document held anything. */
+    EXPORT_MAY_HAVE_LOST,
+    EXPORT_MAY_HAVE_LOST_AND_LEFT_A_FILE,
     TOO_RECENT,
     UNREADABLE,
     RESTORED,

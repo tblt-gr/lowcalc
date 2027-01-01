@@ -164,6 +164,8 @@ private val DataOutcome.entry: Entry
     get() =
         when (this) {
             DataOutcome.EXPORTED, DataOutcome.EXPORT_FAILED, DataOutcome.EXPORT_LEFT_A_FILE -> Entry.EXPORT
+            DataOutcome.EXPORT_LOST_EARLIER, DataOutcome.EXPORT_LOST_EARLIER_AND_LEFT_A_FILE -> Entry.EXPORT
+            DataOutcome.EXPORT_MAY_HAVE_LOST, DataOutcome.EXPORT_MAY_HAVE_LOST_AND_LEFT_A_FILE -> Entry.EXPORT
             DataOutcome.TOO_RECENT, DataOutcome.UNREADABLE -> Entry.RESTORE
             DataOutcome.RESTORED, DataOutcome.RESTORE_FAILED -> Entry.RESTORE
         }
@@ -174,6 +176,10 @@ private val DataOutcome.message: Int
             DataOutcome.EXPORTED -> R.string.settings_exported
             DataOutcome.EXPORT_FAILED -> R.string.settings_export_failed
             DataOutcome.EXPORT_LEFT_A_FILE -> R.string.settings_export_left_a_file
+            DataOutcome.EXPORT_LOST_EARLIER -> R.string.settings_export_lost
+            DataOutcome.EXPORT_LOST_EARLIER_AND_LEFT_A_FILE -> R.string.settings_export_lost_left_a_file
+            DataOutcome.EXPORT_MAY_HAVE_LOST -> R.string.settings_export_may_have_lost
+            DataOutcome.EXPORT_MAY_HAVE_LOST_AND_LEFT_A_FILE -> R.string.settings_export_may_have_lost_left_a_file
             DataOutcome.TOO_RECENT -> R.string.settings_too_recent
             DataOutcome.UNREADABLE -> R.string.settings_unreadable
             DataOutcome.RESTORED -> R.string.settings_restored

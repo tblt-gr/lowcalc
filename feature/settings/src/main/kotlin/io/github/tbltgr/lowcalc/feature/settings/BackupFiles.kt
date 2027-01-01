@@ -16,8 +16,8 @@ interface BackupFiles {
 
     fun openToWrite(document: Uri): OutputStream?
 
-    /** False when the provider does not say. */
-    fun isEmpty(document: Uri): Boolean
+    /** In bytes, null when the provider does not say. */
+    fun size(document: Uri): Long?
 
     fun delete(document: Uri): Boolean
 }
@@ -30,10 +30,10 @@ class ContentBackupFiles(
     // Truncated first: a file written over a longer one would keep its end, and could not be read.
     override fun openToWrite(document: Uri): OutputStream? = resolver.openOutputStream(document, "wt")
 
-    override fun isEmpty(document: Uri): Boolean =
+    override fun size(document: Uri): Long? =
         resolver.query(document, arrayOf(OpenableColumns.SIZE), null, null, null)?.use {
-            it.moveToFirst() && !it.isNull(0) && it.getLong(0) == 0L
-        } == true
+            if (it.moveToFirst() && !it.isNull(0)) it.getLong(0) else null
+        }
 
     override fun delete(document: Uri): Boolean = DocumentsContract.deleteDocument(resolver, document)
 }

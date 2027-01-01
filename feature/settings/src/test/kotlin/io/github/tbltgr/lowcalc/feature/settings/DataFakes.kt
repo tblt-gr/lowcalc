@@ -73,11 +73,15 @@ internal class FakeDocuments : BackupFiles {
     val stored = mutableMapOf<Uri, ByteArray>()
     var openFailure: Throwable? = null
     var noStream = false
+
+    /** The document is emptied, and no stream is given. */
+    var emptiesWithoutAStream = false
     var readFailure: IOException? = null
     var writeFailure: Throwable? = null
     var closeFailure: Throwable? = null
     var sizeFailure: Throwable? = null
     var deleteFailure: Throwable? = null
+    var givesSize = true
 
     /** The provider answers that it did not delete. */
     var keepsDocuments = false
@@ -107,7 +111,8 @@ internal class FakeDocuments : BackupFiles {
 
     override fun openToWrite(document: Uri): OutputStream? {
         openFailure?.let { throw it }
-        if (noStream) return null
+        if (emptiesWithoutAStream) stored[document] = ByteArray(0)
+        if (noStream || emptiesWithoutAStream) return null
         stored[document] = ByteArray(0)
         return object : OutputStream() {
             private val bytes = ByteArrayOutputStream()
@@ -124,9 +129,9 @@ internal class FakeDocuments : BackupFiles {
         }
     }
 
-    override fun isEmpty(document: Uri): Boolean {
+    override fun size(document: Uri): Long? {
         sizeFailure?.let { throw it }
-        return stored[document]?.isEmpty() == true
+        return if (givesSize) stored[document]?.size?.toLong() else null
     }
 
     override fun delete(document: Uri): Boolean {

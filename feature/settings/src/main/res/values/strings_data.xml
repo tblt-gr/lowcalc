@@ -31,6 +31,10 @@
     <string name="settings_exported">Sauvegarde enregistrée.</string>
     <string name="settings_export_failed">La sauvegarde n’a pas pu être enregistrée.</string>
     <string name="settings_export_left_a_file">La sauvegarde n’a pas pu être enregistrée. Le fichier est inutilisable, supprime-le.</string>
+    <string name="settings_export_lost">La sauvegarde n’a pas pu être enregistrée, et l’ancienne sauvegarde de ce fichier est perdue. Exporte vers un nouveau fichier.</string>
+    <string name="settings_export_lost_left_a_file">La sauvegarde n’a pas pu être enregistrée, et l’ancienne sauvegarde de ce fichier est perdue. Le fichier est inutilisable, supprime-le, puis exporte vers un nouveau fichier.</string>
+    <string name="settings_export_may_have_lost">La sauvegarde n’a pas pu être enregistrée. Si ce fichier contenait une ancienne sauvegarde, elle est perdue. Exporte vers un nouveau fichier.</string>
+    <string name="settings_export_may_have_lost_left_a_file">La sauvegarde n’a pas pu être enregistrée. Si ce fichier contenait une ancienne sauvegarde, elle est perdue. Le fichier est inutilisable, supprime-le, puis exporte vers un nouveau fichier.</string>
     <string name="settings_too_recent">Cette sauvegarde vient d’une version plus récente de LowCalc. Mets l’application à jour pour la restaurer.</string>
     <string name="settings_unreadable">Ce fichier n’est pas une sauvegarde LowCalc lisible. Tes données n’ont pas changé.</string>
     <string name="settings_restored">Données restaurées.</string>

@@ -70,6 +70,19 @@ class SettingsScreenshotTest {
         )
 
     @Test
+    fun exportLostTheEarlierBackup() =
+        screen("settings_export_lost_light_200", dark = false, fontScale = 2f, ended(DataOutcome.EXPORT_LOST_EARLIER))
+
+    @Test
+    fun exportMayHaveLostAndLeftAFile() =
+        screen(
+            "settings_export_may_have_lost_left_a_file_dark_200",
+            dark = true,
+            fontScale = 2f,
+            ended(DataOutcome.EXPORT_MAY_HAVE_LOST_AND_LEFT_A_FILE),
+        )
+
+    @Test
     fun restored() = screen("settings_restored_light", dark = false, data = ended(DataOutcome.RESTORED))
 
     @Test
