@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_new">Nouveau repas</string>
+    <string name="composer_edit">Modifier un repas</string>
+    <string name="composer_close">Fermer</string>
+    <string name="composer_name">Nom du repas</string>
+    <string name="composer_save">Enregistrer</string>
+
+    <string name="composer_energy">Énergie</string>
+    <string name="composer_protein">Protéines</string>
+    <string name="composer_carbs">Glucides</string>
+    <string name="composer_fat">Lipides</string>
+    <string name="composer_salt">Sel</string>
+    <string name="composer_free_sugar">Sucre libre</string>
+    <string name="composer_fibre">Fibres</string>
+    <string name="composer_unknown">inconnu</string>
+
+    <!-- What TalkBack reads for a value: its name, then the figure and its unit. -->
+    <plurals name="composer_kilocalories_spoken">
+        <item quantity="one">%1$s\u00A0: %2$s kilocalorie</item>
+        <item quantity="other">%1$s\u00A0: %2$s kilocalories</item>
+    </plurals>
+    <plurals name="composer_grams_spoken">
+        <item quantity="one">%1$s\u00A0: %2$s gramme</item>
+        <item quantity="other">%1$s\u00A0: %2$s grammes</item>
+    </plurals>
+    <string name="composer_unknown_spoken">%1$s\u00A0: inconnu</string>
+
+    <string name="composer_quantity">Quantité</string>
+    <string name="composer_quantity_of">Quantité, %1$s</string>
+    <string name="composer_quantity_empty">–</string>
+    <string name="composer_grams">g</string>
+    <string name="composer_grams_unit_spoken">grammes</string>
+    <string name="composer_millilitres">ml</string>
+    <string name="composer_millilitres_unit_spoken">millilitres</string>
+    <plurals name="composer_pieces">
+        <item quantity="one">pièce</item>
+        <item quantity="other">pièces</item>
+    </plurals>
+    <!-- A quantity with its unit, as TalkBack says it after a step. -->
+    <string name="composer_quantity_said">%1$s %2$s</string>
+
+    <string name="composer_less_grams">Moins %1$s\u00A0g</string>
+    <string name="composer_more_grams">Plus %1$s\u00A0g</string>
+    <string name="composer_less_millilitres">Moins %1$s\u00A0ml</string>
+    <string name="composer_more_millilitres">Plus %1$s\u00A0ml</string>
+    <string name="composer_less_piece">Moins %1$s\u00A0pièce</string>
+    <string name="composer_more_piece">Plus %1$s\u00A0pièce</string>
+    <string name="composer_remove">Retirer</string>
+    <!-- A button of an ingredient, as TalkBack reads it: what it does, then the name of the food. -->
+    <string name="composer_button_of">%1$s, %2$s</string>
+
+    <string name="composer_add_food">Aliment</string>
+
+    <string name="composer_name_required">Donne un nom au repas.</string>
+    <plurals name="composer_name_too_long">
+        <item quantity="one">Au plus %1$d caractère.</item>
+        <item quantity="other">Au plus %1$d caractères.</item>
+    </plurals>
+    <string name="composer_no_ingredient">Ajoute au moins un aliment.</string>
+    <string name="composer_quantity_not_positive">Entre une quantité supérieure à 0.</string>
+    <string name="composer_quantity_above">Au plus %1$s.</string>
+    <string name="composer_incomplete_food">Complète d’abord la fiche de cet aliment.</string>
+
+    <string name="composer_save_failed">Le repas n’a pas pu être enregistré.</string>
+    <string name="composer_gone">Ce repas n’existe plus.</string>
+    <string name="composer_unreadable">Le repas n’a pas pu être lu.</string>
+
+    <string name="composer_leave_title">Abandonner les changements\u00A0?</string>
+    <string name="composer_leave_message">Ils ne seront pas enregistrés.</string>
+    <string name="composer_leave_stay">Continuer</string>
+    <string name="composer_leave_confirm">Abandonner</string>
+    <!-- After the message that asks to archive, when the composer holds changes. -->
+    <string name="composer_archive_unsaved">Tes changements ne seront pas enregistrés.</string>
+</resources>

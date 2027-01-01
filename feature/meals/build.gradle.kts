@@ -6,6 +6,7 @@ plugins {
 }
 
 dependencies {
+    implementation(libs.activity.compose)
     implementation(libs.compose.material3)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.hilt.android)
@@ -14,7 +15,6 @@ dependencies {
     implementation(libs.lifecycle.viewmodel)
     ksp(libs.hilt.compiler)
 
-    testImplementation(libs.activity.compose)
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.compose.ui.test.manifest)
     testImplementation(libs.coroutines.test)
