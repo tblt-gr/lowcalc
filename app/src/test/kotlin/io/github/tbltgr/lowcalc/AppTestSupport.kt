@@ -23,6 +23,8 @@ import io.github.tbltgr.lowcalc.feature.foods.FoodsRoute
 import io.github.tbltgr.lowcalc.feature.foods.FoodsViewModel
 import io.github.tbltgr.lowcalc.feature.meals.MealsRoute
 import io.github.tbltgr.lowcalc.feature.meals.MealsViewModel
+import io.github.tbltgr.lowcalc.feature.settings.DataRoute
+import io.github.tbltgr.lowcalc.feature.settings.DataViewModel
 import io.github.tbltgr.lowcalc.feature.settings.SettingsRoute
 import io.github.tbltgr.lowcalc.feature.settings.SettingsViewModel
 import kotlinx.coroutines.flow.Flow
@@ -95,6 +97,7 @@ internal fun fakedPages(
     versionName: String = TEST_VERSION,
     foods: FoodsViewModel = FoodsViewModel(FakeFoodRepository(), SavedStateHandle()),
     meals: MealsViewModel = MealsViewModel(FakeSavedMealRepository(), SavedStateHandle()),
+    data: DataViewModel = fakeData(),
 ): @Composable (
     Tab,
 ) -> Unit =
@@ -104,7 +107,13 @@ internal fun fakedPages(
             navController = rememberNavController(),
             meals = { MealsRoute(viewModel = meals) },
             foods = { FoodsRoute(viewModel = foods) },
-            settings = { SettingsRoute(versionName = versionName, viewModel = settings) },
+            settings = {
+                SettingsRoute(
+                    versionName = versionName,
+                    data = { DataRoute(onOpenArchives = {}, viewModel = data) },
+                    viewModel = settings,
+                )
+            },
         )
     }
 
