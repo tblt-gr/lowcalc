@@ -5,14 +5,27 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalAccessibilityManager
 
 // Later than this, or than the accessibility timeout when it is longer, a screen that comes back no
 // longer shows the message.
 private const val OFFERED_MILLIS = 10_000L
+
+// How often the messages were dropped. A Compose state, so that one on screen goes at once.
+private var drops by mutableIntStateOf(0)
+
+/**
+ * Drops every pending message of [UndoOffer]: called when the data is replaced, as the id that a
+ * message holds may then be that of something else.
+ */
+fun dropPendingUndos() {
+    drops++
+}
 
 /**
  * Something just done to the item [id], which a message offers to undo. Made when it is done, and
@@ -23,6 +36,10 @@ class UndoableItem(
     val name: String,
 ) {
     internal val doneAt = SystemClock.elapsedRealtime()
+
+    private val doneAfter = drops
+
+    internal val isDropped get() = drops != doneAfter
 }
 
 /**
@@ -46,9 +63,10 @@ fun UndoOffer(
     val close by rememberUpdatedState(onClose)
     val accessibility = LocalAccessibilityManager.current
     if (item != null && message != null) {
-        LaunchedEffect(item) {
+        val dropped = item.isDropped
+        LaunchedEffect(item, dropped) {
             val offered = maxOf(OFFERED_MILLIS, accessibility.undoMillis())
-            val stale = SystemClock.elapsedRealtime() - item.doneAt > offered
+            val stale = dropped || SystemClock.elapsedRealtime() - item.doneAt > offered
             if (!stale && host.showUndo(message, undoLabel)) undo(item) else close(item)
         }
     }

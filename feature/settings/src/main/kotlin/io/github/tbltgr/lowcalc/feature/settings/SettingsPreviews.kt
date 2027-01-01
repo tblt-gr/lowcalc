@@ -19,6 +19,32 @@ private fun SettingsScreenPreview() {
             versionName = "0.1.0",
             onSelectTheme = {},
             modifier = Modifier.background(LowCalcTheme.colors.background),
+            data = {
+                DataSection(
+                    state = DataState(outcome = DataOutcome.EXPORTED),
+                    onExport = {},
+                    onRestore = {},
+                    onOpenArchives = {},
+                )
+            },
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 640)
+@Preview(widthDp = 360, heightDp = 640, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ArchivesScreenPreview() {
+    val items =
+        listOf(
+            ArchivedItem(ArchivedKind.FOOD, id = 1, name = "Flocons d’avoine"),
+            ArchivedItem(ArchivedKind.MEAL, id = 1, name = "Porridge"),
+        )
+    LowCalcTheme(darkTheme = isSystemInDarkTheme()) {
+        ArchivesScreen(
+            state = ArchivesUiState(ArchiveList.Read(items)),
+            onBack = {},
+            onRestore = {},
         )
     }
 }

@@ -15,6 +15,7 @@ import androidx.core.view.children
 import org.junit.rules.ExternalResource
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.shadows.ShadowDialog
 import java.time.Duration
 
 /*
@@ -40,12 +41,15 @@ internal fun ComponentActivity.holdsFrames(): Boolean =
 private fun View.composeRoot(): RootForTest? =
     this as? RootForTest ?: (this as? ViewGroup)?.children?.firstNotNullOfOrNull { it.composeRoot() }
 
-private fun ComponentActivity.nodes(): List<SemanticsNode> =
-    window.decorView
-        .composeRoot()
-        ?.semanticsOwner
-        ?.getAllSemanticsNodes(mergingEnabled = true)
-        .orEmpty()
+/** What the screen says, and before it what a sheet over it says: a sheet has a window of its own. */
+internal fun ComponentActivity.nodes(): List<SemanticsNode> =
+    listOfNotNull(ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }?.window, window).flatMap {
+        it.decorView
+            .composeRoot()
+            ?.semanticsOwner
+            ?.getAllSemanticsNodes(mergingEnabled = true)
+            .orEmpty()
+    }
 
 private fun SemanticsNode.says(text: String) =
     config.getOrNull(SemanticsProperties.Text).orEmpty().any { text in it.text }

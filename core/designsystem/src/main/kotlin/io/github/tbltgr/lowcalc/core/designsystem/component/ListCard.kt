@@ -1,6 +1,7 @@
 package io.github.tbltgr.lowcalc.core.designsystem.component
 
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -21,7 +22,8 @@ import kotlin.coroutines.cancellation.CancellationException
 /**
  * A list on one card, its rows divided by hairlines and kept apart by [key]. A new [scrollKey], a
  * new search for instance, starts at the top. Once the row of [revealKey] is there, it is brought
- * into view if it is not, and [onReveal] is called; nothing else moves the list.
+ * into view if it is not, and [onReveal] is called; nothing else moves the list. [heading] names the
+ * section that a row starts, above it on the card, and is null for any other row.
  */
 @Composable
 fun <T> ListCard(
@@ -31,6 +33,7 @@ fun <T> ListCard(
     modifier: Modifier = Modifier,
     revealKey: Any? = null,
     onReveal: () -> Unit = {},
+    heading: (T) -> String? = { null },
     row: @Composable (T) -> Unit,
 ) {
     SurfaceCard(modifier) {
@@ -59,6 +62,15 @@ fun <T> ListCard(
                         HorizontalDivider(
                             thickness = LowCalcTheme.sizes.hairline,
                             color = LowCalcTheme.colors.hairline,
+                        )
+                    }
+                    heading(item)?.let {
+                        SectionLabel(
+                            text = it,
+                            modifier =
+                                Modifier
+                                    .padding(horizontal = LowCalcTheme.spacing.md)
+                                    .padding(top = LowCalcTheme.spacing.sm),
                         )
                     }
                     row(item)

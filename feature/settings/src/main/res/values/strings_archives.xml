@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
+    <string name="settings_archives">Archives</string>
+    <string name="settings_archives_description">Repas et aliments à restaurer</string>
+    <string name="settings_archives_back">Retour</string>
+    <string name="settings_archives_foods">Aliments</string>
+    <string name="settings_archives_meals">Repas</string>
+    <string name="settings_archives_restore">Restaurer</string>
+    <string name="settings_archives_restore_item">Restaurer %1$s</string>
+    <string name="settings_archives_empty_title">Aucune archive</string>
+    <string name="settings_archives_empty_message">Ce que tu archives apparaît ici.</string>
+    <string name="settings_archives_failed">La restauration a échoué.</string>
+    <string name="settings_archives_unreadable">Les archives n’ont pas pu être lues.</string>
+</resources>

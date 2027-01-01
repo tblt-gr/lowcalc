@@ -6,10 +6,14 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-/** The settings tab. [versionName] comes from the application module, which alone knows it. */
+/**
+ * The settings tab. [versionName] comes from the application module, which alone knows it, and [data]
+ * is the [DataRoute] below the theme.
+ */
 @Composable
 fun SettingsRoute(
     versionName: String,
+    data: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -19,5 +23,6 @@ fun SettingsRoute(
         versionName = versionName,
         onSelectTheme = viewModel::selectTheme,
         modifier = modifier,
+        data = data,
     )
 }
