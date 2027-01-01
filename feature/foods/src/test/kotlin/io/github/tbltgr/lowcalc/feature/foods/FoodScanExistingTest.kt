@@ -62,6 +62,7 @@ class FoodScanExistingTest : FoodScanSupport() {
             assertEquals(code, ScanMessage.SHOP_LABEL, viewModel.form.scanMessage)
             assertEquals(code, OTHER, repository.rows.getValue(1).barcode)
         }
+        assertEquals(emptyList<String>(), catalog.asked)
     }
 
     @Test
