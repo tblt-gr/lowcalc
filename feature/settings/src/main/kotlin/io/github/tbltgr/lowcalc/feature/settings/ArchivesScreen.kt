@@ -5,36 +5,29 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.tbltgr.lowcalc.core.designsystem.component.EmptyState
 import io.github.tbltgr.lowcalc.core.designsystem.component.FailureLine
 import io.github.tbltgr.lowcalc.core.designsystem.component.ListCard
 import io.github.tbltgr.lowcalc.core.designsystem.component.Notice
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
-import io.github.tbltgr.lowcalc.core.designsystem.R as DesignR
 
 @Composable
 internal fun ArchivesScreen(
@@ -50,40 +43,9 @@ internal fun ArchivesScreen(
             .background(LowCalcTheme.colors.background)
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        Header(onBack)
+        SubScreenHeader(stringResource(R.string.settings_archives), onBack)
         FailureLine(stringResource(R.string.settings_archives_failed), state.failures)
         ArchivesContent(state.list, onRestore)
-    }
-}
-
-// As the header of a tab, with the way back before the title.
-@Composable
-private fun Header(
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .heightIn(min = LowCalcTheme.sizes.headerHeight)
-                .padding(horizontal = LowCalcTheme.spacing.xxs)
-                .padding(top = LowCalcTheme.spacing.xxs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onClick = onBack, modifier = Modifier.size(LowCalcTheme.sizes.touchTarget)) {
-            Icon(
-                painter = painterResource(DesignR.drawable.ic_chevron_left),
-                contentDescription = stringResource(R.string.settings_archives_back),
-                tint = LowCalcTheme.colors.textPrimary,
-            )
-        }
-        Text(
-            text = stringResource(R.string.settings_archives),
-            modifier = Modifier.weight(1f).padding(vertical = LowCalcTheme.spacing.xs).semantics { heading() },
-            color = LowCalcTheme.colors.textPrimary,
-            style = LowCalcTheme.typography.title,
-        )
     }
 }
 

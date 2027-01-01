@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
     <string name="settings_archives">Archives</string>
     <string name="settings_archives_description">Repas et aliments à restaurer</string>
-    <string name="settings_archives_back">Retour</string>
+    <string name="settings_back">Retour</string>
     <string name="settings_archives_foods">Aliments</string>
     <string name="settings_archives_meals">Repas</string>
     <string name="settings_archives_restore">Restaurer</string>

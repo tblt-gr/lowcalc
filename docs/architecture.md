@@ -75,4 +75,4 @@ A JSON file with a format version, written through the Android file picker. Rest
 
 ### Food import
 
-UTF-8 CSV, one food per line, documented columns, empty cell means unknown. A preview (new foods, duplicates by normalised name, inconsistent energy values, rejected lines) is shown before anything is written. Duplicates are skipped by default. A food imported without energy or a macro is marked as incomplete and cannot be added to a meal until completed.
+UTF-8 CSV, one food per line, documented columns, empty cell means unknown. A preview (new foods, duplicates by normalised name, inconsistent energy values, rejected lines) is shown before anything is written. Duplicates are skipped by default. A food imported without energy or a macro is marked as incomplete and cannot be added to a meal until completed. The file is described in [food-import.md](food-import.md).

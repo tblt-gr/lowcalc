@@ -10,6 +10,11 @@ room3 {
     schemaDirectory("$projectDir/schemas")
 }
 
+// A test imports the example of this document: a change to it must run the tests again.
+tasks.withType<Test>().configureEach {
+    inputs.file(rootProject.file("docs/food-import.md")).withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 android {
     testOptions.unitTests.isIncludeAndroidResources = true
     // MigrationTestHelper reads the exported schemas from the assets of the unit tests.

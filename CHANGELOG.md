@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A food used by a saved meal keeps its base (100 g, 100 ml or 1 piece); a copy of it can take another.
 - Réglages saves all your data to a file, which is not encrypted, and restores such a file after a confirmation that shows its date and what it holds.
 - Réglages, Archives: the archived foods and meals, each one restored with one tap.
+- Réglages imports foods from a [CSV file](docs/food-import.md): a preview shows what is new, what you already have and what is refused, with the reason and the line, before anything is added.
 - Réglages credits Open Food Facts, where the scanned products come from.
 
 ### Changed

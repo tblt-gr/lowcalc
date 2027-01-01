@@ -48,6 +48,13 @@ private val DataStep.picked: Uri?
     get() =
         when (this) {
             is DataStep.Reading -> document
+
             is DataStep.Confirming -> document
-            DataStep.Idle, DataStep.Exporting, DataStep.Restoring, DataStep.RestoringArchived -> null
+
+            DataStep.Idle,
+            DataStep.Exporting,
+            DataStep.Restoring,
+            DataStep.RestoringArchived,
+            DataStep.Importing,
+            -> null
         }

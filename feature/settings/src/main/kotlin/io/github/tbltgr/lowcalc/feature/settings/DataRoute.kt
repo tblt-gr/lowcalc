@@ -1,6 +1,7 @@
 package io.github.tbltgr.lowcalc.feature.settings
 
 import android.content.ActivityNotFoundException
+import android.net.Uri
 import android.util.Log
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -18,13 +19,18 @@ import java.time.LocalDate
 
 private const val BACKUP_TYPE = "application/json"
 
-// Any type: a provider may not know that a backup is JSON. The file is judged by what it holds.
+// Any type: a provider may not know that a backup is JSON, or may call a CSV file plain text, a sheet of
+// Excel or plain bytes. The file is judged by what it holds.
 private val AnyType = arrayOf("*/*")
 
-/** The data of the settings: the export, the restore, and the way to the archives. */
+/**
+ * The data of the settings: the export, the restore, the import of the file that [onImport] is given, and the
+ * way to the archives.
+ */
 @Composable
 fun DataRoute(
     onOpenArchives: () -> Unit,
+    onImport: (Uri) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DataViewModel = hiltViewModel(),
 ) {
@@ -41,6 +47,12 @@ fun DataRoute(
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { document ->
             picking = false
             document?.let(viewModel::open)
+        }
+
+    val import =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { document ->
+            picking = false
+            document?.let(onImport)
         }
 
     fun pick(
@@ -67,6 +79,7 @@ fun DataRoute(
         state = state,
         onExport = { if (!picking) askingExport = true },
         onRestore = { pick(DataOutcome.RESTORE_FAILED) { open.launch(AnyType) } },
+        onImport = { pick(DataOutcome.IMPORT_FAILED) { import.launch(AnyType) } },
         onOpenArchives = { if (!picking) onOpenArchives() },
         onSeeOutcome = viewModel::outcomeShown,
         modifier = modifier,

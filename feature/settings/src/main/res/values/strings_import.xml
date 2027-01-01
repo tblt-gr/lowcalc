@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
+    <string name="settings_import">Importer des aliments</string>
+    <string name="settings_import_description">Depuis un fichier CSV</string>
+    <plurals name="settings_imported">
+        <item quantity="one">%1$s\u00A0aliment importé.</item>
+        <item quantity="many">%1$s\u00A0d’aliments importés.</item>
+        <item quantity="other">%1$s\u00A0aliments importés.</item>
+    </plurals>
+    <string name="settings_import_failed">L’import a échoué. Aucun aliment n’a été ajouté.</string>
+
+    <string name="import_reading">Lecture du fichier…</string>
+    <string name="import_writing">Import en cours…</string>
+    <string name="import_new">Nouveaux</string>
+    <string name="import_duplicates">Doublons</string>
+    <string name="import_inconsistent">Énergie incohérente</string>
+    <string name="import_incomplete">À compléter</string>
+    <string name="import_rejected">Lignes refusées</string>
+    <string name="import_include_duplicates">Importer aussi les doublons</string>
+    <plurals name="import_confirm">
+        <item quantity="one">Importer %1$s\u00A0aliment</item>
+        <item quantity="many">Importer %1$s\u00A0d’aliments</item>
+        <item quantity="other">Importer %1$s\u00A0aliments</item>
+    </plurals>
+    <!-- Said by a screen reader when the preview appears: how many foods are new. -->
+    <plurals name="import_ready">
+        <item quantity="one">Aperçu prêt\u00A0: %1$s\u00A0nouvel aliment</item>
+        <item quantity="many">Aperçu prêt\u00A0: %1$s\u00A0de nouveaux aliments</item>
+        <item quantity="other">Aperçu prêt\u00A0: %1$s\u00A0nouveaux aliments</item>
+    </plurals>
+    <string name="import_changed">Tes aliments ont changé depuis l’aperçu. Vérifie-le, puis importe à nouveau.</string>
+    <string name="import_unavailable">Tes aliments n’ont pas pu être lus.</string>
+    <!-- A line of the file: its number, then its name or why it is refused. -->
+    <string name="import_line">Ligne %1$s\u00A0: %2$s</string>
+
+    <string name="import_not_utf8">Ce fichier n’est pas en UTF-8.</string>
+    <string name="import_unknown_column">La colonne «\u00A0%1$s\u00A0» n’est pas reconnue.</string>
+    <string name="import_missing_columns">Les colonnes «\u00A0nom\u00A0» et «\u00A0base\u00A0» sont obligatoires.</string>
+    <string name="import_too_big">Ce fichier est trop gros.</string>
+    <string name="import_unreadable">Ce fichier n’est pas un CSV lisible.</string>
+
+    <string name="import_reason_cells">nombre de cases différent de la première ligne\u00A0; vérifie les virgules et termine par une colonne toujours remplie, comme «\u00A0base\u00A0»</string>
+    <string name="import_reason_base">la colonne «\u00A0base\u00A0» doit dire 100g, 100ml ou pièce</string>
+    <string name="import_reason_number">nombre illisible ou négatif (%1$s)</string>
+    <string name="import_reason_barcode_rounded">code-barres changé en nombre par le tableur (comme 3,01E+12)\u00A0: mets la colonne au format texte</string>
+    <string name="import_reason_barcode">code-barres\u00A0: de 8 à 14 chiffres attendus</string>
+    <string name="import_reason_barcode_food">code-barres déjà utilisé par «\u00A0%1$s\u00A0»</string>
+    <string name="import_reason_barcode_line">code-barres déjà utilisé à la ligne %1$s</string>
+    <string name="import_reason_blank_name">nom vide</string>
+    <plurals name="import_reason_long_name">
+        <item quantity="one">nom de plus de %1$d caractère</item>
+        <item quantity="many">nom de plus de %1$d de caractères</item>
+        <item quantity="other">nom de plus de %1$d caractères</item>
+    </plurals>
+    <string name="import_reason_energy_above">valeur trop grande (%1$s, au plus %2$s\u00A0kcal)</string>
+    <string name="import_reason_grams_above">valeur trop grande (%1$s, au plus %2$s\u00A0g)</string>
+    <string name="import_reason_free_sugar">le sucre libre dépasse le sucre total</string>
+
+    <!-- The values of a food, as a reason names them. -->
+    <string name="import_energy">énergie</string>
+    <string name="import_protein">protéines</string>
+    <string name="import_carbs">glucides</string>
+    <string name="import_fat">lipides</string>
+    <string name="import_fiber">fibres</string>
+    <string name="import_salt">sel</string>
+    <string name="import_sugar">sucre total</string>
+    <string name="import_free_sugar">sucre libre</string>
+</resources>

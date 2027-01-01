@@ -22,6 +22,8 @@ private val Restoring = DataState(DataStep.Restoring)
 
 private fun ended(outcome: DataOutcome) = DataState(outcome = outcome, outcomes = 1)
 
+private fun imported(count: Int) = ended(DataOutcome.IMPORTED).copy(imported = count)
+
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [SCREENSHOT_SDK], qualifiers = SCREENSHOT_QUALIFIERS)
@@ -89,6 +91,15 @@ class SettingsScreenshotTest {
     fun restoreFailed() = screen("settings_restore_failed_dark", dark = true, data = ended(DataOutcome.RESTORE_FAILED))
 
     @Test
+    fun imported() = screen("settings_imported_light_200", dark = false, fontScale = 2f, imported(5_000))
+
+    @Test
+    fun importFailed() = screen("settings_import_failed_dark", dark = true, data = ended(DataOutcome.IMPORT_FAILED))
+
+    @Test
+    fun importing() = screen("settings_importing_dark", dark = true, data = DataState(DataStep.Importing))
+
+    @Test
     fun unreadable() =
         screen("settings_unreadable_light_200", dark = false, fontScale = 2f, ended(DataOutcome.UNREADABLE))
 
@@ -145,7 +156,15 @@ class SettingsScreenshotTest {
                     versionName = "0.2.0",
                     onSelectTheme = {},
                     modifier = Modifier.background(LowCalcTheme.colors.background),
-                    data = { DataSection(state = data, onExport = {}, onRestore = {}, onOpenArchives = {}) },
+                    data = {
+                        DataSection(
+                            state = data,
+                            onExport = {},
+                            onRestore = {},
+                            onImport = {},
+                            onOpenArchives = {},
+                        )
+                    },
                 )
                 sheet()
             }

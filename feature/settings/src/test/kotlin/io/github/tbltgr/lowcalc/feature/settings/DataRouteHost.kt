@@ -1,6 +1,7 @@
 package io.github.tbltgr.lowcalc.feature.settings
 
 import android.app.Activity
+import android.net.Uri
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -38,6 +39,9 @@ internal class DataRouteHost(
     val picker = FakePicker()
     val restoration = StateRestorationTester(compose)
     var openedArchives = 0
+    val filesToImport = mutableListOf<Uri>()
+    val operations =
+        DataOperations(backups, documents, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
 
     /** False while another tab or screen is in front. */
     var onScreen by mutableStateOf(true)
@@ -45,11 +49,7 @@ internal class DataRouteHost(
     /** Pushes the section down, off the screen. */
     var above by mutableStateOf(0.dp)
     private var activity: Activity? = null
-    val viewModel =
-        DataViewModel(
-            DataOperations(backups, documents, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined),
-            SavedStateHandle(),
-        )
+    val viewModel = DataViewModel(operations, SavedStateHandle())
 
     fun show() {
         restoration.setContent {
@@ -58,7 +58,13 @@ internal class DataRouteHost(
                 LowCalcTheme(darkTheme = false) {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
                         Spacer(Modifier.height(above).testTag(TOP))
-                        if (onScreen) DataRoute(onOpenArchives = { openedArchives++ }, viewModel = viewModel)
+                        if (onScreen) {
+                            DataRoute(
+                                onOpenArchives = { openedArchives++ },
+                                onImport = { filesToImport += it },
+                                viewModel = viewModel,
+                            )
+                        }
                     }
                 }
             }
