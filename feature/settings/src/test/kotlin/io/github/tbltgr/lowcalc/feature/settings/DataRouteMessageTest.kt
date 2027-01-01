@@ -1,5 +1,6 @@
 package io.github.tbltgr.lowcalc.feature.settings
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -53,6 +54,30 @@ class DataRouteMessageTest {
 
         screen.says(SAVED)
         screen.leaveAndReturn()
+        screen.saysNot(SAVED)
+    }
+
+    @Test
+    fun aResultOnlyPartlyInViewIsStillThereOnReturn() {
+        screen.aside = 200.dp
+        screen.show()
+        export()
+        compose.onNodeWithText(SAVED).assertIsDisplayed()
+
+        screen.leaveAndReturn()
+
+        compose.onNodeWithText(SAVED).assertExists()
+    }
+
+    // At large text on a short screen, a result can be taller than what scrolls.
+    @Test
+    fun aResultTallerThanTheScreenIsSeenOnceItFillsIt() {
+        screen.room = 12.dp
+        screen.show()
+        export()
+
+        screen.leaveAndReturn()
+
         screen.saysNot(SAVED)
     }
 
