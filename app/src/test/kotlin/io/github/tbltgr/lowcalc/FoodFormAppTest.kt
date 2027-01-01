@@ -111,16 +111,50 @@ class FoodFormAppTest {
         assertEquals(before - "updated_at", after - "updated_at")
     }
 
+    // From the start, so that every screen is told the height of the keyboard.
     @Test
-    fun theKeyboardResizesTheWindowOfAForm() {
-        onFoods()
+    fun theKeyboardResizesTheWindowOfTheApp() {
+        app.launch()
 
+        val info = app.activity.packageManager.getActivityInfo(app.activity.componentName, 0)
+
+        @Suppress("DEPRECATION") // The mode that the test is about.
+        assertEquals(
+            WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE,
+            info.softInputMode and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST,
+        )
+    }
+
+    @Test
+    fun backOnAChangedFormAsksBeforeItLeaves() {
+        onFoods()
+        app.tap(ADD)
+        app.await(NEW)
+        app.type("Nom de l’aliment", "Riz")
+
+        app.back()
+        app.await("Abandonner les changements\u00A0?")
+        app.tap("Continuer")
+        assertEquals("Riz", app.typed("Nom de l’aliment"))
+
+        app.killAndRestart()
+        app.await(NEW)
+        app.back()
+        app.tap("Abandonner")
+
+        await("back on the list") { onTabs() }
+        assertEquals(0L, foodCount())
+    }
+
+    @Test
+    fun backOnAnUntouchedFormLeavesAtOnce() {
+        onFoods()
         app.tap(ADD)
         app.await(NEW)
 
-        val mode = app.activity.window.attributes.softInputMode and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST
-        @Suppress("DEPRECATION") // The mode that the test is about.
-        assertEquals(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE, mode)
+        app.back()
+
+        await("back on the list") { onTabs() }
     }
 
     @Test
@@ -188,7 +222,7 @@ class FoodFormAppTest {
     }
 
     @Test
-    fun aTakenBarcodeOpensTheOtherFoodAboveAndItsArchivingReturnsToTheList() {
+    fun aTakenBarcodeOpensTheOtherFoodAboveAndItsArchivingReturnsToTheFormBelow() {
         app.launch()
         insertFood(1, "Pain", Plain, barcode = CODE)
         onRoute("foods/new?barcode=$CODE")
@@ -210,6 +244,15 @@ class FoodFormAppTest {
         app.tap("Archiver")
         app.tap("Archiver")
 
+        await("back on the form below") { app.says(NEW) && !app.says(EDIT) }
+        assertEquals("Riz", app.typed("Nom de l’aliment"))
+        assertEquals("362", app.typed("Énergie"))
+        // The food is archived now: the barcode is still its own.
+        app.tap("Enregistrer")
+        app.await("Restaurer")
+        // The list, once there, offers to undo.
+        app.tap("Fermer")
+        app.tap("Abandonner")
         await("back on the tabs") { onTabs() }
         app.tap("Aliments")
         app.await("«\u00A0Pain\u00A0» archivé")

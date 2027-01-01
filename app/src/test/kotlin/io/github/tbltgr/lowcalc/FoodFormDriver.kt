@@ -60,6 +60,11 @@ internal class FoodFormDriver {
         settle()
     }
 
+    fun back() {
+        activity.runOnUiThread { activity.onBackPressedDispatcher.onBackPressed() }
+        settle()
+    }
+
     fun settle() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(FADE_MILLIS))
 
     // A sheet has a window of its own, over that of the activity.

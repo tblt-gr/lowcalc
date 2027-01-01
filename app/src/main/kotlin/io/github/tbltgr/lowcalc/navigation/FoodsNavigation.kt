@@ -1,9 +1,6 @@
 package io.github.tbltgr.lowcalc.navigation
 
-import android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
-import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,32 +53,15 @@ private fun FoodForm(
     navController: NavHostController,
     entry: NavBackStackEntry,
 ) {
-    ResizeForKeyboard()
     FoodFormRoute(
         onClose = { navController.close(entry) },
         onOpen = { navController.open("foods/$it") },
         onArchive = { food ->
-            // To the list, over whatever forms are under this one.
-            if (navController.currentBackStackEntry?.id == entry.id) {
-                val tabs = navController.getBackStackEntry(TABS).savedStateHandle
-                tabs[ARCHIVED_NAME] = food.name
-                tabs[ARCHIVED_ID] = food.id
-                navController.popBackStack(TABS, inclusive = false)
-            }
+            // For the list to offer, once it shows: a form under this one stays, with what was typed in it.
+            val tabs = navController.getBackStackEntry(TABS).savedStateHandle
+            tabs[ARCHIVED_NAME] = food.name
+            tabs[ARCHIVED_ID] = food.id
+            navController.close(entry)
         },
     )
-}
-
-/**
- * Has the window resized for the keyboard rather than panned: the app is then told the height of the keyboard,
- * and keeps the typed field and the button above it. It stays so, which suits every screen.
- */
-@Composable
-private fun ResizeForKeyboard() {
-    val window = LocalActivity.current?.window
-    LaunchedEffect(window) {
-        // Deprecated as a way to lay out, which the app does with insets: still what asks for those of the keyboard.
-        @Suppress("DEPRECATION")
-        window?.setSoftInputMode(SOFT_INPUT_ADJUST_RESIZE)
-    }
 }
