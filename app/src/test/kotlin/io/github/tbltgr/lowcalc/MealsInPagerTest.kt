@@ -82,5 +82,9 @@ class MealsInPagerTest {
         compose.tab("Repas").performClick()
 
         compose.onNodeWithText(ARCHIVED).assertIsDisplayed()
+        row().assertDoesNotExist()
+        compose.onNodeWithText("Annuler").performClick()
+        compose.waitForIdle()
+        row().assertIsDisplayed()
     }
 }

@@ -1,6 +1,9 @@
 package io.github.tbltgr.lowcalc.feature.meals
 
 import android.database.SQLException
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assert
@@ -16,6 +19,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.lifecycle.SavedStateHandle
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -58,6 +62,41 @@ internal class MealsArchiveTest : MealsRouteTest() {
 
         compose.onNodeWithText(SHEET_TITLE).assertDoesNotExist()
         assertEquals(emptyList<String>(), repository.writes)
+    }
+
+    // Out of the list for a search or a change made elsewhere, then back.
+    @Test
+    fun theSheetOfAMealThatLeftTheListDoesNotComeBackWithIt() {
+        show()
+        askToArchive("Porridge")
+        compose.runOnUiThread { runBlocking { repository.archive(1) } }
+        compose.waitForIdle()
+        compose.onNodeWithText(SHEET_TITLE).assertDoesNotExist()
+
+        compose.runOnUiThread { runBlocking { repository.restore(1) } }
+        compose.waitForIdle()
+
+        row("Porridge").assertIsDisplayed()
+        compose.onNodeWithText(SHEET_TITLE).assertDoesNotExist()
+    }
+
+    // After the death of the process, the sheet is restored before the meals are read again.
+    @Test
+    fun theSheetRestoredWhileTheMealsLoadIsShownOnceTheyAreRead() {
+        val restoration = StateRestorationTester(compose)
+        val read = MealsUiState(list = MealList.Loaded("", listOf(MealRow(1, "Porridge", 1.0, 1.0, 1.0, 1.0))))
+        var state by mutableStateOf(read)
+        restoration.setContent {
+            LowCalcTheme(darkTheme = false) { MealsScreen(state, {}, { _, _ -> }, {}, {}, {}) }
+        }
+        askToArchive("Porridge")
+        compose.runOnIdle { state = MealsUiState() }
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithText(SHEET_TITLE).assertDoesNotExist()
+
+        compose.runOnIdle { state = read }
+
+        compose.onNodeWithText(SHEET_TITLE).assertIsDisplayed()
     }
 
     @Test

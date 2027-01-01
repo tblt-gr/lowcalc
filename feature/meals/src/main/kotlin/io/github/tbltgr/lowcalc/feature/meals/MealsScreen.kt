@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -61,6 +62,11 @@ internal fun MealsScreen(
     }
 
     val asked = (state.list as? MealList.Loaded)?.rows?.find { it.id == askedId }
+    // A meal that left the list is forgotten, or its sheet would come back with it. While the meals
+    // load, as after the death of the process, nothing is known yet.
+    if (asked == null && state.list != MealList.Loading) {
+        SideEffect { askedId = null }
+    }
     if (asked != null) {
         ConfirmSheet(
             title = stringResource(R.string.meals_archive_title, asked.name),

@@ -16,13 +16,14 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import java.time.Instant
 
-/** An ingredient of 100 g, so that the values of its food are those of the meal. A null is unknown. */
+/** By default 100 g, so that the values of its food are those of the meal. A null is unknown. */
 internal fun ingredient(
     energy: Double? = 100.0,
     protein: Double? = 10.0,
     carbs: Double? = 20.0,
     fat: Double? = 5.0,
     quantity: Double = 100.0,
+    base: FoodBase = FoodBase.G100,
 ): MealIngredient {
     val values =
         mapOf(Nutrient.ENERGY to energy, Nutrient.PROTEIN to protein, Nutrient.CARBS to carbs, Nutrient.FAT to fat)
@@ -30,7 +31,7 @@ internal fun ingredient(
         Food(
             id = 1,
             name = "Flocons",
-            base = FoodBase.G100,
+            base = base,
             barcode = null,
             nutrients = Nutrients(values.mapNotNull { (key, value) -> value?.let { key to it } }.toMap()),
             origin = FoodOrigin.MANUAL,

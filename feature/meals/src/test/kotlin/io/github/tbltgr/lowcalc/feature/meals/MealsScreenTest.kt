@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
+import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import org.junit.Test
 
 /** What each state of the list shows. */
@@ -83,6 +84,24 @@ internal class MealsScreenTest : MealsRouteTest() {
         listOf("1\u202F362\u00A0kcal", "10\u00A0g", "–\u00A0g", "5\u00A0g").forEach {
             compose.onNodeWithText(it, useUnmergedTree = true).assertIsDisplayed()
         }
+    }
+
+    // Per 100 g or 100 ml, and per piece: 250, then 500, then 3 times 100 kcal, 10, 20 and 5 g.
+    @Test
+    fun aRowCountsTheQuantityOfEachIngredient() {
+        show(
+            FakeSavedMealRepository(
+                meal(1, "Flocons", ingredient(quantity = 250.0)),
+                meal(2, "Lait", ingredient(quantity = 500.0, base = FoodBase.ML100)),
+                meal(3, "Œufs", ingredient(quantity = 3.0, base = FoodBase.PIECE)),
+            ),
+        )
+
+        listOf(
+            "Flocons, 250 kilocalories, 25 grammes de protéines, 50 grammes de glucides, 13 grammes de lipides",
+            "Lait, 500 kilocalories, 50 grammes de protéines, 100 grammes de glucides, 25 grammes de lipides",
+            "Œufs, 300 kilocalories, 30 grammes de protéines, 60 grammes de glucides, 15 grammes de lipides",
+        ).forEach { compose.onNodeWithContentDescription(it).assertIsDisplayed() }
     }
 
     // In French, zero and one are singular.

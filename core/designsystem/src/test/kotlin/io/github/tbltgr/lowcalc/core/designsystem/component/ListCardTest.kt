@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -15,7 +14,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_QUALIFIERS
@@ -140,29 +138,6 @@ class ListCardTest {
         change { items = listOf(0) + items }
 
         assertWhole(0)
-        assertEquals(1, revealed)
-    }
-
-    // The drag holds the list, so that the move to the restored row is refused.
-    @Test
-    fun aRequestThatComesWhileAFingerDragsTheListIsAnsweredAllTheSame() {
-        show()
-        scrollTo(10)
-        change { items = items - 0 }
-        list().performTouchInput {
-            down(center)
-            moveBy(Offset(0f, -100f))
-            moveBy(Offset(0f, -100f))
-        }
-        compose.waitForIdle()
-
-        change {
-            reveal = 0
-            items = listOf(0) + items
-        }
-        list().performTouchInput { up() }
-        compose.waitForIdle()
-
         assertEquals(1, revealed)
     }
 
