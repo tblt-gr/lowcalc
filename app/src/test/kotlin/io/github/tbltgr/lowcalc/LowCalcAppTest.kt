@@ -39,7 +39,7 @@ import org.robolectric.annotation.GraphicsMode
 
 private const val DAY = "Le suivi de la journée arrive bientôt."
 private const val MEALS = "Tes repas enregistrés seront ici."
-private const val FOODS = "Tes aliments seront ici."
+private const val FOODS = "Ajoute ton premier aliment avec le bouton plus."
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
