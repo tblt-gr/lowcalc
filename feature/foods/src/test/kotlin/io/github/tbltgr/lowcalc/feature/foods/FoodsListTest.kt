@@ -1,8 +1,11 @@
 package io.github.tbltgr.lowcalc.feature.foods
 
 import android.database.SQLException
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
@@ -21,6 +24,7 @@ import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_QUALIFIERS
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_SDK
 import kotlinx.coroutines.CompletableDeferred
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -40,6 +44,8 @@ private const val EMPTY = "Aucun aliment"
 class FoodsListTest {
     @get:Rule
     val compose = createComposeRule()
+
+    private val isPolite = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
 
     private fun show(repository: FakeFoodRepository): FoodsViewModel {
         val viewModel = FoodsViewModel(repository, SavedStateHandle())
@@ -195,6 +201,30 @@ class FoodsListTest {
 
         compose.onNodeWithText("Les aliments n’ont pas pu être lus.").assertIsDisplayed()
         compose.onNodeWithText(EMPTY).assertDoesNotExist()
+    }
+
+    @Test
+    fun theSentenceInPlaceOfTheListIsAnnouncedAndNotAgainAtEachLetter() {
+        val repository = FakeFoodRepository()
+        repository.readFailure = SQLException("damaged")
+        show(repository)
+        val notice = compose.onNodeWithText("Les aliments n’ont pas pu être lus.")
+        notice.assert(isPolite)
+        val first = notice.fetchSemanticsNode().id
+
+        compose.search("r")
+        compose.search("i")
+
+        assertEquals(first, notice.fetchSemanticsNode().id)
+    }
+
+    @Test
+    fun aSearchWithoutResultIsAnnounced() {
+        show(food(1, "Riz"))
+
+        compose.search("quinoa")
+
+        compose.onNodeWithText("Aucun résultat pour «\u00A0quinoa\u00A0»").assert(isPolite)
     }
 
     @Test

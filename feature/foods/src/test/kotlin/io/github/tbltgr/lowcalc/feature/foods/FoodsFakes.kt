@@ -59,6 +59,12 @@ internal class FakeFoodRepository(
     var readFailure: Throwable? = null
     var writeFailure: Throwable? = null
 
+    /** A restore held here writes, or fails, once the gate is completed. */
+    var restoreGate: CompletableDeferred<Unit>? = null
+
+    /** As by another screen: the list changes without anything asked here. */
+    fun add(food: Food) = stored.update { listOf(food) + it }
+
     val archived: List<Long>
         get() = stored.value.filter { it.archivedAt != null }.map { it.id }
 
@@ -75,7 +81,10 @@ internal class FakeFoodRepository(
 
     override suspend fun archive(id: Long) = write("archive $id", id, Instant.EPOCH)
 
-    override suspend fun restore(id: Long) = write("restore $id", id, null)
+    override suspend fun restore(id: Long) {
+        restoreGate?.await()
+        write("restore $id", id, null)
+    }
 
     private fun write(
         name: String,

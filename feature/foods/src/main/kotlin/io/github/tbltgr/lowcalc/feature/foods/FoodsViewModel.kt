@@ -1,6 +1,5 @@
 package io.github.tbltgr.lowcalc.feature.foods
 
-import android.database.SQLException
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -9,6 +8,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.tbltgr.lowcalc.core.designsystem.component.UndoableItem
 import io.github.tbltgr.lowcalc.core.domain.food.Food
 import io.github.tbltgr.lowcalc.core.domain.food.FoodRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,52 +61,57 @@ class FoodsViewModel
         private val savedState: SavedStateHandle,
     ) : ViewModel() {
         private val query = savedState.getStateFlow(QUERY, "")
-        private val toArchive = MutableStateFlow<Food?>(null)
-        private val archived = MutableStateFlow<UndoableItem?>(null)
-        private val failures = MutableStateFlow(0)
+
+        // What the screen holds besides the query and the list, which [state] sets over it.
+        private val screen = MutableStateFlow(FoodsUiState())
 
         val state: StateFlow<FoodsUiState> =
-            combine(query, query.flatMapLatest(::read), toArchive, archived, failures, ::FoodsUiState)
-                .stateIn(
-                    viewModelScope,
-                    SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-                    // The query restored: an empty one would wipe the field, which is restored too.
-                    FoodsUiState(query = query.value),
-                )
+            combine(query, query.flatMapLatest(::read), screen) { query, list, screen ->
+                screen.copy(query = query, list = list)
+            }.stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+                // The query restored: an empty one would wipe the field, which is restored too.
+                FoodsUiState(query = query.value),
+            )
 
         fun search(query: String) {
             savedState[QUERY] = query
+            // A food restored and not found by this search does not move a later list.
+            screen.update { it.copy(revealId = null) }
         }
 
-        fun askToArchive(food: Food) {
-            toArchive.value = food
-        }
+        fun askToArchive(food: Food) = screen.update { it.copy(toArchive = food) }
 
-        fun dismissArchive() {
-            toArchive.value = null
-        }
+        fun dismissArchive() = screen.update { it.copy(toArchive = null) }
 
         fun confirmArchive() {
             // Taken at once: the sheet can be tapped again before it leaves the screen.
-            val food = toArchive.value ?: return
-            toArchive.value = null
+            val food = screen.value.toArchive ?: return
+            dismissArchive()
             write {
                 repository.archive(food.id)
-                archived.value = UndoableItem(food.id, food.name)
+                screen.update { it.copy(archived = UndoableItem(food.id, food.name)) }
             }
         }
 
         fun undo(food: UndoableItem) {
             forget(food)
-            write { repository.restore(food.id) }
+            write(
+                // The message comes back, to try again, unless a newer one is there.
+                onFailure = {
+                    screen.update { it.copy(archived = it.archived ?: UndoableItem(food.id, food.name)) }
+                },
+            ) {
+                repository.restore(food.id)
+                screen.update { it.copy(revealId = food.id) }
+            }
         }
 
         /** Takes the message of [food] away, unless a newer one has replaced it. */
-        fun forget(food: UndoableItem) {
-            archived.compareAndSet(food, null)
-        }
+        fun forget(food: UndoableItem) = screen.update { if (it.archived === food) it.copy(archived = null) else it }
 
-        fun revealed() = Unit
+        fun revealed() = screen.update { it.copy(revealId = null) }
 
         // Caught here, so that the failure of one query leaves the next one to be read.
         private fun read(query: String): Flow<FoodList> =
@@ -118,22 +123,22 @@ class FoodsViewModel
                     emit(FoodList.Unreadable)
                 }
 
-        private fun write(block: suspend () -> Unit) {
+        // Whatever the repository throws, an unknown id included, is said rather than crash the app.
+        private fun write(
+            onFailure: () -> Unit = {},
+            block: suspend () -> Unit,
+        ) {
             viewModelScope.launch {
                 try {
                     block()
-                    failures.value = 0
-                } catch (cause: SQLException) {
-                    failed(cause)
-                } catch (cause: IllegalArgumentException) {
-                    // No food has the id any more, as after a restored backup.
-                    failed(cause)
+                    screen.update { it.copy(failures = 0) }
+                } catch (cause: CancellationException) {
+                    throw cause
+                } catch (cause: Exception) {
+                    Log.e(TAG, "The food cannot be written", cause)
+                    screen.update { it.copy(failures = it.failures + 1) }
+                    onFailure()
                 }
             }
-        }
-
-        private fun failed(cause: Exception) {
-            Log.e(TAG, "The food cannot be written", cause)
-            failures.update { it + 1 }
         }
     }

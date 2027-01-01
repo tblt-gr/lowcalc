@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import io.github.tbltgr.lowcalc.core.designsystem.theme.tabularDigits
@@ -30,7 +31,7 @@ fun Figure(
             Icon(
                 painter = painterResource(icon),
                 contentDescription = null,
-                modifier = Modifier.size(LowCalcTheme.sizes.iconSmall),
+                modifier = Modifier.size(with(LocalDensity.current) { LowCalcTheme.sizes.figureIcon.toDp() }),
                 tint = color,
             )
         }

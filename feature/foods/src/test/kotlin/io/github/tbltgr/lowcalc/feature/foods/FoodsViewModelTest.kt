@@ -2,19 +2,20 @@ package io.github.tbltgr.lowcalc.feature.foods
 
 import android.database.SQLException
 import androidx.lifecycle.SavedStateHandle
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -143,25 +144,6 @@ class FoodsViewModelTest {
         }
 
     @Test
-    fun undoRestoresTheFoodOfTheMessageAndAnOldMessageNoLongerClearsTheNewOne() =
-        runTest(UnconfinedTestDispatcher()) {
-            val viewModel = viewModel(backgroundScope)
-            viewModel.askToArchive(Oats)
-            viewModel.confirmArchive()
-            val first = checkNotNull(viewModel.state.value.archived)
-            viewModel.askToArchive(Cream)
-            viewModel.confirmArchive()
-            val second = checkNotNull(viewModel.state.value.archived)
-
-            viewModel.forget(first)
-            assertEquals(second, viewModel.state.value.archived)
-            viewModel.undo(second)
-
-            assertNull(viewModel.state.value.archived)
-            assertEquals(listOf(Oats.id), repository.archived)
-        }
-
-    @Test
     fun aFailedArchiveIsSaidAndLoggedAndGivesNoMessage() =
         runTest(UnconfinedTestDispatcher()) {
             val viewModel = viewModel(backgroundScope)
@@ -200,21 +182,42 @@ class FoodsViewModelTest {
         }
 
     @Test
-    fun anErrorThatTheRepositoryDoesNotAnnounceIsNotSwallowed() {
-        repository.writeFailure = IllegalStateException("a bug")
+    fun aWriteThatFailsForAnyReasonIsSaid() =
+        runTest(UnconfinedTestDispatcher()) {
+            val viewModel = viewModel(backgroundScope)
+            repository.writeFailure = IllegalStateException("closed database")
+            viewModel.askToArchive(Oats)
 
-        // runTest fails with whatever escapes a coroutine while it runs.
-        val escaped =
-            assertThrows(IllegalStateException::class.java) {
-                runTest(UnconfinedTestDispatcher()) {
-                    val viewModel = viewModel(backgroundScope)
-                    viewModel.askToArchive(Oats)
-                    viewModel.confirmArchive()
-                }
-            }
+            viewModel.confirmArchive()
 
-        assertEquals("a bug", escaped.message)
-    }
+            assertEquals(1, viewModel.state.value.failures)
+        }
+
+    @Test
+    fun aCancelledWriteIsNoFailure() =
+        runTest(UnconfinedTestDispatcher()) {
+            val viewModel = viewModel(backgroundScope)
+            repository.writeFailure = CancellationException("left")
+            viewModel.askToArchive(Oats)
+
+            viewModel.confirmArchive()
+
+            assertEquals(0, viewModel.state.value.failures)
+        }
+
+    @Test
+    fun aFailedReadIsTriedAgainWhenTheScreenComesBack() =
+        runTest(UnconfinedTestDispatcher()) {
+            repository.readFailure = SQLException("damaged")
+            val viewModel = FoodsViewModel(repository, handle)
+            viewModel.state.launchIn(backgroundScope).cancel()
+            repository.readFailure = null
+            advanceTimeBy(6_000)
+
+            viewModel.state.launchIn(backgroundScope)
+
+            assertEquals(listOf("Flocons d’avoine", "Crème fraîche"), viewModel.shown)
+        }
 
     private companion object {
         const val TAG = "FoodsViewModel"

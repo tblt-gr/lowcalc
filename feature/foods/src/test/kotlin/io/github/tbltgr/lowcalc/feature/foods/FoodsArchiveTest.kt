@@ -28,6 +28,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowSystemClock
+import java.time.Duration
 
 private const val ASK = "Archiver «\u00A0Riz\u00A0»\u00A0?"
 private const val DONE = "«\u00A0Riz\u00A0» archivé"
@@ -211,6 +213,34 @@ class FoodsArchiveTest {
         compose.onNodeWithText("Annuler").performClick()
 
         compose.onNodeWithText(FAILED).assertIsDisplayed()
+        assertEquals(listOf(1L), repository.archived)
+    }
+
+    @Test
+    fun aFailedUndoGivesTheMessageBackToTryAgain() {
+        show()
+        compose.archive("Riz")
+        repository.writeFailure = SQLException("disk is full")
+        compose.onNodeWithText("Annuler").performClick()
+
+        compose.onNodeWithText(DONE).assertIsDisplayed()
+        repository.writeFailure = null
+        compose.onNodeWithText("Annuler").performClick()
+
+        compose.row("Riz").assertIsDisplayed()
+        compose.onNodeWithText(FAILED).assertDoesNotExist()
+    }
+
+    @Test
+    fun theMessageIsNotShownAgainLongAfterTheArchiving() {
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent(foodsTab(viewModel))
+        compose.archive("Riz")
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(11))
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        compose.onNodeWithText(DONE).assertDoesNotExist()
         assertEquals(listOf(1L), repository.archived)
     }
 }
