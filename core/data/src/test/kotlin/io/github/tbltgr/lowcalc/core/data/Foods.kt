@@ -82,6 +82,11 @@ internal class FoodStore(
 
     override fun after() = database.close()
 
+    /** For a store that is not a rule of the test. */
+    fun open() = before()
+
+    fun close() = after()
+
     suspend fun create(draft: FoodDraft): Long = (repository.save(null, draft) as SaveFoodResult.Saved).id
 
     /** A meal ingredient of the stored food [foodId]. */
