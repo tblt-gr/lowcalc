@@ -18,16 +18,27 @@ import io.github.tbltgr.lowcalc.core.designsystem.component.spokenMacros
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import io.github.tbltgr.lowcalc.core.designsystem.R as DesignR
 
-/** A saved meal: its name, then its energy and macros. A swipe to the left asks to archive it. */
+/**
+ * A saved meal: its name, then its energy and macros. Tapped or swiped right to edit it, swiped left to
+ * archive it.
+ */
 @Composable
 internal fun MealListRow(
     meal: MealRow,
+    onEdit: () -> Unit,
     onArchive: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val sentence = meal.sentence()
     SwipeableRow(
         modifier = modifier,
+        onClick = onEdit,
+        startAction =
+            RowAction(
+                label = stringResource(R.string.meals_edit),
+                icon = DesignR.drawable.ic_pencil,
+                onAction = onEdit,
+            ),
         endAction =
             RowAction(
                 label = stringResource(R.string.meals_archive),

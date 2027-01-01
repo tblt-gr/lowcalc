@@ -38,9 +38,16 @@ internal abstract class MealsRouteTest {
 
     protected val repository = FakeSavedMealRepository(meal(1, "Porridge"), meal(2, "Salade"))
 
+    /** What the list asked of the app. */
+    protected val calls = mutableListOf<String>()
+
     protected fun show(meals: FakeSavedMealRepository = repository) {
         val viewModel = MealsViewModel(meals, SavedStateHandle())
-        compose.setContent { LowCalcTheme(darkTheme = false) { MealsRoute(viewModel = viewModel) } }
+        compose.setContent {
+            LowCalcTheme(darkTheme = false) {
+                MealsRoute(viewModel = viewModel, onAdd = { calls += "add" }, onOpen = { calls += "open $it" })
+            }
+        }
     }
 
     protected fun row(name: String) = compose.onNodeWithContentDescription("$name,", substring = true)

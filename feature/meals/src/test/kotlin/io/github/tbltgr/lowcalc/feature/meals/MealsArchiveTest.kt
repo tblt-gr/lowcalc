@@ -16,7 +16,6 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
-import androidx.compose.ui.test.swipeRight
 import androidx.lifecycle.SavedStateHandle
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import kotlinx.coroutines.runBlocking
@@ -41,15 +40,6 @@ internal class MealsArchiveTest : MealsRouteTest() {
                     "et tu peux le restaurer depuis Réglages.",
             ).assertIsDisplayed()
         assertEquals(emptyList<String>(), repository.writes)
-    }
-
-    @Test
-    fun aSwipeToTheRightDoesNothing() {
-        show()
-
-        row("Porridge").performTouchInput { swipeRight() }
-
-        compose.onNodeWithText(SHEET_TITLE).assertDoesNotExist()
     }
 
     @Test
@@ -87,7 +77,7 @@ internal class MealsArchiveTest : MealsRouteTest() {
         val read = MealsUiState(list = MealList.Loaded("", listOf(MealRow(1, "Porridge", 1.0, 1.0, 1.0, 1.0))))
         var state by mutableStateOf(read)
         restoration.setContent {
-            LowCalcTheme(darkTheme = false) { MealsScreen(state, {}, { _, _ -> }, {}, {}, {}) }
+            LowCalcTheme(darkTheme = false) { MealsScreen(state, {}, { _, _ -> }, {}, {}, {}, {}, {}) }
         }
         askToArchive("Porridge")
         compose.runOnIdle { state = MealsUiState() }
@@ -97,6 +87,19 @@ internal class MealsArchiveTest : MealsRouteTest() {
         compose.runOnIdle { state = read }
 
         compose.onNodeWithText(SHEET_TITLE).assertIsDisplayed()
+    }
+
+    @Test
+    fun aReadThatFailsWhileTheSheetIsOpenClosesIt() {
+        show()
+        askToArchive("Porridge")
+
+        compose.runOnUiThread { repository.breakReads(SQLException("damaged database")) }
+        compose.waitForIdle()
+
+        compose.onNodeWithText(SHEET_TITLE).assertDoesNotExist()
+        compose.onNodeWithText("Les repas n’ont pas pu être lus.").assertIsDisplayed()
+        assertEquals(emptyList<String>(), repository.writes)
     }
 
     @Test

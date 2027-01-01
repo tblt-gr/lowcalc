@@ -58,6 +58,7 @@ internal class FakeSavedMealRepository(
     private val archived = MutableStateFlow(emptySet<Long>())
 
     var readFailure: RuntimeException? = null
+    private val broken = MutableStateFlow<RuntimeException?>(null)
     var writeFailure: RuntimeException? = null
 
     /** A save held here ends once the gate is completed. */
@@ -71,16 +72,24 @@ internal class FakeSavedMealRepository(
 
     val archivedIds: Set<Long> get() = archived.value
 
+    /** The reads under way fail, as do the next ones. */
+    fun breakReads(cause: RuntimeException) {
+        readFailure = cause
+        broken.value = cause
+    }
+
     override fun meals(query: String): Flow<List<SavedMeal>> =
         flow {
             readFailure?.let { throw it }
-            stored.combine(archived, ::Pair).collect { (meals, gone) ->
-                emit(
-                    meals
-                        .filter { it.id !in gone && normalizeName(query) in normalizeName(it.name) }
-                        .sortedBy { normalizeName(it.name) },
-                )
-            }
+            combine(stored, archived, broken) { meals, gone, cause -> Triple(meals, gone, cause) }
+                .collect { (meals, gone, cause) ->
+                    cause?.let { throw it }
+                    emit(
+                        meals
+                            .filter { it.id !in gone && normalizeName(query) in normalizeName(it.name) }
+                            .sortedBy { normalizeName(it.name) },
+                    )
+                }
         }
 
     override fun archivedMeals(): Flow<List<SavedMeal>> =

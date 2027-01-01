@@ -114,7 +114,7 @@ class MealsScreenshotTest {
 
     @Composable
     private fun Screen(state: MealsUiState) {
-        MealsScreen(state, {}, { _, _ -> }, {}, {}, {}, Modifier.background(LowCalcTheme.colors.background))
+        MealsScreen(state, {}, { _, _ -> }, {}, {}, {}, {}, {}, Modifier.background(LowCalcTheme.colors.background))
     }
 
     // A sheet has a window of its own: the whole screen is captured.
@@ -160,7 +160,7 @@ class MealsScreenshotTest {
 
     private fun askToArchive() {
         val row = compose.onNodeWithContentDescription("Salade", substring = true)
-        val action = row.fetchSemanticsNode().config[SemanticsActions.CustomActions].single()
+        val action = row.fetchSemanticsNode().config[SemanticsActions.CustomActions].single { it.label == "Archiver" }
         compose.runOnUiThread { check(action.action()) }
         compose.waitForIdle()
     }
