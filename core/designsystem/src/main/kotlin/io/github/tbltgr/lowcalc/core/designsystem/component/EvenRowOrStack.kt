@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
  * if a word would break, or with [wholeLabels] if a label would wrap at all.
  */
 @Composable
-internal fun EvenRowOrStack(
+fun EvenRowOrStack(
     modifier: Modifier = Modifier,
     spacing: Dp = 0.dp,
     wholeLabels: Boolean = false,

@@ -16,6 +16,7 @@ A calm, precise kitchen. It must not look generated: no decorative gradient, col
 - **Active state**: accent colour and an underline for tabs and selected items. Accent colour only, with no line, fill or border, for display choices (theme, recap or breakdown); their selected state is exposed to TalkBack.
 - A bar over its limit stops at the target and continues in the surplus colour. For a minimum or a reference it stops at full width. A shortfall is read from the incomplete bar and the target shown.
 - No warning messages in the day view.
+- The composer of a meal shows its nutrients in the order of a French nutrition label: energy, fat, carbs, free sugar, fibre, protein, salt.
 - Animations are short and tied to an action.
 
 ## Navigation and gestures
@@ -23,13 +24,14 @@ A calm, precise kitchen. It must not look generated: no decorative gradient, col
 - Bottom bar: Journée, Repas, Aliments, Réglages, with room left for a statistics tab. The app opens on Journée at today's date.
 - While a keyboard is up, the bottom bar waits under it and the screen ends above it.
 - A form left with changes, by its cross or by Back, asks before it drops them. Left unchanged, it asks nothing.
+- What comes over a screen without changing screen, as the camera of a food or the picker of a meal, takes no touch for the time of a double tap, and nor does what it uncovers.
 - A horizontal swipe changes tab, except when it starts on a meal or food row, where it triggers the row action, or on the goal tabs, which scroll. Sub-screens do not change tab by swiping.
 
 | Row | Tap | Swipe left | Swipe right |
 |---|---|---|---|
 | Meal of the day | expand | remove, with "Annuler" for 5 s | replace |
 | Saved meal, food | edit | archive, after confirmation, then "Annuler" | edit |
-| Ingredient in the composer | | remove | |
+| Ingredient in the composer | show or hide its values | remove | |
 
 ## Components
 

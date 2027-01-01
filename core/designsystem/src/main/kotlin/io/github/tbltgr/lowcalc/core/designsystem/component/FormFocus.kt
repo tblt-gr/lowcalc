@@ -1,4 +1,4 @@
-package io.github.tbltgr.lowcalc.feature.foods
+package io.github.tbltgr.lowcalc.core.designsystem.component
 
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -20,22 +20,25 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import kotlinx.coroutines.launch
 
-/** The places of the form, to give them the focus, and the one that has it. */
+/**
+ * The places of a form, to give them the focus, and the one that has it. A place is named by a value of [T],
+ * which is kept through the death of the process.
+ */
 @Stable
-internal class FormFocus(
-    focused: MutableState<FormTarget?>,
+class FormFocus<T : Any> internal constructor(
+    focused: MutableState<T?>,
 ) {
     private var focused by focused
-    private val requesters = FormTarget.entries.associateWith { FocusRequester() }
-    private val views = FormTarget.entries.associateWith { BringIntoViewRequester() }
+    private val requesters = mutableMapOf<T, FocusRequester>()
+    private val views = mutableMapOf<T, BringIntoViewRequester>()
 
-    fun requester(target: FormTarget): FocusRequester = requesters.getValue(target)
+    internal fun requester(target: T): FocusRequester = requesters.getOrPut(target) { FocusRequester() }
 
-    fun view(target: FormTarget): BringIntoViewRequester = views.getValue(target)
+    internal fun view(target: T): BringIntoViewRequester = views.getOrPut(target) { BringIntoViewRequester() }
 
     /** Keeps track of the place that has the focus. */
-    fun follow(
-        target: FormTarget,
+    internal fun follow(
+        target: T,
         hasFocus: Boolean,
     ) {
         if (hasFocus) {
@@ -45,19 +48,21 @@ internal class FormFocus(
         }
     }
 
-    /** Gives the focus to [target], which is on screen. */
-    fun request(target: FormTarget) {
-        requester(target).requestFocus()
+    /** Gives the focus to [target], if it has a place on screen. */
+    fun request(target: T) {
+        requesters[target]?.requestFocus()
     }
 
     /** Scrolls [target] into view, which giving it the focus does not do when it has it already. */
-    suspend fun show(target: FormTarget) = view(target).bringIntoView()
+    suspend fun show(target: T) {
+        views[target]?.bringIntoView()
+    }
 }
 
 /** For the place of [target] in the form of [focus]. */
-internal fun Modifier.formPlace(
-    focus: FormFocus,
-    target: FormTarget,
+fun <T : Any> Modifier.formPlace(
+    focus: FormFocus<T>,
+    target: T,
 ): Modifier =
     focusRequester(focus.requester(target))
         .bringIntoViewRequester(focus.view(target))
@@ -68,11 +73,11 @@ internal fun Modifier.formPlace(
  * [attention], the place that has something to say, then calls [onAttend].
  */
 @Composable
-internal fun rememberFormFocus(
-    attention: FormTarget?,
+fun <T : Any> rememberFormFocus(
+    attention: T?,
     onAttend: () -> Unit,
-): FormFocus {
-    val focused = rememberSaveable { mutableStateOf<FormTarget?>(null) }
+): FormFocus<T> {
+    val focused = rememberSaveable { mutableStateOf<T?>(null) }
     val focus = remember { FormFocus(focused) }
     // Read before the places, which have not the focus yet, say so.
     val restored = remember { focused.value }

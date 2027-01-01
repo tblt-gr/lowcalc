@@ -41,3 +41,17 @@ fun ScreenHeader(
         action()
     }
 }
+
+/** The header of a list: its title, and its plus button, named [addLabel], at the margin of the content. */
+@Composable
+fun ListHeader(
+    title: String,
+    addLabel: String,
+    onAdd: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ScreenHeader(title = title, modifier = modifier) {
+        // The header keeps the margin of a bare icon.
+        AddButton(addLabel, onAdd, Modifier.padding(end = LowCalcTheme.spacing.md - LowCalcTheme.spacing.xs))
+    }
+}

@@ -67,6 +67,10 @@ class MealsViewModel
             screen.update { it.copy(revealId = null) }
         }
 
+        /** A meal that the composer archived is offered back like one archived here. */
+        internal fun offerUndo(meal: ArchivedMeal) =
+            screen.update { it.copy(archived = UndoableItem(meal.id, meal.name), failures = 0) }
+
         internal fun archive(
             id: Long,
             name: String,

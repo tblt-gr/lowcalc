@@ -8,6 +8,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.tbltgr.lowcalc.core.designsystem.component.SettledTouches
 
 /** What the route shows, each taking touches once it has settled. */
 private enum class ScanView { CAMERA, SEARCH, FORM }

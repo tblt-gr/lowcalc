@@ -9,6 +9,8 @@
     <string name="meals_unreadable">Les repas n’ont pas pu être lus.</string>
     <string name="meals_operation_failed">L’opération n’a pas abouti. Réessaie.</string>
 
+    <string name="meals_add">Créer un repas</string>
+    <string name="meals_edit">Modifier</string>
     <string name="meals_archive">Archiver</string>
     <string name="meals_archive_title">Archiver «\u00A0%1$s\u00A0»\u00A0?</string>
     <string name="meals_archive_message">Il disparaît de tes repas. Les journées passées ne changent pas, et tu peux le restaurer depuis Réglages.</string>

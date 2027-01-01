@@ -20,8 +20,8 @@ import io.github.tbltgr.lowcalc.core.designsystem.component.ConfirmSheet
 import io.github.tbltgr.lowcalc.core.designsystem.component.EmptyState
 import io.github.tbltgr.lowcalc.core.designsystem.component.FailureLine
 import io.github.tbltgr.lowcalc.core.designsystem.component.ListCard
+import io.github.tbltgr.lowcalc.core.designsystem.component.ListHeader
 import io.github.tbltgr.lowcalc.core.designsystem.component.Notice
-import io.github.tbltgr.lowcalc.core.designsystem.component.ScreenHeader
 import io.github.tbltgr.lowcalc.core.designsystem.component.SearchField
 import io.github.tbltgr.lowcalc.core.designsystem.component.UndoOffer
 import io.github.tbltgr.lowcalc.core.designsystem.component.UndoableItem
@@ -35,21 +35,35 @@ internal fun MealsScreen(
     onUndo: (UndoableItem) -> Unit,
     onForget: (UndoableItem) -> Unit,
     onReveal: () -> Unit,
+    onAdd: () -> Unit,
+    onOpen: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var askedId by rememberSaveable { mutableStateOf<Long?>(null) }
     Box(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            ScreenHeader(title = stringResource(R.string.meals_title))
+            ListHeader(
+                title = stringResource(R.string.meals_title),
+                addLabel = stringResource(R.string.meals_add),
+                onAdd = onAdd,
+            )
             SearchField(
                 query = state.query,
                 onQueryChange = onSearch,
                 placeholder = stringResource(R.string.meals_search),
                 clearLabel = stringResource(R.string.meals_search_clear),
-                modifier = Modifier.padding(horizontal = LowCalcTheme.spacing.md),
+                // Room under the button of the header.
+                modifier =
+                    Modifier.padding(horizontal = LowCalcTheme.spacing.md).padding(top = LowCalcTheme.spacing.xs),
             )
             FailureLine(stringResource(R.string.meals_operation_failed), state.failures)
-            MealsContent(state.list, state.revealId, onReveal, onArchive = { askedId = it.id })
+            MealsContent(
+                list = state.list,
+                revealId = state.revealId,
+                onReveal = onReveal,
+                onOpen = { onOpen(it.id) },
+                onArchive = { askedId = it.id },
+            )
         }
         UndoOffer(
             item = state.archived,
@@ -90,6 +104,7 @@ private fun MealsContent(
     list: MealList,
     revealId: Long?,
     onReveal: () -> Unit,
+    onOpen: (MealRow) -> Unit,
     onArchive: (MealRow) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -115,7 +130,7 @@ private fun MealsContent(
                         revealKey = revealId,
                         onReveal = onReveal,
                     ) { meal ->
-                        MealListRow(meal, onArchive = { onArchive(meal) })
+                        MealListRow(meal, onEdit = { onOpen(meal) }, onArchive = { onArchive(meal) })
                     }
                 }
 

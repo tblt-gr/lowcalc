@@ -1,4 +1,4 @@
-package io.github.tbltgr.lowcalc.feature.foods
+package io.github.tbltgr.lowcalc.core.designsystem.component
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
@@ -19,7 +19,7 @@ import kotlinx.coroutines.delay
  * for what has just left, as between two screens of the app.
  */
 @Composable
-internal fun SettledTouches(
+fun SettledTouches(
     view: Any,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,

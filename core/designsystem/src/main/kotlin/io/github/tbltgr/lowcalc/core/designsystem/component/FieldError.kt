@@ -15,8 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -56,7 +54,7 @@ internal fun FieldError(
 /**
  * While [focused], keeps the whole of what it is set on in view: when the focus comes, as the keyboard rises and
  * takes height away, when [change] adds an error below, and when what appears or goes above moves it among its
- * siblings. Scrolling moves them all, and is left alone.
+ * siblings, or within [NestedFields]. Scrolling moves them all, and is left alone.
  */
 @Composable
 internal fun Modifier.keptInView(
@@ -72,5 +70,5 @@ internal fun Modifier.keptInView(
         withFrameNanos {}
         view.bringIntoView()
     }
-    return onPlaced { end = it.positionInParent().y + it.size.height }.bringIntoViewRequester(view)
+    return onMovedInContent { end = it }.bringIntoViewRequester(view)
 }

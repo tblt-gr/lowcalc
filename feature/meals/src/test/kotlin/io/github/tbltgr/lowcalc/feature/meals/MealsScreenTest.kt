@@ -28,7 +28,7 @@ internal class MealsScreenTest : MealsRouteTest() {
     @Test
     fun nothingIsSaidWhileTheMealsLoad() {
         compose.setContent {
-            LowCalcTheme(darkTheme = false) { MealsScreen(MealsUiState(), {}, { _, _ -> }, {}, {}, {}) }
+            LowCalcTheme(darkTheme = false) { MealsScreen(MealsUiState(), {}, { _, _ -> }, {}, {}, {}, {}, {}) }
         }
 
         compose.onNodeWithText(EMPTY).assertDoesNotExist()

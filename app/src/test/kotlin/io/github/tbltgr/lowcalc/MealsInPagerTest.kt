@@ -60,7 +60,7 @@ class MealsInPagerTest {
     }
 
     @Test
-    fun aSwipeRightOnAMealChangesNothing() {
+    fun aSwipeRightOnAMealKeepsTheTabAndAsksNothing() {
         showMeals()
 
         row().performTouchInput { swipeRight() }
