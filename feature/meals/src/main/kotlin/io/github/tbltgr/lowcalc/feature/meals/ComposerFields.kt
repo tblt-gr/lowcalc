@@ -1,5 +1,6 @@
 package io.github.tbltgr.lowcalc.feature.meals
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -10,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import io.github.tbltgr.lowcalc.core.designsystem.component.EntryField
+import io.github.tbltgr.lowcalc.core.designsystem.component.EvenRowOrStack
 import io.github.tbltgr.lowcalc.core.designsystem.component.FormButton
 import io.github.tbltgr.lowcalc.core.designsystem.component.FormButtonKind
 import io.github.tbltgr.lowcalc.core.designsystem.component.FormFocus
@@ -95,7 +97,6 @@ private fun AddButtons(
     actions: ComposerActions,
     modifier: Modifier = Modifier,
 ) {
-    val focused = LocalFocusManager.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.xs)) {
         if (state.tried && content.hasNoIngredient) {
             SaidText(
@@ -103,14 +104,29 @@ private fun AddButtons(
                 Modifier.formPlace(focus, ComposerTarget.Add),
             )
         }
-        FormButton(
-            label = stringResource(R.string.composer_add_food),
-            onClick = {
-                // Or the keyboard would come back with the composer, over what was added.
-                focused.clearFocus()
-                actions.onAddFood()
-            },
-            enabled = !state.busy && state.done == null,
-        )
+        EvenRowOrStack(spacing = LowCalcTheme.spacing.xs) {
+            FoodButton(R.string.composer_add_food, state, actions.onAddFood)
+            FoodButton(R.string.composer_scan, state, actions.onScan)
+        }
     }
+}
+
+/** A way to add a food. It leaves the field typed in, or the keyboard would come back with the composer. */
+@Composable
+private fun FoodButton(
+    @StringRes label: Int,
+    state: ComposerState,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val focused = LocalFocusManager.current
+    FormButton(
+        label = stringResource(label),
+        onClick = {
+            focused.clearFocus()
+            onClick()
+        },
+        modifier = modifier,
+        enabled = !state.busy && state.done == null,
+    )
 }

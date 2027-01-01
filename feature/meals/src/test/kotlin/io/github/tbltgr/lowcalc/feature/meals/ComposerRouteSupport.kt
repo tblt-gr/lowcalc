@@ -53,6 +53,9 @@ internal abstract class ComposerRouteTest {
     protected val calls = mutableListOf<String>()
 
     protected lateinit var view: View
+
+    /** The food a scan left for the composer, until the composer takes it. */
+    protected var scanned by mutableStateOf<Long?>(null)
     private lateinit var handle: SavedStateHandle
     private lateinit var pickerHandle: SavedStateHandle
     private var viewModel by mutableStateOf<ComposerViewModel?>(null)
@@ -78,6 +81,12 @@ internal abstract class ComposerRouteTest {
                     onArchive = { calls += "archived ${it.id} ${it.name}" },
                     viewModel = checkNotNull(viewModel),
                     picker = checkNotNull(picker),
+                    scanned = scanned,
+                    onScanTake = {
+                        calls += "taken $scanned"
+                        scanned = null
+                    },
+                    onScan = { calls += "scan" },
                 )
             }
         }

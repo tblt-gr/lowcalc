@@ -8,6 +8,7 @@ internal data class ComposerActions(
     val onName: (String) -> Unit = {},
     val line: LineActions = LineActions(),
     val onAddFood: () -> Unit = {},
+    val onScan: () -> Unit = {},
     val onSave: () -> Unit = {},
     val onAskToArchive: () -> Unit = {},
     val onConfirmArchive: () -> Unit = {},

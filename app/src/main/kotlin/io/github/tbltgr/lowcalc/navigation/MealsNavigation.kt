@@ -48,6 +48,8 @@ private fun MealComposer(
     navController: NavHostController,
     entry: NavBackStackEntry,
 ) {
+    val scanned by
+        entry.savedStateHandle.getStateFlow<Long?>(SCANNED_FOOD_ID_KEY, null).collectAsStateWithLifecycle()
     ComposerRoute(
         onClose = { navController.close(entry) },
         onArchive = { meal ->
@@ -57,5 +59,9 @@ private fun MealComposer(
             tabs[ARCHIVED_ID] = meal.id
             navController.close(entry)
         },
+        scanned = scanned,
+        // Taken: it adds one line.
+        onScanTake = { entry.savedStateHandle[SCANNED_FOOD_ID_KEY] = null },
+        onScan = { navController.open(SCAN_FOOD_ROUTE) },
     )
 }

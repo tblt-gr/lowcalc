@@ -51,6 +51,7 @@
     <string name="composer_button_of">%1$s, %2$s</string>
 
     <string name="composer_add_food">Aliment</string>
+    <string name="composer_scan">Scanner</string>
 
     <string name="composer_name_required">Donne un nom au repas.</string>
     <plurals name="composer_name_too_long">
