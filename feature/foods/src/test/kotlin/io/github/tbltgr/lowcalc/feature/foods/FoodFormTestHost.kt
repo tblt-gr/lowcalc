@@ -27,13 +27,20 @@ internal fun foodForm(
     viewModel: () -> FoodFormViewModel,
     calls: FormCalls,
     dark: Boolean = false,
+    scanner: BarcodeScanner = FakeScanner(),
+    returnsFood: Boolean = false,
 ): @Composable () -> Unit =
     {
+        val close = { calls.all += "close" }
+        // As the app: only the route of the whole scan takes the food, any other form closes.
+        val food: (Long) -> Unit = if (returnsFood) { id -> calls.all += "food $id" } else { _ -> close() }
         LowCalcTheme(dark) {
             FoodFormRoute(
-                onClose = { calls.all += "close" },
+                onClose = { close() },
                 onOpen = { calls.all += "open $it" },
                 onArchive = { calls.all += "archived ${it.id} ${it.name}" },
+                onFood = food,
+                scanner = scanner,
                 viewModel = viewModel(),
             )
         }

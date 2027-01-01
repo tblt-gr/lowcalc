@@ -45,7 +45,11 @@ internal fun FoodFormScreen(
                 .semantics { paneTitle = title },
     ) {
         // Too short to hold the header and the button in place around a field: they scroll with it.
-        val scrolled = maxHeight < LowCalcTheme.sizes.shortScreen && state.status == FormStatus.READY
+        val searching = state.scanStep is ScanStep.Searching
+        // The code is looked for among the foods: the fields may be about to change.
+        val reading = state.scanStep is ScanStep.Reading
+        val scrolled =
+            maxHeight < LowCalcTheme.sizes.shortScreen && state.status == FormStatus.READY && !searching && !reading
         val header = @Composable {
             ScreenHeader(title = title) {
                 CrossButton(stringResource(R.string.food_form_close), onClick = actions.onClose)
@@ -64,6 +68,12 @@ internal fun FoodFormScreen(
                     Notice(stringResource(R.string.food_form_unreadable))
                 }
 
+                FormStatus.READY if searching -> {
+                    ScanSearch(actions.onCancelScan, Modifier.verticalScroll(rememberScrollState()))
+                }
+
+                FormStatus.READY if reading -> {}
+
                 FormStatus.READY -> {
                     val scroll = rememberScrollState()
                     val scope = rememberCoroutineScope()
@@ -74,6 +84,11 @@ internal fun FoodFormScreen(
                             state = state,
                             actions =
                                 actions.copy(
+                                    onScan = {
+                                        // The camera would open above a keyboard that is leaving.
+                                        focus.clearFocus()
+                                        actions.onScan()
+                                    },
                                     onCopy = { name ->
                                         focus.clearFocus()
                                         actions.onCopy(name)
@@ -101,6 +116,11 @@ private fun FormSheets(
     state: FoodFormState,
     actions: FoodFormActions,
 ) {
+    val archived = (state.scanStep as? ScanStep.Archived)?.food
+    // Taken away by the first tap on "Restaurer".
+    if (archived != null && !state.busy) {
+        ScanArchivedSheet(archived.name, actions.onRestoreScanned, actions.onCancelScan)
+    }
     if (state.asksArchive) {
         val message = stringResource(R.string.foods_archive_message)
         val unsaved = stringResource(R.string.food_form_archive_unsaved)
@@ -113,16 +133,28 @@ private fun FormSheets(
             onDismiss = actions.onDismissArchive,
         )
     }
-    if (state.asksLeave) {
-        ConfirmSheet(
-            title = stringResource(R.string.food_form_leave_title),
-            message = stringResource(R.string.food_form_leave_message),
-            confirmLabel = stringResource(R.string.food_form_leave_confirm),
-            dismissLabel = stringResource(R.string.food_form_leave_stay),
-            onConfirm = actions.onAbandon,
-            onDismiss = actions.onStay,
-        )
+    if (state.asksLeave) LeaveSheet(actions.onAbandon, actions.onStay)
+    // The same question before a scan ends on a known food.
+    if (state.scanStep is ScanStep.Dropping && !state.busy) {
+        LeaveSheet(actions.onDropForScanned, actions.onCancelScan)
     }
+}
+
+@Composable
+private fun LeaveSheet(
+    onAbandon: () -> Unit,
+    onStay: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ConfirmSheet(
+        title = stringResource(R.string.food_form_leave_title),
+        message = stringResource(R.string.food_form_leave_message),
+        confirmLabel = stringResource(R.string.food_form_leave_confirm),
+        dismissLabel = stringResource(R.string.food_form_leave_stay),
+        onConfirm = onAbandon,
+        onDismiss = onStay,
+        modifier = modifier,
+    )
 }
 
 /** What failed, and the button that saves. In sight under the fields, unless the screen is short. */

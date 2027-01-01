@@ -37,6 +37,8 @@ Compose, Room 3 with KSP, Hilt, Coroutines, kotlinx.serialization, OkHttp, and C
 
 No server, account or synchronisation. The only network access is the lookup of one product on Open Food Facts after a scan, with the `User-Agent` `LowCalc/<version>`. No personal data is sent. Android automatic backup is disabled.
 
+The camera is used to read the barcode of a product, while the scan screen is up and nowhere else. Its images are read on the phone, and none is stored or sent. The app installs and works without a camera: foods can be typed by hand.
+
 ## Data
 
 Everything is stored in one Room database, profile and preferences included, so that a backup holds everything. A table or a column is added, with a migration, by the feature that needs it: the followed goal is not in `profile` yet.

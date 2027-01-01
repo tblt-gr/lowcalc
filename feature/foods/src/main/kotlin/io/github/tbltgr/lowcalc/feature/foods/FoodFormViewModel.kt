@@ -11,6 +11,8 @@ import io.github.tbltgr.lowcalc.core.domain.food.SaveFoodResult
 import io.github.tbltgr.lowcalc.core.domain.food.isBarcode
 import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
+import io.github.tbltgr.lowcalc.core.domain.scan.ProductCatalog
+import io.github.tbltgr.lowcalc.core.domain.scan.isShopLabel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +23,7 @@ import javax.inject.Inject
 // The arguments of the route.
 private const val ID = "id"
 private const val BARCODE = "barcode"
+private const val SCAN = "scan"
 private const val TAG = "FoodFormViewModel"
 
 @HiltViewModel
@@ -28,11 +31,13 @@ class FoodFormViewModel
     @Inject
     constructor(
         private val repository: FoodRepository,
+        catalog: ProductCatalog,
         private val savedState: SavedStateHandle,
     ) : ViewModel() {
         // What was kept is there at once: the fields, restored too, would take an empty form for a new value.
         private val form = MutableStateFlow(savedState.keptForm() ?: first())
         internal val state: StateFlow<FoodFormState> = form
+        internal val scan = FoodScan(repository, catalog, viewModelScope, { form.value }, ::change)
 
         init {
             val kept = form.value
@@ -42,6 +47,8 @@ class FoodFormViewModel
                 // What others may have changed is read again.
                 else -> reread(kept)
             }
+            // A lookup that the death of the process cut short.
+            (kept.scanStep as? ScanStep.Reading)?.let { scan.resolve(it.code) }
         }
 
         internal fun name(text: String) = type { copy(name = text) }
@@ -73,7 +80,7 @@ class FoodFormViewModel
             write(FormFailure.SAVE) {
                 when (val result = repository.save(current.id, current.draft())) {
                     is SaveFoodResult.Saved -> {
-                        change { copy(done = FormDone.Saved) }
+                        change { copy(done = FormDone.Saved(result.id)) }
                     }
 
                     is SaveFoodResult.BarcodeTaken -> {
@@ -96,6 +103,8 @@ class FoodFormViewModel
                     input = input.copy(name = name),
                     opened = null,
                     barcode = null,
+                    openedBarcode = null,
+                    scanMessage = null,
                     origin = FoodOrigin.MANUAL,
                     storedName = "",
                     storedBase = null,
@@ -164,9 +173,18 @@ class FoodFormViewModel
 
         private fun first(): FoodFormState {
             savedState.get<Long>(ID)?.let { return FoodFormState(id = it) }
+            if (savedState.get<Boolean>(SCAN) == true) {
+                return FoodFormState(
+                    status = FormStatus.READY,
+                    scanStep = ScanStep.Camera,
+                    returnsFood = true,
+                    firstScan = true,
+                )
+            }
             // A text that is no barcode would keep the food from ever being saved, with no field to mend.
-            val barcode = savedState.get<String>(BARCODE)?.takeIf(::isBarcode)
-            return FoodFormState(status = FormStatus.READY, barcode = barcode)
+            // The label of a shop is not one of a food.
+            val barcode = savedState.get<String>(BARCODE)?.takeIf { isBarcode(it) && !isShopLabel(it) }
+            return FoodFormState(status = FormStatus.READY, barcode = barcode, openedBarcode = barcode)
         }
 
         private fun load() {
@@ -210,6 +228,8 @@ class FoodFormViewModel
 
         private fun change(transform: FoodFormState.() -> FoodFormState) {
             form.update(transform)
+            // Left, archived or saved: no answer is awaited any more.
+            if (form.value.done != null) scan.stop()
             savedState.keep(form.value)
         }
 

@@ -9,6 +9,7 @@ internal enum class FreeSugarKind { NONE, ALL, VALUE }
 
 /** The places of the form that can be wrong or have something to say, from top to bottom. */
 internal enum class FormTarget {
+    SCAN,
     NAME,
     BARCODE,
     BASE,
@@ -63,7 +64,14 @@ internal enum class FormFailure { SAVE, OPERATION }
 
 /** What ends the form: the screen then closes. */
 internal sealed interface FormDone {
-    data object Saved : FormDone
+    data class Saved(
+        val id: Long,
+    ) : FormDone
+
+    /** A stored food that a scan ends on, with nothing written. */
+    data class Known(
+        val id: Long,
+    ) : FormDone
 
     /** Left without anything being written. */
     data object Left : FormDone
@@ -87,6 +95,8 @@ internal data class FoodFormState(
     /** What the form opened with; null for a copy, which holds from the start what nothing else has. */
     val opened: FoodInput? = FoodInput(),
     val barcode: String? = null,
+    /** The barcode the form opened with. */
+    val openedBarcode: String? = null,
     val origin: FoodOrigin = FoodOrigin.MANUAL,
     /** The name and the base the food is stored with. */
     val storedName: String = "",
@@ -112,4 +122,12 @@ internal data class FoodFormState(
     val done: FormDone? = null,
     /** A food to open above this form, once. */
     val opens: Long? = null,
+    /** What the product found by a scan put in the fields, to take back if another code follows. */
+    val filled: FoodInput? = null,
+    val scanStep: ScanStep? = null,
+    val scanMessage: ScanMessage? = null,
+    /** The form of the whole scan: it ends on a food, which it gives back. */
+    val returnsFood: Boolean = false,
+    /** Of that form, until its first scan has led somewhere: cancelled, it leaves. */
+    val firstScan: Boolean = false,
 )

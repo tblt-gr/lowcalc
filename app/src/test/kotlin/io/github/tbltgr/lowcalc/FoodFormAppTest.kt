@@ -222,7 +222,7 @@ class FoodFormAppTest {
     }
 
     @Test
-    fun aTakenBarcodeOpensTheOtherFoodAboveAndItsArchivingReturnsToTheFormBelow() {
+    fun aTakenBarcodeOpensTheOtherFoodAboveAndItsArchivingIsNotOfferedToUndo() {
         app.launch()
         insertFood(1, "Pain", Plain, barcode = CODE)
         onRoute("foods/new?barcode=$CODE")
@@ -250,12 +250,12 @@ class FoodFormAppTest {
         // The food is archived now: the barcode is still its own.
         app.tap("Enregistrer")
         app.await("Restaurer")
-        // The list, once there, offers to undo.
+        // The list offers nothing once it shows: the archiving is long past.
         app.tap("Fermer")
         app.tap("Abandonner")
         await("back on the tabs") { onTabs() }
         app.tap("Aliments")
-        app.await("«\u00A0Pain\u00A0» archivé")
+        assertFalse(app.says("«\u00A0Pain\u00A0» archivé"))
     }
 
     @Test

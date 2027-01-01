@@ -1,5 +1,6 @@
 package io.github.tbltgr.lowcalc.feature.foods
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
@@ -28,12 +29,20 @@ internal fun BarcodeSection(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.xs)) {
+        val taken = state.barcodeTaken
         Text(
             text = stringResource(R.string.food_form_barcode, barcode),
+            // Read out when a scan brings it. A code that is taken leaves that to what says so, below.
+            modifier =
+                if (taken == null) {
+                    Modifier.semantics { liveRegion = LiveRegionMode.Polite }.focusable()
+                } else {
+                    Modifier
+                },
             color = LowCalcTheme.colors.textSecondary,
             style = LowCalcTheme.typography.bodyRegular,
         )
-        val taken = state.barcodeTaken ?: return@Column
+        if (taken == null) return@Column
         SaidText(stringResource(R.string.food_form_barcode_taken, taken.name))
         val archived = taken.archivedAt != null
         FormButton(

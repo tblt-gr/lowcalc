@@ -25,13 +25,13 @@ abstract class FoodFormViewModelSupport {
     internal fun newForm(
         repository: FakeFormRepository,
         barcode: String? = null,
-    ) = FoodFormViewModel(repository, SavedStateHandle(mapOf("barcode" to barcode)))
+    ) = FoodFormViewModel(repository, FakeCatalog(), SavedStateHandle(mapOf("barcode" to barcode)))
 
     internal fun formOn(
         repository: FakeFormRepository,
         id: Long = 1,
         handle: SavedStateHandle = SavedStateHandle(mapOf("id" to id)),
-    ) = FoodFormViewModel(repository, handle)
+    ) = FoodFormViewModel(repository, FakeCatalog(), handle)
 
     /** As after the death of the process: a new view model on what the handle held. */
     internal fun SavedStateHandle.copied() = SavedStateHandle(keys().associateWith { get<Any?>(it) })

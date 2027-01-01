@@ -49,7 +49,7 @@ class FoodFormAnnouncementsTest {
         barcode: String? = null,
     ) {
         val viewModel =
-            FoodFormViewModel(repository, SavedStateHandle(mapOf("id" to id, "barcode" to barcode)))
+            FoodFormViewModel(repository, FakeCatalog(), SavedStateHandle(mapOf("id" to id, "barcode" to barcode)))
         val form = foodForm({ viewModel }, FormCalls())
         compose.setContent {
             view = LocalView.current

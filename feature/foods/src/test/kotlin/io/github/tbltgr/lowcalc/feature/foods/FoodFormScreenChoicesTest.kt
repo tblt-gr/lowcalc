@@ -55,7 +55,7 @@ class FoodFormScreenChoicesTest {
         barcode: String? = null,
     ) {
         val viewModel =
-            FoodFormViewModel(repository, SavedStateHandle(mapOf("id" to id, "barcode" to barcode)))
+            FoodFormViewModel(repository, FakeCatalog(), SavedStateHandle(mapOf("id" to id, "barcode" to barcode)))
         compose.setContent(foodForm({ viewModel }, calls))
     }
 

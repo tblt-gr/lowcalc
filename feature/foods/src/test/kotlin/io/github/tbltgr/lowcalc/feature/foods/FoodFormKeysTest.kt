@@ -9,7 +9,6 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -40,7 +39,7 @@ class FoodFormKeysTest {
     private lateinit var input: InputModeManager
 
     private fun show() {
-        val viewModel = FoodFormViewModel(FakeFormRepository(), SavedStateHandle())
+        val viewModel = FoodFormViewModel(FakeFormRepository(), FakeCatalog(), SavedStateHandle())
         val form = foodForm({ viewModel }, FormCalls())
         compose.setContent {
             input = LocalInputModeManager.current
@@ -71,7 +70,7 @@ class FoodFormKeysTest {
         compose.field(NAME).performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.Tab) } }
 
         assertNameIs("Riz")
-        compose.onNodeWithContentDescription("Fermer").assertIsFocused()
+        compose.onNodeWithText("Scanner le code-barres").assertIsFocused()
     }
 
     @Test

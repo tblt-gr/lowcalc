@@ -62,7 +62,7 @@ class FoodFormLeaveTest {
         barcode: String? = null,
     ) {
         handle = SavedStateHandle(mapOf("id" to id, "barcode" to barcode))
-        viewModel = FoodFormViewModel(repository, handle)
+        viewModel = FoodFormViewModel(repository, FakeCatalog(), handle)
         restoration.setContent(foodForm({ checkNotNull(viewModel) }, calls))
     }
 
@@ -202,7 +202,7 @@ class FoodFormLeaveTest {
         assertAsks()
         compose.runOnIdle {
             handle = SavedStateHandle(handle.keys().associateWith { handle.get<Any?>(it) })
-            viewModel = FoodFormViewModel(repository, handle)
+            viewModel = FoodFormViewModel(repository, FakeCatalog(), handle)
         }
         restoration.emulateSavedInstanceStateRestore()
         assertAsks()

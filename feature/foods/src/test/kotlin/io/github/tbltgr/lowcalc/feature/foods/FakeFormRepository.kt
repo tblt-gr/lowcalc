@@ -56,7 +56,15 @@ internal class FakeFormRepository(
         return rows[id]
     }
 
-    override suspend fun foodByBarcode(barcode: String): Food? = rows.values.find { it.barcode == barcode }
+    /** The codes looked for among the foods. */
+    val codesRead = mutableListOf<String>()
+    var barcodeFailure: Throwable? = null
+
+    override suspend fun foodByBarcode(barcode: String): Food? {
+        codesRead += barcode
+        barcodeFailure?.let { throw it }
+        return rows.values.find { it.barcode == barcode }
+    }
 
     override suspend fun isBaseLocked(id: Long): Boolean {
         lockGate?.await()

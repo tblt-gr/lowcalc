@@ -57,6 +57,7 @@ internal fun formOf(
         input = input,
         opened = input,
         barcode = food.barcode,
+        openedBarcode = food.barcode,
         origin = food.origin,
         storedName = food.name,
         storedBase = food.base,
@@ -164,7 +165,7 @@ private fun FoodInput.saved(): List<Any?> =
 
 /** Whether leaving the form would lose something. */
 internal val FoodFormState.changed: Boolean
-    get() = status == FormStatus.READY && opened?.saved() != input.saved()
+    get() = status == FormStatus.READY && (opened?.saved() != input.saved() || barcode != openedBarcode)
 
 /** The energy the macros give, as it is shown, when it disagrees with the typed one. */
 internal fun FoodFormState.macroEnergy(): Double? =
