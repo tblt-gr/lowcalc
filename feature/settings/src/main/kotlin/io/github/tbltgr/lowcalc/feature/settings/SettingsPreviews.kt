@@ -24,6 +24,7 @@ private fun SettingsScreenPreview() {
                     state = DataState(outcome = DataOutcome.EXPORTED),
                     onExport = {},
                     onRestore = {},
+                    onImport = {},
                     onOpenArchives = {},
                 )
             },

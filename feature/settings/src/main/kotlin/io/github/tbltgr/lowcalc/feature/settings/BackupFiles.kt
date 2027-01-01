@@ -8,8 +8,8 @@ import java.io.InputStream
 import java.io.OutputStream
 
 /**
- * The documents that the user picks for a backup, which any app can provide: every function can block
- * for a long time and throw.
+ * The documents that the user picks, for a backup or an import, which any app can provide: every function
+ * can block for a long time and throw.
  */
 interface BackupFiles {
     fun openToRead(document: Uri): InputStream?

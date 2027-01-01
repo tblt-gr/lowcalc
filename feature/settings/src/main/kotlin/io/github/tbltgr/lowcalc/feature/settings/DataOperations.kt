@@ -20,7 +20,7 @@ import java.io.IOException
 private const val TAG = "DataOperations"
 
 /**
- * The export, the restore and the archives: one of them at a time, on the main thread. [scope] is
+ * The export, the restore, the import and the archives: one of them at a time, on the main thread. [scope] is
  * that of no screen, so that what is started runs to its end and its result waits to be seen.
  */
 class DataOperations(
@@ -86,6 +86,22 @@ class DataOperations(
             }
         }
 
+    /**
+     * Runs [add], the import of a file, which returns how many foods it added: none leaves nothing to say.
+     * False, and [add] is not run, when something else is under way.
+     */
+    fun import(add: suspend () -> Int): Boolean {
+        if (current.value.step != DataStep.Idle) return false
+        start(DataStep.Importing) {
+            when (val added = attempt("The foods cannot be imported") { add() }) {
+                null -> end(DataOutcome.IMPORT_FAILED)
+                0 -> step(DataStep.Idle)
+                else -> end(DataOutcome.IMPORTED, added)
+            }
+        }
+        return true
+    }
+
     private fun start(
         step: DataStep,
         work: suspend () -> Unit,
@@ -98,7 +114,10 @@ class DataOperations(
 
     private fun step(step: DataStep) = current.update { it.copy(step = step) }
 
-    private fun end(outcome: DataOutcome) = current.update { DataState(DataStep.Idle, outcome, it.outcomes + 1) }
+    private fun end(
+        outcome: DataOutcome,
+        imported: Int = 0,
+    ) = current.update { DataState(DataStep.Idle, outcome, it.outcomes + 1, imported = imported) }
 
     private suspend fun check(source: Uri): BackupCheck =
         attempt("The picked file cannot be read") {

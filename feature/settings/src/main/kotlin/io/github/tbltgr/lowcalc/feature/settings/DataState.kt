@@ -22,9 +22,12 @@ sealed interface DataStep {
     data object Restoring : DataStep
 
     data object RestoringArchived : DataStep
+
+    /** The foods of a file are checked against those of the app, then added. */
+    data object Importing : DataStep
 }
 
-/** How the last export or restore ended. */
+/** How the last export, restore or import ended. */
 enum class DataOutcome {
     EXPORTED,
     EXPORT_FAILED,
@@ -43,6 +46,8 @@ enum class DataOutcome {
     UNREADABLE,
     RESTORED,
     RESTORE_FAILED,
+    IMPORTED,
+    IMPORT_FAILED,
 }
 
 data class DataState(
@@ -52,4 +57,6 @@ data class DataState(
     val outcomes: Int = 0,
     /** Whether [outcome] has been on screen. */
     val seen: Boolean = false,
+    /** How many foods the import added, for [DataOutcome.IMPORTED]. */
+    val imported: Int = 0,
 )

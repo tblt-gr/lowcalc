@@ -7,6 +7,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.tbltgr.lowcalc.core.domain.backup.BackupRepository
+import io.github.tbltgr.lowcalc.core.domain.food.FoodRepository
+import io.github.tbltgr.lowcalc.core.domain.importing.FoodImporter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -29,4 +31,11 @@ internal object DataModule {
             CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
             Dispatchers.IO,
         )
+
+    @Provides
+    fun foodImports(
+        foods: FoodRepository,
+        importer: FoodImporter,
+        @ApplicationContext context: Context,
+    ): FoodImports = FoodImports(ContentBackupFiles(context.contentResolver), foods, importer, Dispatchers.IO)
 }

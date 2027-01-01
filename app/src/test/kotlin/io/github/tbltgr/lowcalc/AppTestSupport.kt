@@ -110,7 +110,7 @@ internal fun fakedPages(
             settings = {
                 SettingsRoute(
                     versionName = versionName,
-                    data = { DataRoute(onOpenArchives = {}, viewModel = data) },
+                    data = { DataRoute(onOpenArchives = {}, onImport = {}, viewModel = data) },
                     viewModel = settings,
                 )
             },

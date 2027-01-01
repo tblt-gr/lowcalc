@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -28,16 +29,18 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import io.github.tbltgr.lowcalc.core.designsystem.component.SectionLabel
 import io.github.tbltgr.lowcalc.core.designsystem.component.SurfaceCard
+import io.github.tbltgr.lowcalc.core.designsystem.component.formatFigure
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 
-private enum class Entry { EXPORT, RESTORE }
+private enum class Entry { EXPORT, RESTORE, IMPORT }
 
-/** The rows of the data. Under each of the first two, how what it started has ended. */
+/** The rows of the data. Under each of the first three, how what it started has ended. */
 @Composable
 internal fun DataSection(
     state: DataState,
     onExport: () -> Unit,
     onRestore: () -> Unit,
+    onImport: () -> Unit,
     onOpenArchives: () -> Unit,
     modifier: Modifier = Modifier,
     onSeeOutcome: () -> Unit = {},
@@ -47,6 +50,8 @@ internal fun DataSection(
             DataStep.Exporting -> Entry.EXPORT
 
             is DataStep.Reading, DataStep.Restoring -> Entry.RESTORE
+
+            DataStep.Importing -> Entry.IMPORT
 
             // A confirmation is a sheet above the rows.
             DataStep.Idle, is DataStep.Confirming, DataStep.RestoringArchived -> null
@@ -72,6 +77,15 @@ internal fun DataSection(
                 running = running == Entry.RESTORE,
             )
             OutcomeLine(state, Entry.RESTORE, onSeeOutcome)
+            Separator()
+            DataRow(
+                title = stringResource(R.string.settings_import),
+                description = stringResource(R.string.settings_import_description),
+                onClick = onImport,
+                enabled = free,
+                running = running == Entry.IMPORT,
+            )
+            OutcomeLine(state, Entry.IMPORT, onSeeOutcome)
             Separator()
             DataRow(
                 title = stringResource(R.string.settings_archives),
@@ -150,7 +164,7 @@ private fun OutcomeLine(
         // Already read before a rotation, it does not move the screen again.
         val new = remember { !state.seen }
         Text(
-            text = stringResource(outcome.message),
+            text = outcome.text(state.imported),
             modifier =
                 modifier
                     .fillMaxWidth()
@@ -176,7 +190,17 @@ private val DataOutcome.entry: Entry
             DataOutcome.EXPORT_MAY_HAVE_LOST, DataOutcome.EXPORT_MAY_HAVE_LOST_AND_LEFT_A_FILE -> Entry.EXPORT
             DataOutcome.TOO_RECENT, DataOutcome.UNREADABLE -> Entry.RESTORE
             DataOutcome.RESTORED, DataOutcome.RESTORE_FAILED -> Entry.RESTORE
+            DataOutcome.IMPORTED, DataOutcome.IMPORT_FAILED -> Entry.IMPORT
         }
+
+/** [imported] is the number of foods of an import, which its sentence counts: a plural, unlike the others. */
+@Composable
+private fun DataOutcome.text(imported: Int): String =
+    if (this == DataOutcome.IMPORTED) {
+        pluralStringResource(R.plurals.settings_imported, imported, formatFigure(imported.toDouble()))
+    } else {
+        stringResource(message)
+    }
 
 private val DataOutcome.message: Int
     get() =
@@ -192,4 +216,5 @@ private val DataOutcome.message: Int
             DataOutcome.UNREADABLE -> R.string.settings_unreadable
             DataOutcome.RESTORED -> R.string.settings_restored
             DataOutcome.RESTORE_FAILED -> R.string.settings_restore_failed
+            DataOutcome.IMPORTED, DataOutcome.IMPORT_FAILED -> R.string.settings_import_failed
         }
