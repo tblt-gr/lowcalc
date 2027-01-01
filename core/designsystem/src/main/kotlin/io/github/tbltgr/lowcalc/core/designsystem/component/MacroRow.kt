@@ -20,7 +20,7 @@ data class Macros(
 )
 
 /** One of the figures of [Macros]. Their order here is the one of a row. */
-enum class RowFigure { ENERGY, PROTEIN, CARBS, FAT }
+enum class RowFigure { ENERGY, FAT, CARBS, PROTEIN }
 
 /**
  * How a screen writes and says one figure: [written] and [spoken] take the figure, and [unknown] is said in

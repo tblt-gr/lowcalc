@@ -53,17 +53,17 @@ internal fun FoodFields(
             error = errors[nutrient.target]?.text(),
             onNext = next?.let { target -> { focus.request(target) } },
         )
-        field(Nutrient.ENERGY, FormTarget.PROTEIN)
+        field(Nutrient.ENERGY, FormTarget.FAT)
         state.macroEnergy()?.let { EnergyWarning(it) }
-        field(Nutrient.PROTEIN, FormTarget.CARBS)
-        field(Nutrient.CARBS, FormTarget.FAT)
-        field(Nutrient.FAT, FormTarget.FIBER)
-        field(Nutrient.FIBER, FormTarget.SALT)
-        field(Nutrient.SALT, FormTarget.SUGAR)
+        field(Nutrient.FAT, FormTarget.CARBS)
+        field(Nutrient.CARBS, FormTarget.SUGAR)
         val valued = state.input.freeSugar == FreeSugarKind.VALUE
-        field(Nutrient.SUGAR, FormTarget.FREE_SUGAR_VALUE.takeIf { valued })
+        field(Nutrient.SUGAR, if (valued) FormTarget.FREE_SUGAR_VALUE else FormTarget.FIBER)
         FreeSugarSection(state, actions, Modifier.formPlace(focus, FormTarget.FREE_SUGAR))
-        if (valued) field(Nutrient.FREE_SUGAR, next = null)
+        if (valued) field(Nutrient.FREE_SUGAR, FormTarget.FIBER)
+        field(Nutrient.FIBER, FormTarget.PROTEIN)
+        field(Nutrient.PROTEIN, FormTarget.SALT)
+        field(Nutrient.SALT, next = null)
         if (state.archivable) {
             FormButton(
                 label = stringResource(R.string.foods_archive),

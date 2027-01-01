@@ -44,6 +44,9 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
+    constraints {
+        implementation(libs.patched.guava.android)
+    }
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:domain"))

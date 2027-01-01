@@ -172,12 +172,12 @@ class FoodFormErrorsTest : FoodFormViewModelSupport() {
         viewModel.typeRequired(protein = "", fat = "x")
 
         viewModel.save()
-        assertEquals(FormTarget.PROTEIN, viewModel.form.attention)
+        assertEquals(FormTarget.FAT, viewModel.form.attention)
         viewModel.attended()
-        viewModel.number(Nutrient.PROTEIN, "3")
+        viewModel.number(Nutrient.FAT, "3")
 
         assertNull(viewModel.form.attention)
-        assertEquals(mapOf(FormTarget.FAT to FormError.NotANumber), errors)
+        assertEquals(mapOf(FormTarget.PROTEIN to FormError.Required), errors)
     }
 
     @Test

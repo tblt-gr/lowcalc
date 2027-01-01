@@ -92,7 +92,7 @@ class FoodFormKeyboardTest {
     fun theKeyOfTheKeyboardGoesFromFieldToField() {
         show()
         compose.field(NAME).performClick()
-        val order = listOf(NAME, ENERGY, PROTEIN, CARBS, FAT, "Fibres", "Sel", SUGAR)
+        val order = listOf(NAME, ENERGY, FAT, CARBS, SUGAR, "Fibres", PROTEIN, "Sel")
 
         order.zipWithNext().forEach { (from, to) ->
             compose.field(from).performImeAction()

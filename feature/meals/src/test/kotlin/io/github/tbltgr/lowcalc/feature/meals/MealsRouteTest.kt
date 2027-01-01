@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 internal const val PORRIDGE =
-    "Porridge, 100 kilocalories, 10 grammes de protéines, 20 grammes de glucides, 5 grammes de lipides"
+    "Porridge, 100 kilocalories, 5 grammes de lipides, 20 grammes de glucides, 10 grammes de protéines"
 internal const val SEARCH = "Chercher un repas"
 internal const val EMPTY = "Aucun repas"
 internal const val FAILED = "L’opération n’a pas abouti. Réessaie."

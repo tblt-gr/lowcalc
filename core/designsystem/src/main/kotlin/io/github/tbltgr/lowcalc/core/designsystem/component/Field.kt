@@ -40,8 +40,8 @@ import androidx.compose.ui.text.input.ImeAction
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 
 /**
- * How much a field takes, far above what any value needs: a long paste is cut, and what is kept to be restored
- * stays small.
+ * How much a field takes, far above what any value needs, so that what is kept to be restored stays small. A
+ * longer paste is cut in words, and refused whole in a figure, which a cut would turn into another.
  */
 private const val MAX_TYPED_LENGTH = 1_000
 
@@ -69,6 +69,7 @@ internal fun Field(
     lines: TextFieldLineLimits,
     modifier: Modifier = Modifier,
     onNext: (() -> Unit)? = null,
+    refusesTooLong: Boolean = false,
 ) {
     val colors = LowCalcTheme.colors
     val input = rememberSyncedText(value)
@@ -90,8 +91,13 @@ internal fun Field(
                     for (index in length - 1 downTo 0) {
                         if (charAt(index) == '\n') replace(index, index + 1, " ")
                     }
-                    cut(MAX_TYPED_LENGTH)
-                    input.report(asCharSequence().toString(), report)
+                    if (refusesTooLong && length > MAX_TYPED_LENGTH) {
+                        // The caret and the selection come back with the text.
+                        revertAllChanges()
+                    } else {
+                        cut(MAX_TYPED_LENGTH)
+                        input.report(asCharSequence().toString(), report)
+                    }
                 },
             lineLimits = lines,
             textStyle = LowCalcTheme.typography.bodyRegular.copy(color = colors.textPrimary),

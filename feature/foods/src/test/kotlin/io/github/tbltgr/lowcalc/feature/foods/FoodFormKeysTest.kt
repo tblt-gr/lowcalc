@@ -105,7 +105,7 @@ class FoodFormKeysTest {
     }
 
     @Test
-    fun aHugePasteIsCutFarAboveTheLimitWhichIsStillSaid() {
+    fun aHugePasteIsCutForWordsAndRefusedForFigures() {
         show()
 
         compose.field(NAME).performTextInput("a".repeat(100_000))
@@ -113,7 +113,7 @@ class FoodFormKeysTest {
         compose.onNodeWithText(SAVE).performClick()
 
         assertEquals(1_000, compose.field(NAME).editableText().length)
-        assertEquals(1_000, compose.field(ENERGY).editableText().length)
+        assertEquals(0, compose.field(ENERGY).editableText().length)
         compose.field(NAME).assertHasError("Au plus 200 caractères.")
     }
 }

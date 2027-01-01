@@ -192,10 +192,10 @@ class FoodFormViewModel
             read {
                 val food = repository.food(id)
                 if (food == null) {
-                    change { copy(status = FormStatus.GONE) }
+                    change { if (done == null) copy(status = FormStatus.GONE) else this }
                 } else {
                     val locked = repository.isBaseLocked(id)
-                    change { formOf(food, locked) }
+                    change { if (done == null) formOf(food, locked) else this }
                 }
             }
         }
@@ -242,7 +242,15 @@ class FoodFormViewModel
                 } catch (cause: Exception) {
                     Log.e(TAG, "The food cannot be read", cause)
                     // A form already there stays: a save will say what fails.
-                    if (form.value.status == FormStatus.LOADING) change { copy(status = FormStatus.UNREADABLE) }
+                    change {
+                        if (status == FormStatus.LOADING &&
+                            done == null
+                        ) {
+                            copy(status = FormStatus.UNREADABLE)
+                        } else {
+                            this
+                        }
+                    }
                 }
             }
         }
