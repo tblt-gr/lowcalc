@@ -13,13 +13,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import io.github.tbltgr.lowcalc.core.designsystem.component.AddButton
 import io.github.tbltgr.lowcalc.core.designsystem.component.ConfirmSheet
 import io.github.tbltgr.lowcalc.core.designsystem.component.EmptyState
 import io.github.tbltgr.lowcalc.core.designsystem.component.FailureLine
 import io.github.tbltgr.lowcalc.core.designsystem.component.ListCard
+import io.github.tbltgr.lowcalc.core.designsystem.component.ListHeader
 import io.github.tbltgr.lowcalc.core.designsystem.component.Notice
-import io.github.tbltgr.lowcalc.core.designsystem.component.ScreenHeader
 import io.github.tbltgr.lowcalc.core.designsystem.component.SearchField
 import io.github.tbltgr.lowcalc.core.designsystem.component.UndoOffer
 import io.github.tbltgr.lowcalc.core.designsystem.component.UndoableItem
@@ -42,14 +41,11 @@ internal fun FoodsScreen(
 ) {
     Box(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            ScreenHeader(title = stringResource(R.string.foods_title)) {
-                AddButton(
-                    contentDescription = stringResource(R.string.foods_add),
-                    onClick = onAdd,
-                    // At the margin of the content, not at that of a bare icon.
-                    modifier = Modifier.padding(end = LowCalcTheme.spacing.md - LowCalcTheme.spacing.xs),
-                )
-            }
+            ListHeader(
+                title = stringResource(R.string.foods_title),
+                addLabel = stringResource(R.string.foods_add),
+                onAdd = onAdd,
+            )
             SearchField(
                 query = state.query,
                 onQueryChange = onQueryChange,
