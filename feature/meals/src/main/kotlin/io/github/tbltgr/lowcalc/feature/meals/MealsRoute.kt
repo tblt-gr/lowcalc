@@ -18,7 +18,8 @@ fun MealsRoute(
         onSearch = viewModel::search,
         onArchive = viewModel::archive,
         onUndo = viewModel::undo,
-        onUndoClose = viewModel::closeUndo,
+        onForget = viewModel::forget,
+        onReveal = viewModel::revealed,
         modifier = modifier,
     )
 }

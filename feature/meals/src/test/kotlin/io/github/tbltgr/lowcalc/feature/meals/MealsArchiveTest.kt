@@ -5,9 +5,11 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
@@ -17,6 +19,8 @@ import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.robolectric.shadows.ShadowSystemClock
+import java.time.Duration
 
 /** Archiving, its confirmation and its undo. */
 internal class MealsArchiveTest : MealsRouteTest() {
@@ -169,6 +173,47 @@ internal class MealsArchiveTest : MealsRouteTest() {
         compose.waitForIdle()
 
         compose.onNodeWithText(FAILED).assertIsDisplayed()
+    }
+
+    @Test
+    fun aRestoredMealFarFromTheViewIsBroughtIntoIt() {
+        show(many())
+        archive("Repas 10")
+        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(25)
+
+        compose.onNodeWithText("Annuler").performClick()
+        compose.waitForIdle()
+
+        row("Repas 10").assertIsDisplayed()
+    }
+
+    @Test
+    fun aFailedUndoGivesTheMessageBackToTryAgain() {
+        show()
+        archive("Porridge")
+        repository.writeFailure = SQLException("disk is full")
+        compose.onNodeWithText("Annuler").performClick()
+        compose.waitForIdle()
+        repository.writeFailure = null
+
+        compose.onNodeWithText("Annuler").performClick()
+        compose.waitForIdle()
+
+        row("Porridge").assertIsDisplayed()
+        compose.onNodeWithText(FAILED).assertDoesNotExist()
+    }
+
+    @Test
+    fun theMessageIsNotShownAgainLongAfterTheArchiving() {
+        val restoration = StateRestorationTester(compose)
+        val viewModel = MealsViewModel(repository, SavedStateHandle())
+        restoration.setContent { LowCalcTheme(darkTheme = false) { MealsRoute(viewModel = viewModel) } }
+        archive("Porridge")
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(11))
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        compose.onNodeWithText(ARCHIVED).assertDoesNotExist()
     }
 
     // A lazy list keeps its first row in place: what comes above it would be out of sight.

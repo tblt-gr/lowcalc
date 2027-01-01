@@ -28,6 +28,6 @@ private val sample =
 @Composable
 private fun MealsScreenPreview() {
     LowCalcTheme(darkTheme = isSystemInDarkTheme()) {
-        MealsScreen(sample, {}, {}, {}, {}, Modifier.background(LowCalcTheme.colors.background))
+        MealsScreen(sample, {}, { _, _ -> }, {}, {}, {}, Modifier.background(LowCalcTheme.colors.background))
     }
 }

@@ -1,5 +1,7 @@
 package io.github.tbltgr.lowcalc.feature.meals
 
+import io.github.tbltgr.lowcalc.core.designsystem.component.UndoableItem
+
 /** A meal as its row shows it: totals rounded for display, null when no value is known. */
 internal data class MealRow(
     val id: Long,
@@ -23,16 +25,12 @@ internal sealed interface MealList {
     ) : MealList
 }
 
-/** The meal whose archiving can be undone. */
-internal data class ArchivedMeal(
-    val id: Long,
-    val name: String,
-)
-
 internal data class MealsUiState(
     val query: String = "",
     val list: MealList = MealList.Loading,
-    val archived: ArchivedMeal? = null,
+    val archived: UndoableItem? = null,
     /** Failed writes since the last one that succeeded. */
     val failures: Int = 0,
+    /** A meal just restored, to be brought into view. */
+    val revealId: Long? = null,
 )

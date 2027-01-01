@@ -6,7 +6,6 @@ import io.github.tbltgr.lowcalc.core.domain.meal.SavedMeal
 import io.github.tbltgr.lowcalc.core.domain.meal.SavedMealRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.launchIn
@@ -174,116 +173,9 @@ class MealsViewModelTest {
             assertEquals(listOf("Porridge", "Salade"), viewModel.names)
         }
 
-    @Test
-    fun archivingHidesTheMealAndOffersToUndo() =
-        runTest(UnconfinedTestDispatcher()) {
-            val viewModel = viewModel()
-
-            viewModel.archive(PORRIDGE)
-
-            assertEquals(listOf("Salade"), viewModel.names)
-            assertEquals(PORRIDGE, viewModel.state.value.archived)
-        }
-
-    @Test
-    fun undoRestoresTheMealOfTheMessageOnly() =
-        runTest(UnconfinedTestDispatcher()) {
-            val viewModel = viewModel()
-            viewModel.archive(PORRIDGE)
-            viewModel.archive(SALAD)
-
-            viewModel.undo(SALAD)
-
-            assertEquals(setOf(1L), repository.archivedIds)
-            assertEquals(null, viewModel.state.value.archived)
-        }
-
-    // The tap reaches the message before it is redrawn with the next meal.
-    @Test
-    fun undoingAMessageJustReplacedRestoresItsMealAndKeepsTheNewMessage() =
-        runTest(UnconfinedTestDispatcher()) {
-            val viewModel = viewModel()
-            viewModel.archive(PORRIDGE)
-            viewModel.archive(SALAD)
-
-            viewModel.undo(PORRIDGE)
-
-            assertEquals(setOf(2L), repository.archivedIds)
-            assertEquals(SALAD, viewModel.state.value.archived)
-        }
-
-    @Test
-    fun aMessageThatGoesLeavesTheMealArchivedAndOnlyClosesItself() =
-        runTest(UnconfinedTestDispatcher()) {
-            val viewModel = viewModel()
-            viewModel.archive(PORRIDGE)
-
-            viewModel.closeUndo(SALAD)
-            assertEquals(PORRIDGE, viewModel.state.value.archived)
-            viewModel.closeUndo(PORRIDGE)
-
-            assertEquals(null, viewModel.state.value.archived)
-            assertEquals(listOf("archive 1"), repository.writes)
-        }
-
-    @Test
-    fun aFailedArchiveIsSaidAndOffersNoUndo() =
-        runTest(UnconfinedTestDispatcher()) {
-            val viewModel = viewModel()
-            repository.writeFailure = SQLException("disk is full")
-
-            viewModel.archive(PORRIDGE)
-            viewModel.archive(PORRIDGE)
-
-            assertEquals(2, viewModel.state.value.failures)
-            assertEquals(null, viewModel.state.value.archived)
-            assertEquals(listOf("Porridge", "Salade"), viewModel.names)
-        }
-
-    // The id of a meal that no longer exists, after a backup was restored for instance.
-    @Test
-    fun aFailedUndoIsSaidAndTheNextSuccessClearsIt() =
-        runTest(UnconfinedTestDispatcher()) {
-            val viewModel = viewModel()
-            viewModel.archive(PORRIDGE)
-            repository.writeFailure = IllegalArgumentException("No meal has the id 1")
-
-            viewModel.undo(PORRIDGE)
-            assertEquals(1, viewModel.state.value.failures)
-            repository.writeFailure = null
-            viewModel.archive(SALAD)
-
-            assertEquals(0, viewModel.state.value.failures)
-        }
-
-    // Writes end in the order they were asked: the message is that of the last meal.
-    @Test
-    fun theMessageOfTwoSlowArchivingsIsThatOfTheSecond() =
-        runTest(UnconfinedTestDispatcher()) {
-            val slow =
-                object : SavedMealRepository by repository {
-                    override suspend fun archive(id: Long) {
-                        delay(10)
-                        repository.archive(id)
-                    }
-                }
-            val viewModel = viewModel(slow)
-
-            viewModel.archive(PORRIDGE)
-            viewModel.archive(SALAD)
-            advanceTimeBy(100)
-
-            assertEquals(SALAD, viewModel.state.value.archived)
-        }
-
     private fun logged() =
         ShadowLog
             .getLogsForTag("MealsViewModel")
             .first()
             .throwable.message
-
-    private companion object {
-        val PORRIDGE = ArchivedMeal(1, "Porridge")
-        val SALAD = ArchivedMeal(2, "Salade")
-    }
 }

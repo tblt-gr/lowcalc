@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.tbltgr.lowcalc.core.designsystem.component.UndoableItem
 import io.github.tbltgr.lowcalc.core.domain.meal.SavedMeal
 import io.github.tbltgr.lowcalc.core.domain.meal.SavedMealRepository
 import kotlinx.coroutines.CancellationException
@@ -35,8 +36,9 @@ class MealsViewModel
         private val savedState: SavedStateHandle,
     ) : ViewModel() {
         private val query = savedState.getStateFlow(QUERY, "")
-        private val archived = MutableStateFlow<ArchivedMeal?>(null)
-        private val failures = MutableStateFlow(0)
+
+        // What the screen holds besides the query and the list, which [state] sets over it.
+        private val screen = MutableStateFlow(MealsUiState())
 
         // A failure is caught for each search: the next one, or coming back to the screen, reads again.
         private val list =
@@ -51,43 +53,61 @@ class MealsViewModel
             }
 
         internal val state: StateFlow<MealsUiState> =
-            combine(query, list, archived, failures, ::MealsUiState).stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-                MealsUiState(query.value),
-            )
+            combine(query, list, screen) { query, list, screen -> screen.copy(query = query, list = list) }
+                .stateIn(
+                    viewModelScope,
+                    SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+                    // The query restored: an empty one would wipe the field, which is restored too.
+                    MealsUiState(query = query.value),
+                )
 
         internal fun search(query: String) {
             savedState[QUERY] = query
+            // A meal restored and not found by this search does not move a later list.
+            screen.update { it.copy(revealId = null) }
         }
 
-        internal fun archive(meal: ArchivedMeal) =
-            write {
-                repository.archive(meal.id)
-                archived.value = meal
-            }
+        internal fun archive(
+            id: Long,
+            name: String,
+        ) = write {
+            repository.archive(id)
+            screen.update { it.copy(archived = UndoableItem(id, name)) }
+        }
 
         /** Restores [meal], that of the message tapped, even if another message has just taken its place. */
-        internal fun undo(meal: ArchivedMeal) {
-            closeUndo(meal)
-            write { repository.restore(meal.id) }
+        internal fun undo(meal: UndoableItem) {
+            forget(meal)
+            write(
+                // The message comes back, to try again, unless a newer one is there.
+                onFailure = { screen.update { it.copy(archived = it.archived ?: UndoableItem(meal.id, meal.name)) } },
+            ) {
+                repository.restore(meal.id)
+                screen.update { it.copy(revealId = meal.id) }
+            }
         }
 
-        internal fun closeUndo(meal: ArchivedMeal) {
-            archived.compareAndSet(meal, null)
-        }
+        /** Takes the message of [meal] away, unless a newer one has replaced it. */
+        internal fun forget(meal: UndoableItem) =
+            screen.update { if (it.archived === meal) it.copy(archived = null) else it }
+
+        internal fun revealed() = screen.update { it.copy(revealId = null) }
 
         // Whatever the repository throws, an unknown id included, is said rather than crash the app.
-        private fun write(block: suspend () -> Unit) {
+        private fun write(
+            onFailure: () -> Unit = {},
+            block: suspend () -> Unit,
+        ) {
             viewModelScope.launch {
                 try {
                     block()
-                    failures.value = 0
+                    screen.update { it.copy(failures = 0) }
                 } catch (cause: CancellationException) {
                     throw cause
                 } catch (cause: Exception) {
                     Log.e(TAG, "The meal cannot be written", cause)
-                    failures.update { it + 1 }
+                    screen.update { it.copy(failures = it.failures + 1) }
+                    onFailure()
                 }
             }
         }

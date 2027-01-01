@@ -18,8 +18,7 @@
     <string name="meals_energy">%1$s\u00A0kcal</string>
     <string name="meals_grams">%1$s\u00A0g</string>
 
-    <!-- A row as TalkBack reads it: name, energy, protein, carbs, fat. -->
-    <string name="meals_row_description">%1$s, %2$s, %3$s, %4$s, %5$s</string>
+    <!-- What TalkBack reads in place of the figures and their icons. -->
     <plurals name="meals_energy_spoken">
         <item quantity="one">%1$s kilocalorie</item>
         <item quantity="other">%1$s kilocalories</item>

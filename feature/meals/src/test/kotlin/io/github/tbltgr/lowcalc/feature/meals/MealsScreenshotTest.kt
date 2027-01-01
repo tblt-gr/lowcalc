@@ -114,7 +114,7 @@ class MealsScreenshotTest {
 
     @Composable
     private fun Screen(state: MealsUiState) {
-        MealsScreen(state, {}, {}, {}, {}, Modifier.background(LowCalcTheme.colors.background))
+        MealsScreen(state, {}, { _, _ -> }, {}, {}, {}, Modifier.background(LowCalcTheme.colors.background))
     }
 
     // A sheet has a window of its own: the whole screen is captured.
