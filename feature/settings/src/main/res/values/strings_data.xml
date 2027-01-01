@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
     <string name="settings_data">Données</string>
     <string name="settings_export">Exporter une sauvegarde</string>
     <string name="settings_export_description">Un fichier à garder où tu veux, non chiffré</string>
@@ -17,10 +17,12 @@
     <string name="settings_restore_confirm">Restaurer</string>
     <plurals name="settings_foods">
         <item quantity="one">%1$s\u00A0aliment</item>
+        <item quantity="many">%1$s\u00A0d’aliments</item>
         <item quantity="other">%1$s\u00A0aliments</item>
     </plurals>
     <plurals name="settings_meals">
         <item quantity="one">%1$s\u00A0repas</item>
+        <item quantity="many">%1$s\u00A0de\u00A0repas</item>
         <item quantity="other">%1$s\u00A0repas</item>
     </plurals>
     <!-- The first day of a month, which French writes as an ordinal. -->
