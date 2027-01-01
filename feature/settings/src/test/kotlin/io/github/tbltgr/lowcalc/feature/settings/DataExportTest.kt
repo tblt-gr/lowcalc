@@ -1,0 +1,145 @@
+package io.github.tbltgr.lowcalc.feature.settings
+
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.FileNotFoundException
+import java.io.IOException
+
+@RunWith(RobolectricTestRunner::class)
+class DataExportTest {
+    private val backups = FakeBackupRepository()
+
+    // The picker has just created the document: it is empty.
+    private val documents = FakeDocuments().apply { put("") }
+
+    private fun export(): DataOutcome? {
+        var outcome: DataOutcome? = null
+        runTest {
+            val operations = dataOperations(backups, documents)
+            operations.export(PICKED_DOCUMENT)
+            assertEquals(DataStep.Idle, operations.state.value.step)
+            outcome = operations.state.value.outcome
+        }
+        return outcome
+    }
+
+    private val left get() = documents.stored[PICKED_DOCUMENT]
+
+    @Test
+    fun theBackupIsWrittenAndSaidToBeSaved() {
+        assertEquals(DataOutcome.EXPORTED, export())
+
+        assertArrayEquals(WRITTEN, left)
+    }
+
+    @Test
+    fun aLongerBackupIsReplacedWhole() {
+        documents.put("a much longer backup than the new one")
+
+        assertEquals(DataOutcome.EXPORTED, export())
+
+        assertArrayEquals(WRITTEN, left)
+    }
+
+    @Test
+    fun dataThatCannotBeWrittenLeavesAnEarlierBackupAsItWas() {
+        documents.put("an earlier backup")
+        backups.exportFailure = IllegalStateException("too large")
+
+        assertEquals(DataOutcome.EXPORT_FAILED, export())
+
+        assertArrayEquals("an earlier backup".toByteArray(), left)
+    }
+
+    @Test
+    fun dataThatCannotBeWrittenLeavesNoEmptyFile() {
+        backups.exportFailure = IllegalStateException("too large")
+
+        assertEquals(DataOutcome.EXPORT_FAILED, export())
+
+        assertNull(left)
+    }
+
+    @Test
+    fun aDocumentThatCannotBeOpenedIsAFailedExport() {
+        listOf(FileNotFoundException("gone"), IOException("offline"), SecurityException("no grant")).forEach {
+            documents.put("")
+            documents.openFailure = it
+
+            assertEquals(DataOutcome.EXPORT_FAILED, export())
+            assertNull(left)
+        }
+    }
+
+    @Test
+    fun aProviderWithoutAStreamIsAFailedExport() {
+        documents.noStream = true
+
+        assertEquals(DataOutcome.EXPORT_FAILED, export())
+
+        assertNull(left)
+    }
+
+    @Test
+    fun aDocumentThatIsNotOpenedKeepsWhatItHolds() {
+        documents.put("an earlier backup")
+        documents.noStream = true
+
+        assertEquals(DataOutcome.EXPORT_FAILED, export())
+
+        assertArrayEquals("an earlier backup".toByteArray(), left)
+    }
+
+    @Test
+    fun aWriteThatFailsRemovesTheBrokenFile() {
+        documents.put("an earlier backup")
+        documents.writeFailure = IOException("no space left")
+
+        assertEquals(DataOutcome.EXPORT_FAILED, export())
+
+        assertNull(left)
+    }
+
+    @Test
+    fun aCloseThatFailsIsAFailedExport() {
+        listOf(IOException("upload refused"), SecurityException("no grant")).forEach {
+            documents.put("")
+            documents.closeFailure = it
+
+            assertEquals(DataOutcome.EXPORT_FAILED, export())
+            assertNull(left)
+        }
+    }
+
+    @Test
+    fun aBrokenFileThatTheProviderKeepsIsSaidToBeLeft() {
+        documents.writeFailure = IOException("no space left")
+        documents.keepsDocuments = true
+
+        assertEquals(DataOutcome.EXPORT_LEFT_A_FILE, export())
+    }
+
+    @Test
+    fun aBrokenFileThatCannotBeRemovedIsSaidToBeLeft() {
+        documents.writeFailure = IOException("no space left")
+        documents.deleteFailure = UnsupportedOperationException("read only")
+
+        assertEquals(DataOutcome.EXPORT_LEFT_A_FILE, export())
+    }
+
+    @Test
+    fun aProviderThatCannotGiveASizeKeepsTheDocumentItDidNotOpen() {
+        documents.put("an earlier backup")
+        documents.noStream = true
+        documents.sizeFailure = SecurityException("no grant")
+
+        assertEquals(DataOutcome.EXPORT_FAILED, export())
+
+        assertArrayEquals("an earlier backup".toByteArray(), left)
+    }
+}
