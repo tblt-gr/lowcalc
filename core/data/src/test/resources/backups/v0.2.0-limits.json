@@ -138,6 +138,54 @@
       "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
     },
     {
+      "id": 23, "name": "Arrondi au-dessus pour cent grammes", "base": "G100", "barcode": null,
+      "nutrients": { "energy": 900.0000000009, "protein": 100.0000000009, "carbs": 100.0000000009, "fat": 100.0000000009, "fiber": 100.0000000009, "salt": 100.0000000009, "sugar": 100.0000000009, "freeSugar": 100.0000000009 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 24, "name": "Sirop au maximum", "base": "ML100", "barcode": null,
+      "nutrients": { "energy": 400.0, "protein": 0.0, "carbs": 100.0, "fat": 0.0, "fiber": 0.0, "salt": 0.0, "sugar": 100.0, "freeSugar": 100.0 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 25, "name": "Barre scannée à la pièce", "base": "PIECE", "barcode": null,
+      "nutrients": { "energy": 180.0, "protein": 3.0, "carbs": 20.0, "fat": 9.0, "fiber": 1.0, "salt": 0.2, "sugar": 12.0, "freeSugar": 6.0 },
+      "origin": "OFF",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 26, "name": "Boisson importée", "base": "ML100", "barcode": null,
+      "nutrients": { "energy": 42.5, "protein": 0.5, "carbs": 9.9, "fat": 0.1 },
+      "origin": "IMPORT",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 27, "name": "Plus de fibres que de glucides, aucun sucre", "base": "G100", "barcode": null,
+      "nutrients": { "energy": 200.0, "protein": 15.0, "carbs": 10.0, "fat": 5.0, "fiber": 45.0, "salt": 0.0, "sugar": 0.0, "freeSugar": 0.0 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 28, "name": "\uFFFD", "base": "G100", "barcode": null,
+      "nutrients": { "energy": 4.0, "protein": 1.0, "carbs": 0.0, "fat": 0.0 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 29, "name": "\uFDD0", "base": "G100", "barcode": null,
+      "nutrients": { "energy": 4.0, "protein": 1.0, "carbs": 0.0, "fat": 0.0 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 30, "name": "\u0378", "base": "G100", "barcode": null,
+      "nutrients": { "energy": 4.0, "protein": 1.0, "carbs": 0.0, "fat": 0.0 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
       "id": 9007199254740991, "name": "Dernier", "base": "PIECE", "barcode": null,
       "nutrients": { "energy": 1.0, "protein": 1.0, "carbs": 1.0, "fat": 1.0 },
       "origin": "MANUAL",
@@ -179,6 +227,211 @@
       "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null,
       "items": [
         { "foodId": 14, "quantity": 1.0 }
+      ]
+    },
+    {
+      "id": 5, "name": "Cent ingrédients",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null,
+      "items": [
+        { "foodId": 1, "quantity": 1.0 },
+        { "foodId": 2, "quantity": 2.0 },
+        { "foodId": 3, "quantity": 3.0 },
+        { "foodId": 4, "quantity": 4.0 },
+        { "foodId": 5, "quantity": 5.0 },
+        { "foodId": 9, "quantity": 6.0 },
+        { "foodId": 10, "quantity": 7.0 },
+        { "foodId": 23, "quantity": 8.0 },
+        { "foodId": 24, "quantity": 9.0 },
+        { "foodId": 25, "quantity": 10.0 },
+        { "foodId": 26, "quantity": 11.0 },
+        { "foodId": 27, "quantity": 12.0 },
+        { "foodId": 1, "quantity": 13.0 },
+        { "foodId": 2, "quantity": 14.0 },
+        { "foodId": 3, "quantity": 15.0 },
+        { "foodId": 4, "quantity": 16.0 },
+        { "foodId": 5, "quantity": 17.0 },
+        { "foodId": 9, "quantity": 18.0 },
+        { "foodId": 10, "quantity": 19.0 },
+        { "foodId": 23, "quantity": 20.0 },
+        { "foodId": 24, "quantity": 21.0 },
+        { "foodId": 25, "quantity": 22.0 },
+        { "foodId": 26, "quantity": 23.0 },
+        { "foodId": 27, "quantity": 24.0 },
+        { "foodId": 1, "quantity": 25.0 },
+        { "foodId": 2, "quantity": 26.0 },
+        { "foodId": 3, "quantity": 27.0 },
+        { "foodId": 4, "quantity": 28.0 },
+        { "foodId": 5, "quantity": 29.0 },
+        { "foodId": 9, "quantity": 30.0 },
+        { "foodId": 10, "quantity": 31.0 },
+        { "foodId": 23, "quantity": 32.0 },
+        { "foodId": 24, "quantity": 33.0 },
+        { "foodId": 25, "quantity": 34.0 },
+        { "foodId": 26, "quantity": 35.0 },
+        { "foodId": 27, "quantity": 36.0 },
+        { "foodId": 1, "quantity": 37.0 },
+        { "foodId": 2, "quantity": 38.0 },
+        { "foodId": 3, "quantity": 39.0 },
+        { "foodId": 4, "quantity": 40.0 },
+        { "foodId": 5, "quantity": 41.0 },
+        { "foodId": 9, "quantity": 42.0 },
+        { "foodId": 10, "quantity": 43.0 },
+        { "foodId": 23, "quantity": 44.0 },
+        { "foodId": 24, "quantity": 45.0 },
+        { "foodId": 25, "quantity": 46.0 },
+        { "foodId": 26, "quantity": 47.0 },
+        { "foodId": 27, "quantity": 48.0 },
+        { "foodId": 1, "quantity": 49.0 },
+        { "foodId": 2, "quantity": 50.0 },
+        { "foodId": 3, "quantity": 51.0 },
+        { "foodId": 4, "quantity": 52.0 },
+        { "foodId": 5, "quantity": 53.0 },
+        { "foodId": 9, "quantity": 54.0 },
+        { "foodId": 10, "quantity": 55.0 },
+        { "foodId": 23, "quantity": 56.0 },
+        { "foodId": 24, "quantity": 57.0 },
+        { "foodId": 25, "quantity": 58.0 },
+        { "foodId": 26, "quantity": 59.0 },
+        { "foodId": 27, "quantity": 60.0 },
+        { "foodId": 1, "quantity": 61.0 },
+        { "foodId": 2, "quantity": 62.0 },
+        { "foodId": 3, "quantity": 63.0 },
+        { "foodId": 4, "quantity": 64.0 },
+        { "foodId": 5, "quantity": 65.0 },
+        { "foodId": 9, "quantity": 66.0 },
+        { "foodId": 10, "quantity": 67.0 },
+        { "foodId": 23, "quantity": 68.0 },
+        { "foodId": 24, "quantity": 69.0 },
+        { "foodId": 25, "quantity": 70.0 },
+        { "foodId": 26, "quantity": 71.0 },
+        { "foodId": 27, "quantity": 72.0 },
+        { "foodId": 1, "quantity": 73.0 },
+        { "foodId": 2, "quantity": 74.0 },
+        { "foodId": 3, "quantity": 75.0 },
+        { "foodId": 4, "quantity": 76.0 },
+        { "foodId": 5, "quantity": 77.0 },
+        { "foodId": 9, "quantity": 78.0 },
+        { "foodId": 10, "quantity": 79.0 },
+        { "foodId": 23, "quantity": 80.0 },
+        { "foodId": 24, "quantity": 81.0 },
+        { "foodId": 25, "quantity": 82.0 },
+        { "foodId": 26, "quantity": 83.0 },
+        { "foodId": 27, "quantity": 84.0 },
+        { "foodId": 1, "quantity": 85.0 },
+        { "foodId": 2, "quantity": 86.0 },
+        { "foodId": 3, "quantity": 87.0 },
+        { "foodId": 4, "quantity": 88.0 },
+        { "foodId": 5, "quantity": 89.0 },
+        { "foodId": 9, "quantity": 90.0 },
+        { "foodId": 10, "quantity": 91.0 },
+        { "foodId": 23, "quantity": 92.0 },
+        { "foodId": 24, "quantity": 93.0 },
+        { "foodId": 25, "quantity": 94.0 },
+        { "foodId": 26, "quantity": 95.0 },
+        { "foodId": 27, "quantity": 96.0 },
+        { "foodId": 1, "quantity": 97.0 },
+        { "foodId": 2, "quantity": 98.0 },
+        { "foodId": 3, "quantity": 99.0 },
+        { "foodId": 4, "quantity": 100.0 }
+      ]
+    },
+    {
+      "id": 6, "name": "Boisson à la décimale",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null,
+      "items": [
+        { "foodId": 26, "quantity": 33.3 },
+        { "foodId": 24, "quantity": 0.5 }
+      ]
+    },
+    {
+      "id": 7, "name": "\u001B",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null,
+      "items": [
+        { "foodId": 25, "quantity": 1.0 }
+      ]
+    },
+    {
+      "id": 8, "name": "\u0085",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null,
+      "items": [
+        { "foodId": 25, "quantity": 1.0 }
+      ]
+    },
+    {
+      "id": 9, "name": "\u0301",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null,
+      "items": [
+        { "foodId": 25, "quantity": 1.0 }
+      ]
+    },
+    {
+      "id": 10, "name": "\u180E",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null,
+      "items": [
+        { "foodId": 25, "quantity": 1.0 }
+      ]
+    },
+    {
+      "id": 11, "name": "\u2800",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null,
+      "items": [
+        { "foodId": 25, "quantity": 1.0 }
+      ]
+    },
+    {
+      "id": 12, "name": "\u3164",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null,
+      "items": [
+        { "foodId": 25, "quantity": 1.0 }
+      ]
+    },
+    {
+      "id": 13, "name": "\uE000",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null,
+      "items": [
+        { "foodId": 25, "quantity": 1.0 }
+      ]
+    },
+    {
+      "id": 14, "name": "\uDB40\uDC41",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null,
+      "items": [
+        { "foodId": 25, "quantity": 1.0 }
+      ]
+    },
+    {
+      "id": 15, "name": "\u200B",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null,
+      "items": [
+        { "foodId": 25, "quantity": 1.0 }
+      ]
+    },
+    {
+      "id": 16, "name": "Ligne 1\nLigne 2\r\n\tfin\u00A0: \u2009\u3000\u0085\u200Bici\u0000",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null,
+      "items": [
+        { "foodId": 25, "quantity": 1.0 }
+      ]
+    },
+    {
+      "id": 17, "name": "\uFFFD",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null,
+      "items": [
+        { "foodId": 25, "quantity": 1.0 }
+      ]
+    },
+    {
+      "id": 18, "name": "\uFDD0",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null,
+      "items": [
+        { "foodId": 25, "quantity": 1.0 }
+      ]
+    },
+    {
+      "id": 19, "name": "\u0378",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null,
+      "items": [
+        { "foodId": 25, "quantity": 1.0 }
       ]
     },
     {
