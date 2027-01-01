@@ -59,6 +59,10 @@ internal class FakeFoodRepository(
         stored.value += food.id to food
     }
 
+    fun clear() {
+        stored.value = emptyMap()
+    }
+
     override fun foods(query: String): Flow<List<Food>> =
         read { all -> all.filter { it.archivedAt == null && normalizeName(query) in normalizeName(it.name) } }
 

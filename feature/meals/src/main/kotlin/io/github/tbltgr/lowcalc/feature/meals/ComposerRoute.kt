@@ -19,6 +19,7 @@ fun ComposerRoute(
     onArchive: (ArchivedMeal) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ComposerViewModel = hiltViewModel(),
+    picker: FoodPickerViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val close by rememberUpdatedState(onClose)

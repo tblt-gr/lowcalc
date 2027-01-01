@@ -54,7 +54,9 @@ internal abstract class ComposerRouteTest {
 
     protected lateinit var view: View
     private lateinit var handle: SavedStateHandle
+    private lateinit var pickerHandle: SavedStateHandle
     private var viewModel by mutableStateOf<ComposerViewModel?>(null)
+    private var picker by mutableStateOf<FoodPickerViewModel?>(null)
     private val restoration by lazy { StateRestorationTester(compose) }
 
     private fun newViewModel() = ComposerViewModel(repository, foods, handle)
@@ -65,7 +67,9 @@ internal abstract class ComposerRouteTest {
         dark: Boolean = false,
     ) {
         handle = SavedStateHandle(id?.let { mapOf("id" to it) }.orEmpty())
+        pickerHandle = SavedStateHandle()
         viewModel = newViewModel()
+        picker = FoodPickerViewModel(foods, pickerHandle)
         restoration.setContent {
             view = LocalView.current
             LowCalcTheme(dark) {
@@ -73,6 +77,7 @@ internal abstract class ComposerRouteTest {
                     onClose = { calls += "close" },
                     onArchive = { calls += "archived ${it.id} ${it.name}" },
                     viewModel = checkNotNull(viewModel),
+                    picker = checkNotNull(picker),
                 )
             }
         }
@@ -85,7 +90,9 @@ internal abstract class ComposerRouteTest {
     protected fun killTheProcess() {
         compose.runOnIdle {
             handle = handle.restored()
+            pickerHandle = pickerHandle.restored()
             viewModel = newViewModel()
+            picker = FoodPickerViewModel(foods, pickerHandle)
         }
         restoration.emulateSavedInstanceStateRestore()
     }
