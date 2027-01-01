@@ -1,5 +1,6 @@
 package io.github.tbltgr.lowcalc.core.data.backup
 
+import androidx.room3.withWriteTransaction
 import app.cash.turbine.test
 import io.github.tbltgr.lowcalc.core.data.FoodStore
 import io.github.tbltgr.lowcalc.core.data.HookedDriver
@@ -10,6 +11,8 @@ import io.github.tbltgr.lowcalc.core.domain.food.SaveFoodResult
 import io.github.tbltgr.lowcalc.core.domain.goal.BodyProfile
 import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.core.domain.settings.ThemeMode
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
@@ -17,6 +20,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -117,6 +121,39 @@ class BackupRestoreTest {
             assertEquals(before, store.everything())
         }
 
+    @Test
+    fun aRestoreCancelledWhileItWaitsForAnotherWriteLeavesEveryRow() =
+        runTest {
+            otherData()
+            val backup = full()
+            val before = store.everything()
+            val holding = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val write =
+                launch(Dispatchers.IO) {
+                    store.database.withWriteTransaction {
+                        holding.complete(Unit)
+                        release.await()
+                    }
+                }
+            holding.await()
+            var returned = false
+
+            // Undispatched, so that it is waiting for the database when it is cancelled.
+            val restore =
+                launch(start = CoroutineStart.UNDISPATCHED) {
+                    store.backups.restore(backup)
+                    returned = true
+                }
+            restore.cancel()
+            release.complete(Unit)
+            restore.join()
+            write.join()
+
+            assertFalse(returned)
+            assertEquals(before, store.everything())
+        }
+
     // Thrown with the data replaced, a cancellation would say the opposite of what happened.
     @Test
     fun aRestoreThatHasStartedRunsToItsEndWhenCancelled() =
@@ -125,14 +162,17 @@ class BackupRestoreTest {
             store.backups.restore(backup)
             val after = store.everything()
             val empty = store.backups.valid(resource("v0.2.0-empty.json"))
-            // From the first statement of the transaction to its commit.
-            listOf("BEGIN IMMEDIATE", "DELETE FROM food", "INTO `saved_meal_item`", "END TRANSACTION").forEach { at ->
+            // From the first write of the transaction to its commit.
+            listOf("DELETE FROM saved_meal", "DELETE FROM food", "INTO `profile`", "END TRANSACTION").forEach { at ->
                 store.backups.restore(empty)
                 var restore: Job? = null
+                var started = false
                 var reached = false
                 var returned = false
                 driver.onStep = { sql ->
-                    if (!reached && at in sql) {
+                    // Room ends a transaction of its own after the restore before: not that one.
+                    started = started || "DELETE FROM saved_meal" in sql
+                    if (started && !reached && at in sql) {
                         reached = true
                         restore?.cancel()
                     }

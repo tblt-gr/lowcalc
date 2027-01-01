@@ -40,9 +40,9 @@ interface BackupRepository {
 
     /**
      * Replaces the profile, the foods and the saved meals by those of [backup], which [read] returned, all or
-     * nothing: a failure, or the death of the process, leaves them as they were. A coroutine already cancelled
-     * changes nothing and throws. Once the replacement has started, a cancellation no longer stops it: it runs to
-     * its end, and the function returns.
+     * nothing: a failure, or the death of the process, leaves them as they were. The replacement starts once no
+     * other write holds the data. A coroutine cancelled before that, while it waits included, changes nothing and
+     * throws. From then on a cancellation no longer stops it: it runs to its end, and the function returns.
      */
     suspend fun restore(backup: Backup)
 }

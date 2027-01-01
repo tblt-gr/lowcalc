@@ -42,10 +42,12 @@ internal class RoomBackupRepository(
     override suspend fun restore(backup: Backup) {
         require(backup is ValidBackup) { "Only a backup that was read can be restored" }
         val rows = backup.rows
-        currentCoroutineContext().ensureActive()
+        val caller = currentCoroutineContext()
         // Once started it runs to its end: cancelled at its commit, it would throw with the data replaced.
         withContext(NonCancellable) {
             database.withWriteTransaction {
+                // The database is held, so the replacement starts: the last moment to give up.
+                caller.ensureActive()
                 // A meal keeps its foods from being deleted, and refers to them.
                 dao.deleteMeals()
                 dao.deleteFoods()
