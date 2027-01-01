@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -26,6 +27,7 @@ import javax.inject.Inject
 // Long enough to keep the subscription through a rotation.
 private const val STOP_TIMEOUT_MILLIS = 5_000L
 private const val QUERY = "query"
+private const val ASKED = "asked"
 private const val TAG = "FoodsViewModel"
 
 sealed interface FoodList {
@@ -62,12 +64,16 @@ class FoodsViewModel
     ) : ViewModel() {
         private val query = savedState.getStateFlow(QUERY, "")
 
-        // What the screen holds besides the query and the list, which [state] sets over it.
+        // The food that the sheet asks about, by its id: kept through the death of the process.
+        private val asked = savedState.getStateFlow<Long?>(ASKED, null)
+
+        // What the screen holds besides the query, the list and the sheet, which [state] sets over it.
         private val screen = MutableStateFlow(FoodsUiState())
 
         val state: StateFlow<FoodsUiState> =
-            combine(query, query.flatMapLatest(::read), screen) { query, list, screen ->
-                screen.copy(query = query, list = list)
+            combine(query, query.flatMapLatest(::read), asked, screen) { query, list, asked, screen ->
+                val food = (list as? FoodList.Read)?.foods?.find { it.id == asked }
+                screen.copy(query = query, list = list, toArchive = food)
             }.stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
@@ -81,13 +87,21 @@ class FoodsViewModel
             screen.update { it.copy(revealId = null) }
         }
 
-        fun askToArchive(food: Food) = screen.update { it.copy(toArchive = food) }
+        /** A food that its form archived is offered back like one archived here. */
+        fun offerUndo(food: ArchivedFood) =
+            screen.update { it.copy(archived = UndoableItem(food.id, food.name), failures = 0) }
 
-        fun dismissArchive() = screen.update { it.copy(toArchive = null) }
+        fun askToArchive(food: Food) {
+            savedState[ASKED] = food.id
+        }
+
+        fun dismissArchive() {
+            savedState[ASKED] = null
+        }
 
         fun confirmArchive() {
             // Taken at once: the sheet can be tapped again before it leaves the screen.
-            val food = screen.value.toArchive ?: return
+            val food = state.value.toArchive?.takeIf { it.id == asked.value } ?: return
             dismissArchive()
             write {
                 repository.archive(food.id)
@@ -117,11 +131,17 @@ class FoodsViewModel
         private fun read(query: String): Flow<FoodList> =
             repository
                 .foods(query)
+                .onEach(::forgetIfGone)
                 .map<List<Food>, FoodList> { FoodList.Read(query, it) }
                 .catch { cause ->
                     Log.e(TAG, "The foods cannot be read", cause)
                     emit(FoodList.Unreadable)
                 }
+
+        // A food gone meanwhile closes the sheet, which does not open on its own if the food comes back.
+        private fun forgetIfGone(foods: List<Food>) {
+            if (foods.none { it.id == asked.value }) dismissArchive()
+        }
 
         // Whatever the repository throws, an unknown id included, is said rather than crash the app.
         private fun write(

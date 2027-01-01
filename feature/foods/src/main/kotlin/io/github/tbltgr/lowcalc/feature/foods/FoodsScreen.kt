@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import io.github.tbltgr.lowcalc.core.designsystem.component.AddButton
 import io.github.tbltgr.lowcalc.core.designsystem.component.ConfirmSheet
 import io.github.tbltgr.lowcalc.core.designsystem.component.EmptyState
 import io.github.tbltgr.lowcalc.core.designsystem.component.FailureLine
@@ -29,6 +30,8 @@ import io.github.tbltgr.lowcalc.core.domain.food.Food
 internal fun FoodsScreen(
     state: FoodsUiState,
     onQueryChange: (String) -> Unit,
+    onAdd: () -> Unit,
+    onOpen: (Food) -> Unit,
     onAskToArchive: (Food) -> Unit,
     onConfirmArchive: () -> Unit,
     onDismissArchive: () -> Unit,
@@ -39,7 +42,9 @@ internal fun FoodsScreen(
 ) {
     Box(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            ScreenHeader(title = stringResource(R.string.foods_title))
+            ScreenHeader(title = stringResource(R.string.foods_title)) {
+                AddButton(contentDescription = stringResource(R.string.foods_add), onClick = onAdd)
+            }
             SearchField(
                 query = state.query,
                 onQueryChange = onQueryChange,
@@ -48,7 +53,7 @@ internal fun FoodsScreen(
                 modifier = Modifier.padding(horizontal = LowCalcTheme.spacing.md),
             )
             FailureLine(stringResource(R.string.foods_operation_failed), state.failures)
-            FoodListContent(state.list, state.revealId, onReveal, onAskToArchive)
+            FoodListContent(state.list, state.revealId, onReveal, onOpen, onAskToArchive)
         }
         UndoOffer(
             item = state.archived,
@@ -77,6 +82,7 @@ private fun FoodListContent(
     list: FoodList,
     revealId: Long?,
     onReveal: () -> Unit,
+    onOpen: (Food) -> Unit,
     onAskToArchive: (Food) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -91,7 +97,7 @@ private fun FoodListContent(
         is FoodList.Read -> {
             when {
                 list.foods.isNotEmpty() -> {
-                    Foods(list, revealId, onReveal, onAskToArchive, modifier)
+                    Foods(list, revealId, onReveal, onOpen, onAskToArchive, modifier)
                 }
 
                 list.query.isBlank() -> {
@@ -115,6 +121,7 @@ private fun Foods(
     list: FoodList.Read,
     revealId: Long?,
     onReveal: () -> Unit,
+    onOpen: (Food) -> Unit,
     onAskToArchive: (Food) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -133,7 +140,7 @@ private fun Foods(
             revealKey = revealId,
             onReveal = onReveal,
         ) { food ->
-            FoodRow(food = food, onArchive = { onAskToArchive(food) })
+            FoodRow(food = food, onEdit = { onOpen(food) }, onArchive = { onAskToArchive(food) })
         }
     }
 }

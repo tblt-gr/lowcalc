@@ -107,6 +107,8 @@ class FoodsScreenshotTest {
             FoodsScreen(
                 state = state,
                 onQueryChange = {},
+                onAdd = {},
+                onOpen = {},
                 onAskToArchive = {},
                 onConfirmArchive = {},
                 onDismissArchive = {},

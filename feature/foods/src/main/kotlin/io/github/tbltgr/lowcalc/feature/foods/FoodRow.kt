@@ -25,15 +25,23 @@ import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 import io.github.tbltgr.lowcalc.core.domain.nutrition.rounded
 import io.github.tbltgr.lowcalc.core.designsystem.R as DesignR
 
-/** A food of the list, swiped left to archive it. */
+/** A food of the list, tapped or swiped right to edit it, swiped left to archive it. */
 @Composable
 internal fun FoodRow(
     food: Food,
+    onEdit: () -> Unit,
     onArchive: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SwipeableRow(
         modifier = modifier,
+        onClick = onEdit,
+        startAction =
+            RowAction(
+                label = stringResource(R.string.foods_edit),
+                icon = DesignR.drawable.ic_pencil,
+                onAction = onEdit,
+            ),
         endAction =
             RowAction(
                 label = stringResource(R.string.foods_archive),

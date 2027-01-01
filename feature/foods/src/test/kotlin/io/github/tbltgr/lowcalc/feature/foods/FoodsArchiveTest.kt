@@ -68,7 +68,7 @@ class FoodsArchiveTest {
     }
 
     @Test
-    fun aSwipeRightDoesNothing() {
+    fun aSwipeRightDoesNotArchive() {
         show()
 
         compose.row("Riz").performTouchInput { swipeRight() }
@@ -82,8 +82,8 @@ class FoodsArchiveTest {
         show()
 
         val actions = compose.row("Riz").fetchSemanticsNode().config[SemanticsActions.CustomActions]
-        assertEquals(listOf("Archiver"), actions.map { it.label })
-        compose.runOnIdle { check(actions.single().action()) }
+        assertEquals(listOf("Modifier", "Archiver"), actions.map { it.label })
+        compose.runOnIdle { check(actions.last().action()) }
 
         compose.onNodeWithText(ASK).assertIsDisplayed()
     }
