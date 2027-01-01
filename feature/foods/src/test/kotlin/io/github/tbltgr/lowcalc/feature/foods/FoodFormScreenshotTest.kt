@@ -46,6 +46,7 @@ private val Errors =
         tried = true,
         input =
             FoodInput(
+                name = "Compote de pommes et de poires sans sucres ajoutés, ".repeat(4),
                 base = FoodBase.ML100,
                 numbers =
                     mapOf(
@@ -111,14 +112,14 @@ class FoodFormScreenshotTest {
     fun wholeLightAtTwiceTheTextSize() = screen("food_form_whole_light_200", Stored, fontScale = 2f, height = 1650)
 
     @Test
-    fun errorsLight() = screen("food_form_errors_light", Errors, height = 1150)
+    fun errorsLight() = screen("food_form_errors_light", Errors, height = 1310)
 
     @Test
-    fun errorsDark() = screen("food_form_errors_dark", Errors, dark = true, height = 1150)
+    fun errorsDark() = screen("food_form_errors_dark", Errors, dark = true, height = 1310)
 
     @Test
     fun errorsDarkAtTwiceTheTextSize() =
-        screen("food_form_errors_dark_200", Errors, dark = true, fontScale = 2f, height = 1700)
+        screen("food_form_errors_dark_200", Errors, dark = true, fontScale = 2f, height = 2060)
 
     @Test
     fun freeSugarAboveLight() = screen("food_form_free_sugar_above_light", FreeSugarAbove, height = 1220)

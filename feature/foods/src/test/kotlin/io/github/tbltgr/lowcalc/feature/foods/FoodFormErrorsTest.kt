@@ -56,6 +56,23 @@ class FoodFormErrorsTest : FoodFormViewModelSupport() {
     }
 
     @Test
+    fun aNameOfMoreThanTwoHundredCharactersIsRefused() {
+        viewModel.typeRequired(name = "a".repeat(201))
+
+        assertRefused(FormTarget.NAME to FormError.NameTooLong)
+    }
+
+    // As it is stored: without the spaces around it.
+    @Test
+    fun aNameOfTwoHundredCharactersIsAccepted() {
+        viewModel.typeRequired(name = "  ${"a".repeat(200)}  ")
+
+        viewModel.save()
+
+        assertEquals(FormDone.Saved, viewModel.form.done)
+    }
+
+    @Test
     fun aTextThatIsNoPositiveNumberIsRefusedInEveryField() {
         viewModel.typeRequired(energy = "-1", protein = "1,2,3", carbs = "1 000", fat = "1e3")
         viewModel.number(Nutrient.FIBER, ".")

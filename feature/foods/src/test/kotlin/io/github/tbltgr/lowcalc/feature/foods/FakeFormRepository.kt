@@ -43,6 +43,9 @@ internal class FakeFormRepository(
     val used = mutableSetOf<Long>()
     val writes = mutableListOf<String>()
     var readGate: CompletableDeferred<Unit>? = null
+
+    /** Holds the next answers about the lock. */
+    var lockGate: CompletableDeferred<Unit>? = null
     var writeGate: CompletableDeferred<Unit>? = null
     var readFailure: Throwable? = null
     var writeFailure: Throwable? = null
@@ -55,7 +58,10 @@ internal class FakeFormRepository(
 
     override suspend fun foodByBarcode(barcode: String): Food? = rows.values.find { it.barcode == barcode }
 
-    override suspend fun isBaseLocked(id: Long): Boolean = id in used
+    override suspend fun isBaseLocked(id: Long): Boolean {
+        lockGate?.await()
+        return id in used
+    }
 
     override suspend fun save(
         id: Long?,

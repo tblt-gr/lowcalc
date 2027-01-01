@@ -12,12 +12,17 @@ import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrients
 import io.github.tbltgr.lowcalc.core.domain.nutrition.rounded
 import io.github.tbltgr.lowcalc.core.domain.text.DecimalInput
+import io.github.tbltgr.lowcalc.core.domain.text.MAX_NAME_LENGTH
 import io.github.tbltgr.lowcalc.core.domain.text.editableDecimal
 import io.github.tbltgr.lowcalc.core.domain.text.parseDecimal
+import io.github.tbltgr.lowcalc.core.domain.text.storedName
+import java.text.BreakIterator
 
 /** Why a field keeps the food from being saved. */
 internal sealed interface FormError {
     data object Required : FormError
+
+    data object NameTooLong : FormError
 
     data object NotANumber : FormError
 
@@ -108,6 +113,10 @@ internal fun FoodFormState.errors(): Map<FormTarget, FormError> {
                 errors[FormTarget.NAME] = FormError.Required
             }
 
+            FoodProblem.NameTooLong -> {
+                errors[FormTarget.NAME] = FormError.NameTooLong
+            }
+
             is FoodProblem.Missing -> {
                 errors[problem.nutrient.target] = FormError.Required
             }
@@ -146,6 +155,22 @@ internal fun FoodFormState.errors(): Map<FormTarget, FormError> {
 /** The energy the macros give, as it is shown, when it disagrees with the typed one. */
 internal fun FoodFormState.macroEnergy(): Double? =
     energyMismatch(nutrients())?.takeIf { it.isFinite() }?.let(Nutrient.ENERGY::rounded)
+
+/**
+ * The name of the copy of a food named [name], which [format] makes from it. The name is cut, between two
+ * characters as they are read, for the whole to be no longer than a name can be.
+ */
+internal fun copyName(
+    name: String,
+    format: (String) -> String,
+): String {
+    val kept = storedName(name)
+    val room = MAX_NAME_LENGTH - format("").length
+    if (kept.length <= room) return format(kept)
+    val characters = BreakIterator.getCharacterInstance().apply { setText(kept) }
+    val end = if (characters.isBoundary(room)) room else characters.preceding(room)
+    return format(kept.substring(0, end).trimEnd())
+}
 
 /** The errors, once a save has been asked. */
 internal val FoodFormState.shownErrors: Map<FormTarget, FormError>

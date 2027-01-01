@@ -75,8 +75,9 @@ internal fun BaseSection(
             FormButton(
                 label = stringResource(R.string.food_form_copy),
                 onClick = {
-                    val name = state.input.name.trim()
-                    actions.onCopy(resources.getString(R.string.food_form_copy_name, name))
+                    actions.onCopy(
+                        copyName(state.input.name) { resources.getString(R.string.food_form_copy_name, it) },
+                    )
                 },
                 enabled = !state.busy,
             )

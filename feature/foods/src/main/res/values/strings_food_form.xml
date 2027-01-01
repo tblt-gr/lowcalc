@@ -29,6 +29,10 @@
     <string name="food_form_kilocalories_spoken">kilocalories</string>
 
     <string name="food_form_required">Ce champ est obligatoire.</string>
+    <plurals name="food_form_name_too_long">
+        <item quantity="one">Au plus %1$d caractère.</item>
+        <item quantity="other">Au plus %1$d caractères.</item>
+    </plurals>
     <string name="food_form_not_a_number">Entre un nombre positif.</string>
     <string name="food_form_grams_above_per_grams">Au plus %1$s\u00A0g pour 100\u00A0g.</string>
     <string name="food_form_grams_above_per_millilitres">Au plus %1$s\u00A0g pour 100\u00A0ml.</string>

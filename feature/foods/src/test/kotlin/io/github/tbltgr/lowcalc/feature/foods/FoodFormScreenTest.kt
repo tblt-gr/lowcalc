@@ -197,6 +197,18 @@ class FoodFormScreenTest {
     }
 
     @Test
+    fun aNameTooLongIsSaidUnderIt() {
+        show(id = 1)
+        compose.type(NAME, "a".repeat(201))
+
+        save()
+
+        compose.field(NAME).assertIsFocused().assertHasError("Au plus 200 caractères.")
+        said("Au plus 200 caractères.")
+        assertEquals(emptyList<String>(), repository.writes)
+    }
+
+    @Test
     fun theLimitsAreSaidForTheChosenBase() {
         show(id = 1)
         compose.type(ENERGY, "901")
@@ -266,28 +278,5 @@ class FoodFormScreenTest {
         compose.onNodeWithText("Cet aliment n’existe plus.").assertIsDisplayed()
         compose.onNodeWithText(SAVE).assertDoesNotExist()
         compose.onNodeWithContentDescription("Fermer").assertExists()
-    }
-
-    @Test
-    fun theKeyOfTheKeyboardGoesFromFieldToField() {
-        show()
-        compose.field(NAME).performClick()
-        val order = listOf(NAME, ENERGY, PROTEIN, CARBS, FAT, "Fibres", "Sel", SUGAR)
-
-        order.zipWithNext().forEach { (from, to) ->
-            compose.field(from).performImeAction()
-            compose.field(to).assertIsFocused().assertIsDisplayed()
-        }
-    }
-
-    @Test
-    fun theKeyOfTheKeyboardReachesTheValueOfTheFreeSugar() {
-        show()
-        tap("Valeur")
-        compose.field(SUGAR).performScrollTo().performClick()
-
-        compose.field(SUGAR).performImeAction()
-
-        compose.field("Dont sucre libre, Valeur").assertIsFocused()
     }
 }

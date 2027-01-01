@@ -172,7 +172,8 @@ class FoodFormViewModel
             read {
                 kept.id?.let { id ->
                     val locked = repository.isBaseLocked(id)
-                    change { copy(locked = locked) }
+                    // Not those of a copy made meanwhile.
+                    change { if (this.id == id) copy(locked = locked) else this }
                 }
                 barcode?.let { code ->
                     val holder = repository.foodByBarcode(code)

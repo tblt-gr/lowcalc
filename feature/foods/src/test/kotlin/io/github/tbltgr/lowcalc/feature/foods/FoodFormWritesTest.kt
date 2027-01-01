@@ -196,6 +196,23 @@ class FoodFormWritesTest : FoodFormViewModelSupport() {
         assertEquals("Riz", repository.rows.getValue(1).name)
     }
 
+    // Asked on the food, answered once the form is that of its copy.
+    @Test
+    fun aLockReadAfterTheCopyDoesNotLockIt() {
+        val repository = FakeFormRepository(stored())
+        repository.used += 1
+        val handle = SavedStateHandle(mapOf("id" to 1L))
+        formOn(repository, handle = handle)
+        val gate = CompletableDeferred<Unit>()
+        repository.lockGate = gate
+        val restored = formOn(repository, handle = handle.copied())
+
+        restored.copy("Riz (copie)")
+        gate.complete(Unit)
+
+        assertFalse(restored.form.locked)
+    }
+
     @Test
     fun aRestoredFormReadsTheLockAndTheBarcodeAgain() {
         val repository = FakeFormRepository(stored(id = 1), stored(id = 2, barcode = CODE))

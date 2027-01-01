@@ -111,6 +111,23 @@ class FoodFormScreenChoicesTest {
         assertEquals(stored(), repository.rows.getValue(1))
     }
 
+    // The user did not type this name: it must not open on an error.
+    @Test
+    fun theCopyOfAFoodWithALongNameCanBeSavedAsItIs() {
+        repository = FakeFormRepository(stored(name = "a".repeat(200)))
+        repository.used += 1
+        show(id = 1)
+
+        tap("Créer une copie")
+        assertEquals("a".repeat(192) + " (copie)", compose.field(NAME).editableText())
+        save()
+
+        assertEquals(
+            "a".repeat(192) + " (copie)",
+            repository.rows.getValue(2).name,
+        )
+    }
+
     @Test
     fun aBaseLockedAtTheSaveSaysTheSameAsTheLock() {
         show(id = 1)

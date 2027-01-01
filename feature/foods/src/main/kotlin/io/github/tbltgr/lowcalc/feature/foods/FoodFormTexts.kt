@@ -2,19 +2,39 @@ package io.github.tbltgr.lowcalc.feature.foods
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.tbltgr.lowcalc.core.designsystem.component.formatFigure
 import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
+import io.github.tbltgr.lowcalc.core.domain.text.MAX_NAME_LENGTH
 
 @Composable
 internal fun FormError.text(): String =
     when (this) {
-        FormError.Required -> stringResource(R.string.food_form_required)
-        FormError.NotANumber -> stringResource(R.string.food_form_not_a_number)
-        is FormError.AboveLimit -> stringResource(above, formatFigure(limit))
-        FormError.FreeSugarAboveSugar -> stringResource(R.string.food_form_free_sugar_above)
-        FormError.AllNeedsSugar -> stringResource(R.string.food_form_free_sugar_all_needs_sugar)
+        FormError.Required -> {
+            stringResource(R.string.food_form_required)
+        }
+
+        FormError.NameTooLong -> {
+            pluralStringResource(R.plurals.food_form_name_too_long, MAX_NAME_LENGTH, MAX_NAME_LENGTH)
+        }
+
+        FormError.NotANumber -> {
+            stringResource(R.string.food_form_not_a_number)
+        }
+
+        is FormError.AboveLimit -> {
+            stringResource(above, formatFigure(limit))
+        }
+
+        FormError.FreeSugarAboveSugar -> {
+            stringResource(R.string.food_form_free_sugar_above)
+        }
+
+        FormError.AllNeedsSugar -> {
+            stringResource(R.string.food_form_free_sugar_all_needs_sugar)
+        }
     }
 
 @get:StringRes

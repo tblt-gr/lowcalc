@@ -5,11 +5,13 @@ import android.view.View
 import android.view.WindowInsets
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.SavedStateHandle
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_QUALIFIERS
@@ -26,7 +28,7 @@ import org.robolectric.annotation.GraphicsMode
 // 300 dp at the density of the tests.
 private const val KEYBOARD_PIXELS = 600
 
-/** The screen told that a keyboard takes the bottom of the window. */
+/** The key that goes on, and the screen told that a keyboard takes the bottom of the window. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [SCREENSHOT_SDK], qualifiers = SCREENSHOT_QUALIFIERS)
@@ -97,5 +99,28 @@ class FoodFormKeyboardTest {
         val error = compose.onNodeWithText("Au plus 900\u00A0kcal pour 100\u00A0g.").fetchSemanticsNode()
         assertTrue("the error is cut", error.boundsInRoot.height == error.size.height.toFloat())
         assertTrue(error.boundsInRoot.bottom <= bounds(compose.onNodeWithText(SAVE)).top)
+    }
+
+    @Test
+    fun theKeyOfTheKeyboardGoesFromFieldToField() {
+        show()
+        compose.field(NAME).performClick()
+        val order = listOf(NAME, ENERGY, PROTEIN, CARBS, FAT, "Fibres", "Sel", SUGAR)
+
+        order.zipWithNext().forEach { (from, to) ->
+            compose.field(from).performImeAction()
+            compose.field(to).assertIsFocused().assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun theKeyOfTheKeyboardReachesTheValueOfTheFreeSugar() {
+        show()
+        compose.onNodeWithText("Valeur").performScrollTo().performClick()
+        compose.field(SUGAR).performScrollTo().performClick()
+
+        compose.field(SUGAR).performImeAction()
+
+        compose.field("Dont sucre libre, Valeur").assertIsFocused()
     }
 }
