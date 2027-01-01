@@ -6,6 +6,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
@@ -48,6 +50,12 @@ internal class DataRouteHost(
 
     /** Pushes the section down, off the screen. */
     var above by mutableStateOf(0.dp)
+
+    /** Pushes the section aside, part of it past the edge of the window. */
+    var aside by mutableStateOf(0.dp)
+
+    /** The height of what scrolls, when a test wants it short. */
+    var room by mutableStateOf(Dp.Unspecified)
     private var activity: Activity? = null
     val viewModel = DataViewModel(operations, SavedStateHandle())
 
@@ -56,7 +64,7 @@ internal class DataRouteHost(
             activity = LocalActivity.current
             picker.Hosting {
                 LowCalcTheme(darkTheme = false) {
-                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Column(Modifier.offset(x = aside).height(room).verticalScroll(rememberScrollState())) {
                         Spacer(Modifier.height(above).testTag(TOP))
                         if (onScreen) {
                             DataRoute(

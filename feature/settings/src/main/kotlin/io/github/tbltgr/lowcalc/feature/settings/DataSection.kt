@@ -19,6 +19,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.pluralStringResource
@@ -169,10 +170,10 @@ private fun OutcomeLine(
                 modifier
                     .fillMaxWidth()
                     .bringIntoViewRequester(inView)
-                    // Seen once some of it is in the window, not merely composed off it.
-                    .onGloballyPositioned { if (!it.boundsInWindow().isEmpty) onSee() }
                     .padding(horizontal = LowCalcTheme.spacing.md)
                     .padding(bottom = LowCalcTheme.spacing.sm)
+                    // After the paddings: it is the text that has to show.
+                    .onGloballyPositioned { if (it.isWhollyInView()) onSee() }
                     .semantics { liveRegion = LiveRegionMode.Polite },
             color = LowCalcTheme.colors.textPrimary,
             style = LowCalcTheme.typography.bodyRegular,
@@ -180,6 +181,18 @@ private fun OutcomeLine(
         // At large text the row that was tapped can be at the bottom of the screen.
         LaunchedEffect(Unit) { if (new) inView.bringIntoView() }
     }
+}
+
+/**
+ * Whether all of it is in the window, or as much as what scrolls it can show at once: a glimpse of its edge,
+ * or of a tab that a swipe only uncovers in part, is not reading it.
+ */
+private fun LayoutCoordinates.isWhollyInView(): Boolean {
+    val shown = boundsInWindow()
+    // What scrolls is the only thing around a line that can be shorter than it.
+    val room = generateSequence(parentCoordinates) { it.parentCoordinates }.minOf { it.size.height }
+    // A pixel of slack: the bounds are not whole numbers while something moves.
+    return !shown.isEmpty && shown.width > size.width - 1 && shown.height > minOf(size.height, room) - 1
 }
 
 private val DataOutcome.entry: Entry

@@ -28,7 +28,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -42,6 +45,7 @@ import io.github.tbltgr.lowcalc.navigation.SettingsTab
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -73,6 +77,9 @@ internal fun AppShell(
     val overscroll = rememberOverscrollEffect()
     val dragged by pagerState.interactionSource.collectIsDraggedAsState()
     var hold by remember { mutableStateOf<Job?>(null) }
+    var fingersDown by remember { mutableStateOf(false) }
+    // Whether the gesture under way has landed on a row.
+    var onARow by remember { mutableStateOf(false) }
 
     // Compose gives a new touch to a pager still on its way before the row under the finger, and a
     // drag from there would change tab. The settle is carried on where no drag can take it.
@@ -81,6 +88,16 @@ internal fun AppShell(
         if (!moving || dragged || hold?.isActive == true) return
         // At once: the pager asks for the drag right after this.
         hold = scope.launch(start = CoroutineStart.UNDISPATCHED) { pagerState.settleOn(pagerState.targetPage, slide) }
+    }
+
+    // A row that goes from under a finger no longer keeps its drag, which the pager would take up. A row
+    // of an earlier gesture, cancelled by the system, may say the same when it goes.
+    fun holdStill() {
+        if (!onARow || pagerState.isScrollInProgress) return
+        hold =
+            scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                pagerState.scroll(MutatePriority.PreventUserInput) { snapshotFlow { fingersDown }.first { !it } }
+            }
     }
 
     // Only a neighbour is reached by sliding: going further would run the pages in between past the eye.
@@ -109,7 +126,16 @@ internal fun AppShell(
     Column(modifier.fillMaxSize().background(LowCalcTheme.colors.background)) {
         HorizontalPager(
             state = pagerState,
-            modifier = Modifier.weight(1f).onRowPressed(::keepSettling),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .onFingers {
+                        fingersDown = it
+                        if (!it) onARow = false
+                    }.onRowPressed(onRowGone = ::holdStill) {
+                        onARow = true
+                        keepSettling()
+                    },
             overscrollEffect = overscroll,
         ) { index ->
             val sides = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
@@ -128,6 +154,16 @@ internal fun AppShell(
         }
     }
 }
+
+/** Tells [onChange] whether a finger is down, before anything below acts on it. */
+private fun Modifier.onFingers(onChange: (Boolean) -> Unit) =
+    pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                onChange(awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed })
+            }
+        }
+    }
 
 /** Slides on to [page] at a priority that no drag can take over. */
 private suspend fun PagerState.settleOn(

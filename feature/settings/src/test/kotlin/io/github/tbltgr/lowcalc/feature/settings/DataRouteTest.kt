@@ -120,6 +120,36 @@ class DataRouteTest {
     }
 
     @Test
+    fun anEarlierBackupLostWithItsBrokenFileLeftSaysBoth() {
+        screen.documents.writeFailure = IOException("no space left")
+        screen.documents.keepsDocuments = true
+        screen.show()
+        screen.export()
+
+        screen.pick("last week")
+
+        screen.says(
+            "La sauvegarde n’a pas pu être enregistrée, et l’ancienne sauvegarde de ce fichier est perdue. " +
+                "Le fichier est inutilisable, supprime-le, puis exporte vers un nouveau fichier.",
+        )
+    }
+
+    @Test
+    fun anEarlierBackupThatMayBeLostIsSaidSo() {
+        screen.documents.givesSize = false
+        screen.documents.writeFailure = IOException("no space left")
+        screen.show()
+        screen.export()
+
+        screen.pick("")
+
+        screen.says(
+            "La sauvegarde n’a pas pu être enregistrée. Si ce fichier contenait une ancienne sauvegarde, " +
+                "elle est perdue. Exporte vers un nouveau fichier.",
+        )
+    }
+
+    @Test
     fun aCancelledPickerDoesNothing() {
         screen.show()
         screen.export()

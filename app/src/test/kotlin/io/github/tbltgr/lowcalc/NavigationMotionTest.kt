@@ -6,6 +6,7 @@ import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -245,5 +246,28 @@ class NavigationSlowMotionTest {
 
         compose.tab("Aliments").assertIsSelected()
         compose.onNodeWithText("Touché 1").assertExists()
+    }
+
+    // The new screen is the current one and on top: only the wait for the fade keeps this tap from it.
+    @Test
+    fun aTapLateInAFadeMissesTheScreenThatAppears() {
+        val touches = mutableListOf<String>()
+        compose.setContent { NavigationApp(onTouch = { touches += it }) { navController = it } }
+        compose.leaveAMarkOnFoods()
+        compose.mainClock.autoAdvance = false
+        compose.open(navController, TOUCHED_SCREEN)
+        compose.mainClock.advanceTimeBy(500)
+        // Still fading out under it.
+        compose.onNodeWithText("Touché 1").assertExists()
+
+        compose.onRoot().performTouchInput { click() }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(emptyList<String>(), touches)
+
+        compose.mainClock.advanceTimeBy(SCREEN_AT_REST_MILLIS)
+        compose.onRoot().performTouchInput { click() }
+        compose.waitForIdle()
+        assertEquals(listOf("tap"), touches)
     }
 }

@@ -1,10 +1,13 @@
 package io.github.tbltgr.lowcalc
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import io.github.tbltgr.lowcalc.feature.settings.SettingsViewModel
 import kotlinx.coroutines.CompletableDeferred
@@ -59,6 +62,32 @@ class DataMessageTest {
         tab("Réglages")
 
         compose.onNodeWithText(RESTORED).assertDoesNotExist()
+    }
+
+    // A swipe that shows part of the tab and comes back: the message was composed, not read.
+    @Test
+    fun aMessageOnlyGlimpsedFromTheNextTabIsStillSaid() {
+        val gate = CompletableDeferred<Unit>()
+        backups.restoreGate = gate
+        restore()
+        tab("Aliments")
+        compose.runOnUiThread { gate.complete(Unit) }
+        compose.waitForIdle()
+
+        compose.onRoot().performTouchInput {
+            down(center)
+            repeat(3) { moveBy(Offset(-width * 0.1f, 0f)) }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText(RESTORED).assertExists()
+        compose.onRoot().performTouchInput {
+            repeat(3) { moveBy(Offset(width * 0.1f, 0f)) }
+            up()
+        }
+        compose.waitForIdle()
+        tab("Réglages")
+
+        compose.onNodeWithText(RESTORED).assertIsDisplayed()
     }
 
     @Test
