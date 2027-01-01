@@ -68,6 +68,6 @@ internal fun FoodFormsApp(
                     }
                 }
             },
-        ) { tab -> TabPage(tab, navController, settings = {}) }
+        ) { tab -> TabPage(tab, navController, foods = {}, settings = {}) }
     }
 }

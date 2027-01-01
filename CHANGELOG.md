@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Aliments tab: the list of your foods with their values, a search that ignores accents and case, and archiving by swiping a food left, with a few seconds to undo.
+
 ### Changed
 
 - Releases are now signed with a permanent key: from 0.2.0 on, each version installs over the one before and keeps its data.

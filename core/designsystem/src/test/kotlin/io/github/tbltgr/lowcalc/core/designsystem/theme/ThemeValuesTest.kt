@@ -2,6 +2,7 @@ package io.github.tbltgr.lowcalc.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,11 +46,12 @@ class ThemeValuesTest {
         val sizes =
             with(
                 Sizes,
-            ) { listOf(touchTarget, headerHeight, rowMinHeight, navHeight, icon, iconSmall, indicator, swipeThreshold) }
+            ) { listOf(touchTarget, headerHeight, rowMinHeight, navHeight, icon, indicator, swipeThreshold) }
 
         assertEquals(listOf(4, 8, 12, 16, 20, 24, 32), spacing.map { it.value.toInt() })
-        assertEquals(listOf(48, 60, 60, 64, 20, 16, 2, 96), sizes.map { it.value.toInt() })
+        assertEquals(listOf(48, 60, 60, 64, 20, 2, 96), sizes.map { it.value.toInt() })
         assertEquals(1, Sizes.hairline.value.toInt())
+        assertEquals(16.sp, Sizes.figureIcon)
     }
 
     @Test
