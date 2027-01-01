@@ -1,0 +1,112 @@
+package io.github.tbltgr.lowcalc.core.domain.importing
+
+import io.github.tbltgr.lowcalc.core.domain.food.FoodProblem
+import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
+import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+private const val HEADER = "nom;base;energie_kcal;sucre_g;sucre_libre_g;code_barres\n"
+
+/** Why a line is rejected. A barcode already taken is for [planImport] to say. */
+class FoodCsvLineTest {
+    private fun rejected(line: String) = reason(HEADER + line)
+
+    private fun problem(line: String) = (rejected(line) as RejectionReason.Problem).problem
+
+    @Test
+    fun aLineMustHaveOneCellPerColumn() {
+        val lines =
+            listOf(
+                "Pain;100g;250;1;1",
+                "Pain",
+                "Pain;100g;250;1;1;;x",
+                // A decimal comma split by a comma separator, in a column that has no name.
+                "Pain;100g;250;1;1;12345678;5",
+            )
+
+        for (line in lines) assertEquals(line, RejectionReason.CellCount, rejected(line))
+        assertEquals(RejectionReason.CellCount, reason("nom;base;;sel_g\nPain;100g;oublié;1\n"))
+        assertEquals(RejectionReason.CellCount, reason("nom,base,sel_g\nPain,100g,1,5\n"))
+    }
+
+    @Test
+    fun anUnknownBaseIsNeverGuessed() {
+        val bases = listOf("", "g", "100", "100 g", "100gr", "1 piece", "pièces", "portion", "100g/ml")
+
+        for (base in bases) assertEquals(base, RejectionReason.UnknownBase, rejected("Pain;$base;;;;"))
+    }
+
+    @Test
+    fun anUnreadableOrNegativeNumberNamesItsColumn() {
+        val numbers =
+            listOf(
+                "-5",
+                "-",
+                "#N/A",
+                "+5",
+                "5 g",
+                "<0,5",
+                "traces",
+                "1e3",
+                "1.234,5",
+                "1,234.5",
+                "12 34",
+                "1234 567",
+                "1 23,5",
+                "9".repeat(400),
+            )
+
+        for (number in numbers) {
+            assertEquals(
+                number,
+                RejectionReason.UnreadableNumber(Nutrient.ENERGY),
+                rejected("Pain;100g;$number;;;"),
+            )
+        }
+        assertEquals(RejectionReason.UnreadableNumber(Nutrient.SUGAR), rejected("Pain;100g;1;-0;;"))
+    }
+
+    @Test
+    fun theLimitsOfTheFoodFormApply() {
+        assertEquals(FoodProblem.AboveLimit(Nutrient.ENERGY, 900.0), problem("Pain;100g;901;;;"))
+        assertEquals(FoodProblem.AboveLimit(Nutrient.SUGAR, 100.0), problem("Lait;100ml;;100,1;;"))
+        assertEquals(FoodProblem.FreeSugarAboveSugar, problem("Pain;100g;;4;4,5;"))
+        // The limits themselves are accepted, and a piece has others.
+        val accepted = drafts(HEADER + "Huile;100g;900;100;100;\nCôte inventée;piece;1 500;;;\n")
+        assertEquals(listOf(FoodBase.G100, FoodBase.PIECE), accepted.map { it.base })
+    }
+
+    @Test
+    fun aNameFollowsTheRuleOfNames() {
+        assertEquals(FoodProblem.BlankName, problem(";100g;250;;;"))
+        assertEquals(FoodProblem.BlankName, problem("\uFEFF \uFFFE;100g;;;;"))
+        assertEquals(FoodProblem.NameTooLong, problem("x".repeat(201) + ";100g;;;;"))
+
+        val longest = "x".repeat(200)
+        assertEquals(longest, drafts(HEADER + " \uFEFF$longest\uFFFF ;100g;;;;").single().name)
+    }
+
+    @Test
+    fun aBarcodeHasEightToFourteenDigits() {
+        // The second one lost its leading zeros: nothing is added to it.
+        for (barcode in listOf("ABC", "1234567", "123456789012345", "3 017620 422003", "3017620422003,0")) {
+            assertEquals(barcode, FoodProblem.InvalidBarcode, problem("Pain;100g;;;;$barcode"))
+        }
+    }
+
+    @Test
+    fun aBarcodeThatTheSpreadsheetTurnedIntoANumberIsNotRebuilt() {
+        for (barcode in listOf("3,01E+12", "3.01762E+12", "3e12", "3,01e12")) {
+            assertEquals(barcode, RejectionReason.BarcodeRounded, rejected("Pain;100g;;;;$barcode"))
+        }
+    }
+
+    @Test
+    fun oneRejectedLineLeavesTheOthers() {
+        val result = rows("nom;base\nPain;100g\nRiz;sac\nSel;100g\n")
+
+        result.assertLines(2, 3, 4)
+        assertEquals(listOf(false, true, false), result.rows.map { it is CsvRow.Rejected })
+    }
+}
