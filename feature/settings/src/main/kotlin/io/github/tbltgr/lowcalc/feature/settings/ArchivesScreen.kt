@@ -2,6 +2,7 @@ package io.github.tbltgr.lowcalc.feature.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -161,7 +162,6 @@ private fun ArchiveRow(
                 .fillMaxWidth()
                 .heightIn(min = LowCalcTheme.sizes.rowMinHeight)
                 .padding(horizontal = LowCalcTheme.spacing.md, vertical = LowCalcTheme.spacing.xxs),
-        horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.Center,
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
@@ -171,19 +171,22 @@ private fun ArchiveRow(
             color = LowCalcTheme.colors.textPrimary,
             style = LowCalcTheme.typography.body,
         )
-        TextButton(
-            onClick = onRestore,
-            modifier =
-                Modifier
-                    .heightIn(min = LowCalcTheme.sizes.touchTarget)
-                    .semantics { contentDescription = spoken },
-            shape = LowCalcTheme.shapes.control,
-        ) {
-            Text(
-                text = stringResource(R.string.settings_archives_restore),
-                modifier = Modifier.clearAndSetSemantics {},
-                style = LowCalcTheme.typography.body,
-            )
+        // It takes what the name leaves: on its own line, the button stays at the end.
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+            TextButton(
+                onClick = onRestore,
+                modifier =
+                    Modifier
+                        .heightIn(min = LowCalcTheme.sizes.touchTarget)
+                        .semantics { contentDescription = spoken },
+                shape = LowCalcTheme.shapes.control,
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_archives_restore),
+                    modifier = Modifier.clearAndSetSemantics {},
+                    style = LowCalcTheme.typography.body,
+                )
+            }
         }
     }
 }

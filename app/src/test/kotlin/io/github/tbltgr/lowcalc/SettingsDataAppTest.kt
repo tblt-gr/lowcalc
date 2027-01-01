@@ -87,7 +87,7 @@ class SettingsDataAppTest {
         shadowOf(activity.contentResolver).registerInputStream(document, BACKUP.byteInputStream())
         click("Restaurer une sauvegarde")
         answerPicker()
-        shows("Du 5 janvier 2027\u00A0: 1 aliment, 1 repas. Toutes tes données actuelles seront remplacées.")
+        shows("Du 5 janvier 2027\u00A0: 1\u00A0aliment, 1\u00A0repas. Toutes tes données actuelles seront remplacées.")
         click("Restaurer")
         shows("Données restaurées.")
     }

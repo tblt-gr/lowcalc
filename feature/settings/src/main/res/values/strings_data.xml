@@ -16,12 +16,12 @@
     <string name="settings_restore_message">Du %1$s\u00A0: %2$s, %3$s. Toutes tes données actuelles seront remplacées.</string>
     <string name="settings_restore_confirm">Restaurer</string>
     <plurals name="settings_foods">
-        <item quantity="one">%1$s aliment</item>
-        <item quantity="other">%1$s aliments</item>
+        <item quantity="one">%1$s\u00A0aliment</item>
+        <item quantity="other">%1$s\u00A0aliments</item>
     </plurals>
     <plurals name="settings_meals">
-        <item quantity="one">%1$s repas</item>
-        <item quantity="other">%1$s repas</item>
+        <item quantity="one">%1$s\u00A0repas</item>
+        <item quantity="other">%1$s\u00A0repas</item>
     </plurals>
     <!-- The first day of a month, which French writes as an ordinal. -->
     <string name="settings_first_day">1er</string>

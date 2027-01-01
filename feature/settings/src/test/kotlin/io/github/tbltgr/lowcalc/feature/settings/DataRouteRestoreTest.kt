@@ -38,7 +38,9 @@ class DataRouteRestoreTest {
         screen.pick()
 
         screen.says(QUESTION)
-        screen.says("Du 5 janvier 2027\u00A0: 12 aliments, 3 repas. Toutes tes données actuelles seront remplacées.")
+        screen.says(
+            "Du 5 janvier 2027\u00A0: 12\u00A0aliments, 3\u00A0repas. Toutes tes données actuelles seront remplacées.",
+        )
         assertTrue(screen.backups.restored.isEmpty())
     }
 
