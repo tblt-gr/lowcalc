@@ -40,7 +40,8 @@ A list of foods kept elsewhere, in a spreadsheet for instance, is brought into t
 
 - UTF-8, with or without a byte order mark. UTF-16, Windows-1252 and spreadsheet files such as `.xlsx` are not read.
 - The separator is `;` or `,`, as the first line uses it. A line `sep=;` above the column names is allowed.
-- Prefer `;` when the decimals have a comma. With `,` as the separator, such a number must be between quotes, as spreadsheets write it. Without them, its two halves can be read as two columns, which the app does not always see.
+- Prefer `;` when the decimals have a comma. With `,` as the separator, such a number must be between quotes, as spreadsheets write it. Without them, its two halves are read as two columns, which the app does not always see.
+- With `;`, extra separators at the end of a line change nothing. With `,`, a line with more cells than the first one is rejected, even if they are empty: it is how a comma without quotes shows.
 - A cell between quotes may hold separators and line breaks, with `""` for a quote.
 - Lines end with LF, CRLF or CR. A line that is empty, or holds separators only, is ignored.
 - At most 5 MB and 5,000 lines of food.

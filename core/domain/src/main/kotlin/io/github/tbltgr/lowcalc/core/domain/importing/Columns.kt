@@ -24,6 +24,8 @@ private val SCIENTIFIC = Regex("[0-9]+(?:[.,][0-9]+)?[eE]\\+?[0-9]+")
 /** Where each column of the file is. */
 internal class Columns(
     private val positions: Map<Column, Int>,
+    /** The most cells that a line can have. */
+    private val widest: Int,
 ) {
     private val named = positions.values.toSet()
     private val lastNamed = named.max()
@@ -62,9 +64,10 @@ internal class Columns(
         }
     }
 
-    /** One cell for each column, and no value outside of them. */
+    /** One cell for each column, no value outside of them and no more than [widest] cells. */
     private fun holds(record: CsvRecord): Boolean =
         record.width > lastNamed &&
+            record.width <= widest &&
             !record.overflows &&
             record.cells.indices.all { record.cells[it].isEmpty() || it in named }
 

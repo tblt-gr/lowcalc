@@ -29,7 +29,7 @@ internal class MalformedCsv : Exception()
  */
 internal class CsvReader(
     private val text: String,
-    private val separator: Char,
+    val separator: Char,
     private var position: Int,
     private var line: Int,
 ) {

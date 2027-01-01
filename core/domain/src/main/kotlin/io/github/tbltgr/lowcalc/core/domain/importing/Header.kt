@@ -33,7 +33,10 @@ internal sealed interface Header {
     ) : Header
 }
 
-internal fun readHeader(record: CsvRecord): Header {
+internal fun readHeader(
+    record: CsvRecord,
+    separator: Char,
+): Header {
     val columns = record.cells.map { cell -> storedName(cell).lowercase() }
     val known = columns.map { title -> Column.entries.find { it.title == title } }
     // Nothing known: this is no line of column names, rather than one with a wrong one.
@@ -44,11 +47,20 @@ internal fun readHeader(record: CsvRecord): Header {
     val byColumn = positions.toMap()
     return when {
         // A column given twice, or one so far to the right that it was not read.
-        byColumn.size != positions.size || record.overflows -> Header.Refused(CsvResult.Unreadable)
+        byColumn.size != positions.size || record.overflows -> {
+            Header.Refused(CsvResult.Unreadable)
+        }
 
-        Column.NAME !in byColumn || Column.BASE !in byColumn -> Header.Refused(CsvResult.MissingColumns)
+        Column.NAME !in byColumn || Column.BASE !in byColumn -> {
+            Header.Refused(CsvResult.MissingColumns)
+        }
 
-        else -> Header.Read(Columns(byColumn))
+        else -> {
+            // With commas, a decimal written without quotes is two cells. Where the last column is empty, only the
+            // width of the line shows it.
+            val widest = if (separator == ',') record.width else Int.MAX_VALUE
+            Header.Read(Columns(byColumn, widest))
+        }
     }
 }
 

@@ -36,7 +36,7 @@ private fun readLines(reader: CsvReader): CsvResult {
             }
 
             known == null -> {
-                when (val header = readHeader(record)) {
+                when (val header = readHeader(record, reader.separator)) {
                     is Header.Refused -> return header.reason
                     is Header.Read -> columns = header.columns
                 }

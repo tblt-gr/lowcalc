@@ -30,6 +30,17 @@ class FoodCsvLineTest {
         assertEquals(RejectionReason.CellCount, reason("nom,base,sel_g\nPain,100g,1,5\n"))
     }
 
+    // "12,5" without quotes is two cells: the empty one that it pushes past the columns must not hide it.
+    @Test
+    fun withCommasNoLineIsLongerThanTheColumnNames() {
+        val shifted = "nom,base,energie_kcal,proteines_g\nPain,100g,12,5,\n"
+
+        assertEquals(RejectionReason.CellCount, reason(shifted))
+        // A file padded by a spreadsheet has its column names as wide as its other lines.
+        val padded = drafts("nom,base,energie_kcal,,\nPain,100g,250,,\nRiz,100g,350\n")
+        assertEquals(listOf("Pain", "Riz"), padded.map { it.name })
+    }
+
     @Test
     fun anUnknownBaseIsNeverGuessed() {
         val bases = listOf("", "g", "100", "100 g", "100gr", "1 piece", "pièces", "portion", "100g/ml")
