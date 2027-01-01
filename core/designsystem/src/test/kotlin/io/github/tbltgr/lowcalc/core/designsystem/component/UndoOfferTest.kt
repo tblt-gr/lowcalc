@@ -1,9 +1,12 @@
 package io.github.tbltgr.lowcalc.core.designsystem.component
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.AccessibilityManager
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -34,24 +37,32 @@ class UndoOfferTest {
     private var item by mutableStateOf<UndoableItem?>(null)
     private val calls = mutableListOf<String>()
 
-    private fun content(): @Composable () -> Unit =
+    private fun content(accessibility: AccessibilityManager? = null): @Composable () -> Unit =
         {
             LowCalcTheme(darkTheme = false) {
-                UndoOffer(
-                    item = item,
-                    message = item?.let { "${it.name} retirée" },
-                    undoLabel = "Annuler",
-                    onUndo = {
-                        calls += "undo ${it.id}"
-                        item = null
-                    },
-                    onClose = {
-                        calls += "close ${it.id}"
-                        item = null
-                    },
-                )
+                val manager = accessibility ?: LocalAccessibilityManager.current
+                CompositionLocalProvider(LocalAccessibilityManager provides manager) {
+                    Offer()
+                }
             }
         }
+
+    @Composable
+    private fun Offer() {
+        UndoOffer(
+            item = item,
+            message = item?.let { "${it.name} retirée" },
+            undoLabel = "Annuler",
+            onUndo = {
+                calls += "undo ${it.id}"
+                item = null
+            },
+            onClose = {
+                calls += "close ${it.id}"
+                item = null
+            },
+        )
+    }
 
     private fun offer() {
         compose.runOnIdle { item = UndoableItem(1, "Pomme") }
@@ -106,4 +117,40 @@ class UndoOfferTest {
         compose.onNodeWithText(MESSAGE).assertDoesNotExist()
         assertEquals(listOf("close 1"), calls)
     }
+
+    @Test
+    fun theLimitFollowsALongerAccessibilityTimeout() {
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent(content(timeout(30_000)))
+        offer()
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(25))
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        compose.onNodeWithText(MESSAGE).assertIsDisplayed()
+        assertEquals(emptyList<String>(), calls)
+    }
+
+    @Test
+    fun pastALongerAccessibilityTimeoutTheMessageIsNotShownAgain() {
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent(content(timeout(30_000)))
+        offer()
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(31))
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        compose.onNodeWithText(MESSAGE).assertDoesNotExist()
+        assertEquals(listOf("close 1"), calls)
+    }
+
+    private fun timeout(millis: Long) =
+        object : AccessibilityManager {
+            override fun calculateRecommendedTimeoutMillis(
+                originalTimeoutMillis: Long,
+                containsIcons: Boolean,
+                containsText: Boolean,
+                containsControls: Boolean,
+            ): Long = maxOf(originalTimeoutMillis, millis)
+        }
 }
