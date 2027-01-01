@@ -2,14 +2,10 @@ package io.github.tbltgr.lowcalc.core.designsystem.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
@@ -17,10 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 
 /**
@@ -74,8 +68,8 @@ fun ConfirmSheet(
                 // A button whose label would wrap takes the whole width instead.
                 wholeLabels = true,
             ) {
-                SheetButton(dismissLabel, onDismiss, fill = colors.track, content = colors.textPrimary)
-                SheetButton(
+                ActionButton(dismissLabel, onDismiss, fill = colors.track, content = colors.textPrimary)
+                ActionButton(
                     label = confirmLabel,
                     onClick = onConfirm,
                     fill = if (destructive) colors.destructive else colors.accent,
@@ -83,25 +77,5 @@ fun ConfirmSheet(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun SheetButton(
-    label: String,
-    onClick: () -> Unit,
-    fill: Color,
-    content: Color,
-    modifier: Modifier = Modifier,
-) {
-    Button(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = LowCalcTheme.sizes.touchTarget),
-        shape = LowCalcTheme.shapes.control,
-        // Less than the default of Material, so that more labels fit side by side.
-        contentPadding = PaddingValues(horizontal = LowCalcTheme.spacing.sm, vertical = LowCalcTheme.spacing.xs),
-        colors = ButtonDefaults.buttonColors(containerColor = fill, contentColor = content),
-    ) {
-        Text(text = label, textAlign = TextAlign.Center, style = LowCalcTheme.typography.body)
     }
 }

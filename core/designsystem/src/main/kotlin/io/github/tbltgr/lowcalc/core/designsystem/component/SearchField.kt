@@ -2,7 +2,6 @@ package io.github.tbltgr.lowcalc.core.designsystem.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,9 +24,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import io.github.tbltgr.lowcalc.core.designsystem.R
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
@@ -89,8 +85,8 @@ fun SearchField(
                     textField()
                 }
                 if (input.field.text.isNotEmpty()) {
-                    ClearButton(
-                        label = clearLabel,
+                    CrossButton(
+                        contentDescription = clearLabel,
                         onClick = {
                             input.field.clearText()
                             input.report("", report)
@@ -100,28 +96,4 @@ fun SearchField(
             }
         },
     )
-}
-
-@Composable
-private fun ClearButton(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier =
-            modifier
-                .size(LowCalcTheme.sizes.touchTarget)
-                .clip(LowCalcTheme.shapes.control)
-                .clickable(role = Role.Button, onClick = onClick)
-                .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_x),
-            contentDescription = null,
-            modifier = Modifier.size(LowCalcTheme.sizes.icon),
-            tint = LowCalcTheme.colors.textSecondary,
-        )
-    }
 }

@@ -40,7 +40,7 @@ class FieldScreenshotTest {
         fontScale: Float = 1f,
     ) {
         // All of it in one image.
-        RuntimeEnvironment.setQualifiers(if (fontScale > 1f) "+h1300dp" else "+h800dp")
+        RuntimeEnvironment.setQualifiers(if (fontScale > 1f) "+h1800dp" else "+h1100dp")
         captureScreenshot(name, fontScale) {
             LowCalcTheme(dark) { Board() }
         }
@@ -75,6 +75,12 @@ class FieldScreenshotTest {
                 onSelect = {},
                 error = "Indique le sucre total pour choisir « Tout ».",
             )
+            SaidText("Un repas utilise cet aliment.")
+            FormButton("Enregistrer", {}, kind = FormButtonKind.MAIN)
+            FormButton("Créer une copie", {})
+            FormButton("Archiver", {}, kind = FormButtonKind.DESTRUCTIVE)
+            FormButton("Enregistrer", {}, kind = FormButtonKind.MAIN, enabled = false)
+            CrossButton("Fermer", {})
         }
     }
 }
