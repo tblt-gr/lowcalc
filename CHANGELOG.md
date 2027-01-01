@@ -10,6 +10,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The Repas tab lists the saved meals with their energy, protein, carbs and fat, and searches them by name. A swipe to the left archives a meal after a confirmation, with 5 seconds to undo.
 - Food form: add a food with the plus button, or edit one with a tap or a swipe right. It keeps what you type, asks before dropping your changes, says what is missing or impossible, warns when the energy does not match the macros, and archives the food, with the same undo.
 - A food used by a saved meal keeps its base (100 g, 100 ml or 1 piece); a copy of it can take another.
+- Réglages saves all your data to a file, which is not encrypted, and restores such a file after a confirmation that shows its date and what it holds.
+- Réglages, Archives: the archived foods and meals, each one restored with one tap.
+- Réglages credits Open Food Facts, where the scanned products come from.
 
 ### Changed
 
