@@ -74,8 +74,8 @@ internal class MealsScreenTest : MealsRouteTest() {
             SemanticsMatcher.expectValue(
                 SemanticsProperties.ContentDescription,
                 listOf(
-                    "Porridge, 1\u202F362\u00A0kcal, 10\u00A0g de protéines, glucides inconnus, " +
-                        "5\u00A0g de lipides",
+                    "Porridge, 1\u202F362 kilocalories, 10 grammes de protéines, glucides inconnus, " +
+                        "5 grammes de lipides",
                 ),
             ),
         )
@@ -83,6 +83,18 @@ internal class MealsScreenTest : MealsRouteTest() {
         listOf("1\u202F362\u00A0kcal", "10\u00A0g", "–\u00A0g", "5\u00A0g").forEach {
             compose.onNodeWithText(it, useUnmergedTree = true).assertIsDisplayed()
         }
+    }
+
+    // In French, zero and one are singular.
+    @Test
+    fun aTotalOfZeroOrOneIsReadInTheSingular() {
+        val one = ingredient(energy = 1.0, protein = 0.0, carbs = 1.2, fat = 2.0)
+        show(FakeSavedMealRepository(meal(1, "Porridge", one)))
+
+        compose
+            .onNodeWithContentDescription(
+                "Porridge, 1 kilocalorie, 0 gramme de protéines, 1 gramme de glucides, 2 grammes de lipides",
+            ).assertIsDisplayed()
     }
 
     @Test

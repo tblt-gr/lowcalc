@@ -20,9 +20,22 @@
 
     <!-- A row as TalkBack reads it: name, energy, protein, carbs, fat. -->
     <string name="meals_row_description">%1$s, %2$s, %3$s, %4$s, %5$s</string>
-    <string name="meals_protein">%1$s\u00A0g de protéines</string>
-    <string name="meals_carbs">%1$s\u00A0g de glucides</string>
-    <string name="meals_fat">%1$s\u00A0g de lipides</string>
+    <plurals name="meals_energy_spoken">
+        <item quantity="one">%1$s kilocalorie</item>
+        <item quantity="other">%1$s kilocalories</item>
+    </plurals>
+    <plurals name="meals_protein">
+        <item quantity="one">%1$s gramme de protéines</item>
+        <item quantity="other">%1$s grammes de protéines</item>
+    </plurals>
+    <plurals name="meals_carbs">
+        <item quantity="one">%1$s gramme de glucides</item>
+        <item quantity="other">%1$s grammes de glucides</item>
+    </plurals>
+    <plurals name="meals_fat">
+        <item quantity="one">%1$s gramme de lipides</item>
+        <item quantity="other">%1$s grammes de lipides</item>
+    </plurals>
     <string name="meals_energy_unknown">énergie inconnue</string>
     <string name="meals_protein_unknown">protéines inconnues</string>
     <string name="meals_carbs_unknown">glucides inconnus</string>

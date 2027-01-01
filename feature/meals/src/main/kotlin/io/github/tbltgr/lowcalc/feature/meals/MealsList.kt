@@ -27,7 +27,11 @@ internal fun MealsList(
             listState.requestScrollToItem(0)
         }
     }
-    SurfaceCard(modifier.padding(horizontal = LowCalcTheme.spacing.md).padding(bottom = LowCalcTheme.spacing.md)) {
+    SurfaceCard(
+        modifier
+            .padding(horizontal = LowCalcTheme.spacing.md)
+            .padding(top = LowCalcTheme.spacing.sm, bottom = LowCalcTheme.spacing.md),
+    ) {
         LazyColumn(state = listState) {
             itemsIndexed(list.rows, key = { _, meal -> meal.id }) { index, meal ->
                 if (index > 0) {

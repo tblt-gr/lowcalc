@@ -53,19 +53,11 @@ internal fun MealsScreen(
                 onQueryChange = onSearch,
                 placeholder = stringResource(R.string.meals_search),
                 clearLabel = stringResource(R.string.meals_search_clear),
-                modifier =
-                    Modifier
-                        .padding(horizontal = LowCalcTheme.spacing.md)
-                        .padding(top = LowCalcTheme.spacing.xxs, bottom = LowCalcTheme.spacing.sm),
+                modifier = Modifier.padding(horizontal = LowCalcTheme.spacing.md),
             )
             if (state.failures > 0) {
                 // A screen reader announces the message when it appears: each failure makes a new one.
-                key(state.failures) {
-                    Notice(
-                        stringResource(R.string.meals_operation_failed),
-                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    )
-                }
+                key(state.failures) { OperationFailed() }
             }
             MealsContent(state.list, onArchive = { askedId = it.id })
         }
@@ -151,7 +143,23 @@ private fun MealsContent(
     }
 }
 
-/** A single sentence in place of the list, or above it. */
+@Composable
+private fun OperationFailed(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.meals_operation_failed),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = LowCalcTheme.spacing.md)
+                .padding(top = LowCalcTheme.spacing.xs)
+                .semantics { liveRegion = LiveRegionMode.Polite },
+        color = LowCalcTheme.colors.textPrimary,
+        textAlign = TextAlign.Center,
+        style = LowCalcTheme.typography.caption,
+    )
+}
+
+/** A single sentence where the list would be. */
 @Composable
 private fun Notice(
     text: String,
@@ -162,9 +170,9 @@ private fun Notice(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = LowCalcTheme.spacing.md, vertical = LowCalcTheme.spacing.sm),
+                .padding(horizontal = LowCalcTheme.spacing.md, vertical = LowCalcTheme.spacing.xl),
         color = LowCalcTheme.colors.textPrimary,
         textAlign = TextAlign.Center,
-        style = LowCalcTheme.typography.bodyRegular,
+        style = LowCalcTheme.typography.body,
     )
 }

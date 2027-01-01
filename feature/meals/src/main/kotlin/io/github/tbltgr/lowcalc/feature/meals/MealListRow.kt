@@ -1,6 +1,8 @@
 package io.github.tbltgr.lowcalc.feature.meals
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.PluralsRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -14,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -53,7 +56,7 @@ internal fun MealListRow(
         ) {
             Text(text = meal.name, color = LowCalcTheme.colors.textPrimary, style = LowCalcTheme.typography.body)
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.md),
+                horizontalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.sm),
                 verticalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.xxs),
             ) {
                 Figure(stringResource(R.string.meals_energy, formatFigure(meal.energy)))
@@ -98,15 +101,19 @@ private fun MealRow.sentence(): String =
     stringResource(
         R.string.meals_row_description,
         name,
-        read(energy, R.string.meals_energy, R.string.meals_energy_unknown),
-        read(protein, R.string.meals_protein, R.string.meals_protein_unknown),
-        read(carbs, R.string.meals_carbs, R.string.meals_carbs_unknown),
-        read(fat, R.string.meals_fat, R.string.meals_fat_unknown),
+        read(energy, R.plurals.meals_energy_spoken, R.string.meals_energy_unknown),
+        read(protein, R.plurals.meals_protein, R.string.meals_protein_unknown),
+        read(carbs, R.plurals.meals_carbs, R.string.meals_carbs_unknown),
+        read(fat, R.plurals.meals_fat, R.string.meals_fat_unknown),
     )
 
 @Composable
 private fun read(
     value: Double?,
-    known: Int,
-    unknown: Int,
-): String = if (value == null) stringResource(unknown) else stringResource(known, formatFigure(value))
+    @PluralsRes known: Int,
+    @StringRes unknown: Int,
+): String {
+    if (value == null) return stringResource(unknown)
+    // Already a whole number: the count only picks the singular or the plural.
+    return pluralStringResource(known, value.toInt(), formatFigure(value))
+}
