@@ -4,25 +4,16 @@ import io.github.tbltgr.lowcalc.core.data.db.FoodEntity
 import io.github.tbltgr.lowcalc.core.data.db.ProfileEntity
 import io.github.tbltgr.lowcalc.core.data.db.SavedMealEntity
 import io.github.tbltgr.lowcalc.core.data.db.SavedMealItemEntity
+import io.github.tbltgr.lowcalc.core.data.toBody
 import io.github.tbltgr.lowcalc.core.data.toFood
-import io.github.tbltgr.lowcalc.core.domain.goal.BodyProfile
 import io.github.tbltgr.lowcalc.core.domain.settings.ThemeMode
 import java.time.Instant
 
 /** The profile as the app reads it: a value that it would not show is not written, as no file may hold it. */
 internal fun profileRecord(row: ProfileEntity?): ProfileRecord {
-    val body = row?.body()
+    val body = row?.toBody()
     val theme = ThemeMode.entries.find { it.name == row?.themeMode } ?: ThemeMode.SYSTEM
     return ProfileRecord(body?.weightKg, body?.bodyFat, body?.targetBodyFat, body?.activity, theme.name)
-}
-
-private fun ProfileEntity.body(): BodyProfile? {
-    if (weightKg == null || bodyFat == null || targetBodyFat == null || activity == null) return null
-    return try {
-        BodyProfile(weightKg, bodyFat, targetBodyFat, activity)
-    } catch (_: IllegalArgumentException) {
-        null
-    }
 }
 
 internal fun FoodEntity.toRecord(): FoodRecord =

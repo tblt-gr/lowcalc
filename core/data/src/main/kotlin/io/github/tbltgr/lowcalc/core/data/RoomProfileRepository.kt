@@ -28,7 +28,7 @@ internal class RoomProfileRepository(
 }
 
 /** Null for a row that is incomplete or outside the domain bounds: it must not stop the app from starting. */
-private fun ProfileEntity.toBody(): BodyProfile? {
+internal fun ProfileEntity.toBody(): BodyProfile? {
     if (weightKg == null || bodyFat == null || targetBodyFat == null || activity == null) return null
     return try {
         BodyProfile(weightKg, bodyFat, targetBodyFat, activity)
