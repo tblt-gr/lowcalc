@@ -2,6 +2,7 @@ package io.github.tbltgr.lowcalc.feature.settings
 
 import android.net.Uri
 import android.util.Log
+import io.github.tbltgr.lowcalc.core.designsystem.component.dropPendingUndos
 import io.github.tbltgr.lowcalc.core.domain.backup.BackupCheck
 import io.github.tbltgr.lowcalc.core.domain.backup.BackupRepository
 import kotlinx.coroutines.CancellationException
@@ -49,8 +50,13 @@ class DataOperations(
     fun restore() {
         val confirmed = current.value.step as? DataStep.Confirming ?: return
         step(DataStep.Restoring)
+        // The lists offer to undo what they did to an id, which may be another's after this. Dropped
+        // before, so that no message is tapped while the data is replaced, and after, for those made
+        // meanwhile.
+        dropPendingUndos()
         scope.launch {
             val restored = attempt("The data cannot be restored") { backups.restore(confirmed.backup) }
+            if (restored != null) dropPendingUndos()
             end(if (restored != null) DataOutcome.RESTORED else DataOutcome.RESTORE_FAILED)
         }
     }
