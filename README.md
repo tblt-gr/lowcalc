@@ -57,6 +57,7 @@ The interface is in French. LowCalc does not give medical advice.
 
 - **On the device**: your data stays on the phone.
 - **One network request**: the lookup of a product on [Open Food Facts](https://world.openfoodfacts.org) after a barcode scan. No personal data is sent.
+- **Camera**: only to read a barcode, on the scan screen. The images stay on the phone, and none is kept.
 - **No account**: no server, synchronisation or advertising.
 - **Backup file**: it is not encrypted, so keep it somewhere safe.
 

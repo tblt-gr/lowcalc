@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Aliments tab: the list of your foods with their values, a search that ignores accents and case, and archiving by swiping a food left, with a few seconds to undo.
 - The Repas tab lists the saved meals with their energy, protein, carbs and fat, and searches them by name. A swipe to the left archives a meal after a confirmation, with 5 seconds to undo.
 - Food form: add a food with the plus button, or edit one with a tap or a swipe right. It keeps what you type, asks before dropping your changes, says what is missing or impossible, warns when the energy does not match the macros, and archives the food, with the same undo.
+- Scan a barcode from the new food form: a food you already have opens; another is filled from Open Food Facts, for you to check before saving. Without an answer you type the values, and the barcode stays. The label a shop prints for what it weighs is not kept. On the form of a stored food, the scan gives it its barcode.
 - A food used by a saved meal keeps its base (100 g, 100 ml or 1 piece); a copy of it can take another.
 - Réglages saves all your data to a file, which is not encrypted, and restores such a file after a confirmation that shows its date and what it holds.
 - Réglages, Archives: the archived foods and meals, each one restored with one tap.

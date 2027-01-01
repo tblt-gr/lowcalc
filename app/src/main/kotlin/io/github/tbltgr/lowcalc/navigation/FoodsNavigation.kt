@@ -11,10 +11,20 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import io.github.tbltgr.lowcalc.feature.foods.ArchivedFood
+import io.github.tbltgr.lowcalc.feature.foods.BarcodeScanner
+import io.github.tbltgr.lowcalc.feature.foods.CameraBarcodeScanner
 import io.github.tbltgr.lowcalc.feature.foods.FoodFormRoute
 import io.github.tbltgr.lowcalc.feature.foods.FoodsRoute
 
 private const val NEW_FOOD = "foods/new"
+
+/**
+ * The whole scan, for a screen that needs a food. When it ends on one, it leaves its id on the entry it was
+ * opened from, under [SCANNED_FOOD_ID_KEY], and closes. Given up, it closes and leaves nothing.
+ */
+internal const val SCAN_FOOD_ROUTE = "foods/scan"
+
+internal const val SCANNED_FOOD_ID_KEY = "scannedFoodId"
 
 // What a form leaves on the entry of the tabs when it archives its food.
 private const val ARCHIVED_ID = "foods.archivedId"
@@ -36,15 +46,25 @@ internal fun FoodsTab(navController: NavHostController) {
 }
 
 /** The sub-screens of Aliments, whose routes start with `foods/`. */
-internal fun NavGraphBuilder.foodsGraph(navController: NavHostController) {
+internal fun NavGraphBuilder.foodsGraph(
+    navController: NavHostController,
+    scanner: BarcodeScanner = CameraBarcodeScanner,
+) {
     val barcode =
         navArgument("barcode") {
             type = NavType.StringType
             nullable = true
         }
-    screen(navController, "$NEW_FOOD?barcode={barcode}", listOf(barcode)) { FoodForm(navController, it) }
+    // What tells the form that it is that of the scan, and starts with the camera.
+    val scan =
+        navArgument("scan") {
+            type = NavType.BoolType
+            defaultValue = true
+        }
+    screen(navController, "$NEW_FOOD?barcode={barcode}", listOf(barcode)) { FoodForm(navController, it, scanner) }
+    screen(navController, SCAN_FOOD_ROUTE, listOf(scan)) { FoodForm(navController, it, scanner) }
     screen(navController, "foods/{id}", listOf(navArgument("id") { type = NavType.LongType })) {
-        FoodForm(navController, it)
+        FoodForm(navController, it, scanner)
     }
 }
 
@@ -52,16 +72,27 @@ internal fun NavGraphBuilder.foodsGraph(navController: NavHostController) {
 private fun FoodForm(
     navController: NavHostController,
     entry: NavBackStackEntry,
+    scanner: BarcodeScanner,
 ) {
     FoodFormRoute(
         onClose = { navController.close(entry) },
         onOpen = { navController.open("foods/$it") },
         onArchive = { food ->
-            // For the list to offer, once it shows: a form under this one stays, with what was typed in it.
-            val tabs = navController.getBackStackEntry(TABS).savedStateHandle
-            tabs[ARCHIVED_NAME] = food.name
-            tabs[ARCHIVED_ID] = food.id
+            // For the list to offer, if it is what shows next. Under another form it would be offered long
+            // after, or for a food restored from that form.
+            val below = navController.previousBackStackEntry
+            if (below?.destination?.route == TABS) {
+                below.savedStateHandle[ARCHIVED_NAME] = food.name
+                below.savedStateHandle[ARCHIVED_ID] = food.id
+            }
             navController.close(entry)
         },
+        onFood = { id ->
+            if (navController.currentBackStackEntry?.id == entry.id) {
+                navController.previousBackStackEntry?.savedStateHandle?.set(SCANNED_FOOD_ID_KEY, id)
+                navController.popBackStack()
+            }
+        },
+        scanner = scanner,
     )
 }
