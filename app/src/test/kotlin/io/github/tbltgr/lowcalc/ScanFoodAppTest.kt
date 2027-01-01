@@ -2,15 +2,11 @@ package io.github.tbltgr.lowcalc
 
 import android.content.pm.PackageManager
 import androidx.activity.compose.setContent
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import androidx.test.core.app.ApplicationProvider
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
-import io.github.tbltgr.lowcalc.feature.foods.BarcodeScanner
 import io.github.tbltgr.lowcalc.feature.foods.ScanResult
 import io.github.tbltgr.lowcalc.navigation.AppNavHost
 import io.github.tbltgr.lowcalc.navigation.TABS
@@ -42,17 +38,6 @@ private const val ARCHIVED_MESSAGE = "«\u00A0Pain\u00A0» archivé"
 
 private val Complete = listOf(265.0, 9.0, 49.0, 3.2, null, null, null, null)
 private val Incomplete = listOf(265.0, null, 49.0, 3.2, null, null, null, null)
-
-/** A camera that reads what a test says. */
-private class FakeCamera : BarcodeScanner {
-    var answer: (ScanResult) -> Unit = { error("The camera is not open") }
-
-    @Composable
-    override fun Scan(onResult: (ScanResult) -> Unit) {
-        SideEffect { answer = onResult }
-        Text("Fausse caméra")
-    }
-}
 
 /**
  * The scan in the real app. Only codes of stored foods and shop labels are read here: any other would be
@@ -222,6 +207,43 @@ class ScanFoodAppTest {
         app.tap("Aliments")
 
         assertFalse(app.says(ARCHIVED_MESSAGE))
+    }
+
+    // The id is the answer of the whole scan: any other form only closes.
+    @Test
+    fun aNewFoodSavedFromTheTabsLeavesNoScannedId() {
+        app.launch()
+        withTheFakeCamera()
+        open("foods/new")
+        app.type("Nom de l’aliment", "Riz")
+        app.type("Énergie", "362")
+        app.type("Protéines", "13")
+        app.type("Glucides", "60")
+        app.type("Lipides", "7")
+
+        app.tap("Enregistrer")
+
+        await("back on the tabs") { onTabs() }
+        assertNull(scanned())
+        open(ROUTE)
+        answer(ScanResult.Cancelled)
+        await("back on the tabs") { onTabs() }
+        assertNull(scanned())
+    }
+
+    @Test
+    fun aStoredFoodSavedAboveAnotherFormLeavesNoScannedId() {
+        app.launch()
+        insertFood(1, "Pain", Complete)
+        insertFood(2, "Riz", Complete)
+        withTheFakeCamera()
+        open("foods/2")
+        open("foods/1")
+
+        app.tap("Enregistrer")
+
+        await("back on the form below") { app.says(EDIT) && app.typed("Nom de l’aliment") == "Riz" }
+        assertNull(scanned())
     }
 
     // The camera of the app, its permission never answered: no image is read under the tests.

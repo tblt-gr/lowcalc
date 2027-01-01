@@ -88,10 +88,12 @@ private fun FoodForm(
             navController.close(entry)
         },
         onFood = { id ->
-            if (navController.currentBackStackEntry?.id == entry.id) {
+            // The answer of the whole scan: any other form only closes.
+            val scan = entry.destination.route == SCAN_FOOD_ROUTE
+            if (scan && navController.currentBackStackEntry?.id == entry.id) {
                 navController.previousBackStackEntry?.savedStateHandle?.set(SCANNED_FOOD_ID_KEY, id)
-                navController.popBackStack()
             }
+            navController.close(entry)
         },
         scanner = scanner,
     )
