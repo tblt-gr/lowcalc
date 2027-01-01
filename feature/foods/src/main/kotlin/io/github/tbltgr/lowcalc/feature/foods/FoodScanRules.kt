@@ -24,6 +24,22 @@ internal fun FoodFormState.lookedUp(
 internal fun FoodFormState.attached(code: String): FoodFormState =
     copy(barcode = code, barcodeTaken = barcodeTaken.takeIf { code == barcode })
 
+/**
+ * The label a shop prints for what it weighs is the number of no food. A new form keeps nothing of the code
+ * scanned before it, neither that code nor what its product put. A stored food keeps its barcode.
+ */
+internal fun FoodFormState.labelled(label: String): FoodFormState {
+    val kept =
+        if (id != null) {
+            this
+        } else {
+            emptied(
+                label,
+            ).copy(barcode = openedBarcode, barcodeTaken = barcodeTaken.takeIf { barcode == openedBarcode })
+        }
+    return kept.said(ScanMessage.SHOP_LABEL)
+}
+
 /** [code] kept and nothing typed changed, with the reason. */
 private fun FoodFormState.unfilled(
     code: String,

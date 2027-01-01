@@ -103,7 +103,7 @@ internal class FoodScan(
     private fun read(code: String) {
         when {
             isShopLabel(code) -> {
-                change { said(ScanMessage.SHOP_LABEL) }
+                change { labelled(code) }
             }
 
             form().id != null -> {

@@ -11,6 +11,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 private const val OTHER = "4000000000006"
+private const val LABEL = "2000000000008"
 
 private val Failures =
     listOf(
@@ -143,15 +144,57 @@ class FoodScanTwiceTest : FoodScanSupport() {
         assertEquals(FoodOrigin.OFF, viewModel.form.origin)
     }
 
+    // The label is not that of the product scanned before it, which the user is no longer on.
     @Test
-    fun aShopLabelLeavesTheFirstProductAndItsCode() {
+    fun aShopLabelTakesBackTheFirstProductAndItsCode() {
         val viewModel = scannedOnce()
-        val before = viewModel.form.input
 
-        viewModel.read("2000000000008")
+        viewModel.read(LABEL)
 
-        assertEquals(before, viewModel.form.input)
-        assertEquals(SCANNED, viewModel.form.barcode)
+        assertEquals(FoodInput(), viewModel.form.input)
+        assertNull(viewModel.form.barcode)
+        assertEquals(FoodOrigin.MANUAL, viewModel.form.origin)
+        assertEquals(ScanMessage.SHOP_LABEL, viewModel.form.scanMessage)
+    }
+
+    @Test
+    fun aFoodTypedAfterALabelKeepsNothingOfTheProductBefore() {
+        val repository = FakeFormRepository()
+        catalog.answer = found()
+        val viewModel = newScanForm(repository)
+        viewModel.read()
+        viewModel.read(LABEL)
+
+        viewModel.typeRequired(name = "Comté")
+        viewModel.save()
+
+        val stored = repository.rows.getValue(1)
+        assertEquals("Comté", stored.name)
+        assertNull(stored.barcode)
+        assertNull(stored.nutrients[Nutrient.SUGAR])
+        assertEquals(FoodOrigin.MANUAL, stored.origin)
+    }
+
+    @Test
+    fun aShopLabelTakesBackACodeThatWasNotFound() {
+        val viewModel = newScanForm(FakeFormRepository())
+        viewModel.name("Comté")
+        viewModel.read()
+
+        viewModel.read(LABEL)
+
+        assertNull(viewModel.form.barcode)
+        assertEquals("Comté", viewModel.form.input.name)
+    }
+
+    // Not a code that was scanned.
+    @Test
+    fun aShopLabelKeepsTheCodeTheFormOpenedWith() {
+        val viewModel = newScanForm(FakeFormRepository(), SavedStateHandle(mapOf("barcode" to OTHER)))
+
+        viewModel.read(LABEL)
+
+        assertEquals(OTHER, viewModel.form.barcode)
     }
 
     @Test

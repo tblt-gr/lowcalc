@@ -106,4 +106,16 @@ class FoodScanRestorationTest : FoodScanSupport() {
 
         assertEquals(FormDone.Left, back.form.done)
     }
+
+    @Test
+    fun aFirstLookupCancelledAfterTheDeathOfTheProcessLeaves() {
+        catalog.gate = CompletableDeferred()
+        val handle = SavedStateHandle(mapOf("scan" to true))
+        scanFlow(FakeFormRepository(), handle).scan.scanned(ScanResult.Code(SCANNED))
+        val back = scanFlow(FakeFormRepository(), handle.copied())
+
+        back.scan.cancel()
+
+        assertEquals(FormDone.Left, back.form.done)
+    }
 }
