@@ -168,6 +168,18 @@ class CameraScanTest {
         assertEquals(2, asked.size)
     }
 
+    // "Only this time": Android takes the permission back in the background and ends the process.
+    @Test
+    fun aPermissionTakenBackIsAskedAgain() {
+        show()
+        answer(granted = true)
+
+        restoration.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+
+        assertEquals(2, asked.size)
+    }
+
     @Test
     fun aPhoneWithoutACameraIsNotAskedAnything() {
         camera(false)

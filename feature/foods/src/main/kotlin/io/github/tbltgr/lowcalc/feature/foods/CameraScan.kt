@@ -52,10 +52,12 @@ internal fun CameraScan(
                 PackageManager.PERMISSION_GRANTED,
         )
     }
-    // Kept through a rotation, while the system asks.
+    // Kept through a rotation, while the system asks, and no longer.
     var asked by rememberSaveable { mutableStateOf(false) }
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { given ->
+            // Answered: taken back later, as a permission given for one time is, it is asked again.
+            asked = false
             if (given) granted = true else answer(ScanResult.Refused)
         }
     LaunchedEffect(Unit) {

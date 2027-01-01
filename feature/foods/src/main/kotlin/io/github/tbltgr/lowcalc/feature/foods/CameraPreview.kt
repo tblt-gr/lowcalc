@@ -3,11 +3,14 @@ package io.github.tbltgr.lowcalc.feature.foods
 import android.content.Context
 import android.util.Log
 import android.util.Size
+import android.view.View
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.CameraState
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
+import androidx.camera.core.UseCase
+import androidx.camera.core.UseCaseGroup
 import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
@@ -23,13 +26,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.core.view.doOnLayout
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.suspendCancellableCoroutine
 import zxingcpp.BarcodeReader
 import java.util.concurrent.Executors
+import kotlin.coroutines.resume
 
 private const val TAG = "CameraPreview"
 
@@ -82,15 +94,16 @@ private suspend fun readCodes(
         preview.setSurfaceProvider(view.surfaceProvider)
         val analysis = imageAnalysis()
         analysis.setAnalyzer(frames, analyzer)
-        val camera = provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
-        val state = camera.cameraInfo.cameraState
-        // CameraX tries again by itself after the other errors.
-        val errors = Observer<CameraState> { if (it.error?.type == CameraState.ErrorType.CRITICAL) onFailure() }
-        state.observe(owner, errors)
+        // The view port is that of the view once it has its size.
+        view.awaitLayout()
+        val useCases = visibleUseCases(view, preview, analysis)
+        val camera = provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, useCases)
         try {
+            val shown = owner.lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) }
+            awaitUnusable(camera.cameraInfo.cameraState.statuses(owner), shown)
+            onFailure()
             awaitCancellation()
         } finally {
-            state.removeObserver(errors)
             analysis.clearAnalyzer()
             provider.unbind(preview, analysis)
         }
@@ -103,6 +116,40 @@ private suspend fun readCodes(
     } finally {
         frames.shutdown()
     }
+}
+
+private suspend fun View.awaitLayout() = suspendCancellableCoroutine { waiting -> doOnLayout { waiting.resume(Unit) } }
+
+private fun LiveData<CameraState>.statuses(owner: LifecycleOwner): Flow<CameraStatus> =
+    callbackFlow {
+        val observer =
+            Observer<CameraState> {
+                trySend(
+                    CameraStatus(
+                        open = it.type == CameraState.Type.OPEN,
+                        pendingOpen = it.type == CameraState.Type.PENDING_OPEN,
+                        failed = it.error != null,
+                        critical = it.error?.type == CameraState.ErrorType.CRITICAL,
+                    ),
+                )
+            }
+        observe(owner, observer)
+        awaitClose { removeObserver(observer) }
+    }
+
+/**
+ * [useCases] limited to what [view] shows, so that no code is read from outside the screen. Each frame then
+ * has that part as its crop rectangle, which is all zxing-cpp reads.
+ */
+internal fun visibleUseCases(
+    view: PreviewView,
+    vararg useCases: UseCase,
+): UseCaseGroup {
+    val group = UseCaseGroup.Builder()
+    // None for a view without a size, which shows nothing.
+    view.viewPort?.let(group::setViewPort)
+    useCases.forEach(group::addUseCase)
+    return group.build()
 }
 
 private fun imageAnalysis(): ImageAnalysis {
