@@ -1,0 +1,118 @@
+{
+  "format": "lowcalc-backup",
+  "version": 1,
+  "appVersion": "0.2.0",
+  "createdAt": "2027-01-06T09:00:00Z",
+  "profile": { "weightKg": 250.0, "bodyFat": 0.05, "targetBodyFat": 0.4, "activity": 1.15, "themeMode": "SYSTEM" },
+  "foods": [
+    {
+      "id": 1, "name": "Tout au maximum", "base": "G100", "barcode": "00000001",
+      "nutrients": { "energy": 900.0, "protein": 100.0, "carbs": 100.0, "fat": 100.0, "fiber": 100.0, "salt": 100.0, "sugar": 100.0, "freeSugar": 100.0 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 2, "name": "Arrondi au-dessus du maximum", "base": "ML100", "barcode": "123456789",
+      "nutrients": { "energy": 900.0000000009, "protein": 100.0000000009, "carbs": 100.0000000009, "fat": 100.0000000009, "fiber": 100.0000000009, "salt": 100.0000000009, "sugar": 5.0, "freeSugar": 5.0000000009 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 3, "name": "Une pièce au maximum", "base": "PIECE", "barcode": "1234567890",
+      "nutrients": { "energy": 100000.0, "protein": 100000.0, "carbs": 100000.0, "fat": 100000.0, "fiber": 100000.0, "salt": 100000.0, "sugar": 100000.0, "freeSugar": 100000.0 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 4, "name": "Une pièce arrondie au-dessus", "base": "PIECE", "barcode": "12345678901",
+      "nutrients": { "energy": 100000.0000000009, "protein": 100000.0000000009, "carbs": 100000.0000000009, "fat": 100000.0000000009, "fiber": 100000.0000000009, "salt": 100000.0000000009, "sugar": 100000.0000000009, "freeSugar": 100000.0000000009 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 5, "name": "Seulement les quatre valeurs", "base": "G100", "barcode": "123456789013",
+      "nutrients": { "energy": 0.0, "protein": 0.0, "carbs": 0.0, "fat": 0.0 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 6, "name": "Incomplet saisi à la main", "base": "ML100", "barcode": "1234567890123",
+      "nutrients": { "energy": 42.0 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 7, "name": "Incomplet importé", "base": "PIECE", "barcode": "99999999999999",
+      "nutrients": {},
+      "origin": "IMPORT",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 8, "name": "Incomplet scanné", "base": "G100", "barcode": null,
+      "nutrients": { "salt": 0.0 },
+      "origin": "OFF",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": "2027-01-01T08:00:00Z"
+    },
+    {
+      "id": 9, "name": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé🍎", "base": "G100", "barcode": null,
+      "nutrients": { "energy": 900.0, "protein": 1.0, "carbs": 1.0, "fat": 1.0 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 10, "name": "Ligne 1\nLigne 2\r\n\tfin\u00A0: \u2009\u3000\u0085\u200Bici\u0000", "base": "G100", "barcode": null,
+      "nutrients": { "energy": 1.0, "protein": 100.0, "carbs": 100.0, "fat": 100.0 },
+      "origin": "IMPORT",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 11, "name": "Pain", "base": "G100", "barcode": null,
+      "nutrients": { "energy": 250.0, "protein": 8.0, "carbs": 50.0, "fat": 1.0 },
+      "origin": "OFF",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null
+    },
+    {
+      "id": 12, "name": "Pain", "base": "G100", "barcode": null,
+      "nutrients": { "energy": 250.0, "protein": 8.0, "carbs": 50.0, "fat": 1.0 },
+      "origin": "MANUAL",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": "2027-01-03T08:00:00Z"
+    },
+    {
+      "id": 9007199254740991, "name": "Dernier", "base": "PIECE", "barcode": null,
+      "nutrients": { "energy": 1.0, "protein": 1.0, "carbs": 1.0, "fat": 1.0 },
+      "origin": "MANUAL",
+      "createdAt": "+10000-01-01T00:00:00Z", "updatedAt": "-0001-12-31T23:59:59.999Z", "archivedAt": "1969-12-31T23:59:59.999Z"
+    }
+  ],
+  "meals": [
+    {
+      "id": 1, "name": "Pain",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null,
+      "items": [
+        { "foodId": 5, "quantity": 4.9E-324 },
+        { "foodId": 1, "quantity": 100000.0 },
+        { "foodId": 2, "quantity": 100000.0 },
+        { "foodId": 3, "quantity": 100000.0 },
+        { "foodId": 4, "quantity": 1.0E-5 },
+        { "foodId": 10, "quantity": 0.1 },
+        { "foodId": 9007199254740991, "quantity": 1.0 }
+      ]
+    },
+    {
+      "id": 2, "name": "Pain",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": "2027-01-01T08:00:00Z",
+      "items": [
+        { "foodId": 12, "quantity": 1.0 },
+        { "foodId": 12, "quantity": 1.0 },
+        { "foodId": 11, "quantity": 99999.99999999999 }
+      ]
+    },
+    {
+      "id": 9007199254740991, "name": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé🍎",
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-02T08:00:00Z", "archivedAt": null,
+      "items": [
+        { "foodId": 9, "quantity": 100.0 }
+      ]
+    }
+  ]
+}

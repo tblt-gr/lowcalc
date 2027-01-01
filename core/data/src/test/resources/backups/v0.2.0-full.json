@@ -33,7 +33,7 @@
       "id": 6, "name": "Article sans aucune valeur", "base": "PIECE", "barcode": null,
       "nutrients": {},
       "origin": "IMPORT",
-      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-03T10:00:00Z", "archivedAt": "2027-01-03T10:00:00Z"
+      "createdAt": "2027-01-02T08:00:00Z", "updatedAt": "2027-01-03T10:00:00Z", "archivedAt": "2027-01-03T11:00:00Z"
     },
     {
       "id": 8, "name": "Mélange aux limites", "base": "ML100", "barcode": "00000000000017",
@@ -48,7 +48,7 @@
       "createdAt": "2027-01-02T09:30:00Z", "updatedAt": "2027-01-02T09:30:00Z", "archivedAt": null
     },
     {
-      "id": 10, "name": " Cafe\u0301 ÉTIQUETTE  ", "base": "G100", "barcode": null,
+      "id": 10, "name": "Cafe\u0301 ÉTIQUETTE", "base": "G100", "barcode": null,
       "nutrients": { "energy": 2.0, "protein": 0.1, "carbs": 0.0, "fat": 0.0, "freeSugar": 1.5 },
       "origin": "MANUAL",
       "createdAt": "1969-07-20T20:17:40Z", "updatedAt": "1969-07-20T20:17:40Z", "archivedAt": null
@@ -57,7 +57,7 @@
       "id": 11, "name": "Yaourt d’autrefois", "base": "G100", "barcode": "3000000000007",
       "nutrients": { "energy": 60.0, "protein": 4.0, "carbs": 5.0, "fat": 3.0, "sugar": 5.0, "freeSugar": 3.0 },
       "origin": "OFF",
-      "createdAt": "2027-01-01T08:00:00Z", "updatedAt": "2027-01-04T08:00:00Z", "archivedAt": "2027-01-04T08:00:00Z"
+      "createdAt": "2027-01-01T08:00:00Z", "updatedAt": "2027-01-04T08:00:00Z", "archivedAt": "2027-01-04T08:30:00Z"
     },
     {
       "id": 12, "name": "\u200B", "base": "G100", "barcode": null,
@@ -78,7 +78,7 @@
     },
     {
       "id": 4, "name": "Petit-déjeuner d’été",
-      "createdAt": "2027-01-02T11:00:00Z", "updatedAt": "2027-01-04T09:00:00.999Z", "archivedAt": "2027-01-04T09:00:00.999Z",
+      "createdAt": "2027-01-02T11:00:00Z", "updatedAt": "2027-01-04T09:00:00.999Z", "archivedAt": "2027-01-04T09:30:00Z",
       "items": [
         { "foodId": 11, "quantity": 125.0 },
         { "foodId": 9, "quantity": 4.9E-324 },

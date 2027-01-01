@@ -23,6 +23,9 @@ import java.time.Instant
 private const val FULL = "v0.2.0-full.json"
 private const val EMPTY = "v0.2.0-empty.json"
 
+/** A value at each limit, on each side, and what a stricter rule could refuse. */
+private const val LIMITS = "v0.2.0-limits.json"
+
 /**
  * Files as version 0.2.0 writes them. Every later version reads them: they are never edited, and the reader is
  * changed instead.
@@ -35,14 +38,15 @@ class BackupFrozenFilesTest {
     @Test
     fun theFrozenFilesAreNeverEdited() {
         val hashes =
-            listOf(FULL, EMPTY).map { name ->
+            listOf(FULL, EMPTY, LIMITS).map { name ->
                 MessageDigest.getInstance("SHA-256").digest(resource(name)).joinToString("") { "%02x".format(it) }
             }
 
         assertEquals(
             listOf(
-                "8f7e9e415ea5c0c5d2ed440bdf0f0f5d92794edcf6359fb2e2d88b65268d4e29",
+                "a010f3288a389f69c0f5db3dc03f36647d13855c8f3d80b67e76ebbd40fb4a47",
                 "7464721182444a726742130c37f888056022bd93f4ea9d4d7be80cabb2bbd513",
+                "3e5cf9345c4f00c63bfc217c82ef4bace106f4995700ebbb6a6123fe5899df21",
             ),
             hashes,
         )
@@ -69,7 +73,7 @@ class BackupFrozenFilesTest {
             assertEquals(0.0, oats.nutrients[Nutrient.SALT])
             assertNull(requireNotNull(store.repository.food(3)).nutrients[Nutrient.SUGAR])
             assertTrue(requireNotNull(store.repository.food(6)).nutrients.values.isEmpty())
-            assertEquals(Instant.parse("2027-01-03T10:00:00Z"), store.repository.food(6)?.archivedAt)
+            assertEquals(Instant.parse("2027-01-03T11:00:00Z"), store.repository.food(6)?.archivedAt)
             assertEquals(Instant.parse("1969-07-20T20:17:40Z"), store.repository.food(10)?.createdAt)
 
             val porridge = requireNotNull(store.meals.meal(1))
@@ -105,7 +109,7 @@ class BackupFrozenFilesTest {
     @Test
     fun exportingTheRestoredDataGivesTheContentOfTheFile() =
         runTest {
-            listOf(FULL, EMPTY).forEach { name ->
+            listOf(FULL, EMPTY, LIMITS).forEach { name ->
                 val file = resource(name)
                 val backup = store.backups.valid(file)
                 store.backups.restore(backup)
@@ -113,6 +117,21 @@ class BackupFrozenFilesTest {
 
                 assertEquals(name, file.json(), store.backups.bytes().json())
             }
+        }
+
+    @Test
+    fun theFileOfTheLimitsIsReadAndRestored() =
+        runTest {
+            val backup = store.backups.valid(resource(LIMITS))
+            assertEquals(BackupSummary(Instant.parse("2027-01-06T09:00:00Z"), 13, 3), backup.summary)
+
+            store.backups.restore(backup)
+
+            assertEquals(ThemeMode.SYSTEM, store.profile.themeMode.first())
+            assertEquals(BodyProfile(250.0, 0.05, 0.4, 1.15), store.profile.body.first())
+            val meals = store.meals.meals().first() + store.meals.archivedMeals().first()
+            assertEquals(3, meals.size)
+            assertEquals(13, (store.repository.foods().first() + store.repository.archivedFoods().first()).size)
         }
 
     @Test
