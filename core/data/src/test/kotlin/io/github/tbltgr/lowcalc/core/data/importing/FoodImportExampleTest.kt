@@ -5,6 +5,7 @@ import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,6 +27,14 @@ class FoodImportExampleTest {
             .substringAfter("```csv\n", "")
             .substringBefore("```")
             .encodeToByteArray()
+
+    // Excel drops the separators of empty cells at the end of some rows, which are then rejected.
+    @Test
+    fun theExampleEndsWithAColumnThatEveryLineFills() {
+        val lastColumn = example().decodeToString().substringBefore('\n').substringAfterLast(';')
+
+        assertTrue(lastColumn, lastColumn == "nom" || lastColumn == "base")
+    }
 
     @Test
     fun theExampleOfTheDocumentIsImportedWhole() =
