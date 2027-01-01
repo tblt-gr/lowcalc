@@ -9,8 +9,6 @@ import java.io.IOException
 import java.io.InputStream
 import java.time.Instant
 
-private val WHOLE_ABOVE_ZERO = Regex("[1-9][0-9]*")
-
 /** A file that was read, with the rows it gives. */
 internal class ValidBackup(
     val file: BackupFile,
@@ -50,7 +48,8 @@ private fun isTooRecent(text: String): Boolean {
     scanner.members { key -> if (key == "version") version = scanner.number() else scanner.skip() }
     scanner.end()
     val written = requireNotNull(version) { "No version" }
-    require(WHOLE_ABOVE_ZERO.matches(written)) { "Not a version: $written" }
+    // A whole number above 0.
+    require(written.first() != '0' && written.all { it in '0'..'9' }) { "Not a version: $written" }
     return written != VERSION.toString()
 }
 

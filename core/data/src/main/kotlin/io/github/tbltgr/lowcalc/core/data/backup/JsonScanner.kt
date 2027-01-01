@@ -4,8 +4,6 @@ package io.github.tbltgr.lowcalc.core.data.backup
 private const val MAX_DEPTH = 64
 private const val MAX_KEYS = 10_000
 
-private val NUMBER = Regex("-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?")
-
 /**
  * One JSON text as RFC 8259 writes it, read from its start without being built in memory. Anything else throws an
  * [IllegalArgumentException], as does a key written twice: a lenient reader would guess what a file holds.
@@ -60,12 +58,18 @@ internal class JsonScanner(
         }
     }
 
-    /** A number as it is written. */
+    /** A number as it is written. Read by hand: the same on the phone as in the tests, whatever its length. */
     fun number(): String {
         next()
-        val number = requireNotNull(NUMBER.matchAt(text, at)) { "No number at $at" }.value
-        at += number.length
-        return number
+        val start = at
+        optional('-')
+        if (!optional('0')) digits()
+        if (optional('.')) digits()
+        if (optional('e') || optional('E')) {
+            if (!optional('+')) optional('-')
+            digits()
+        }
+        return text.substring(start, at)
     }
 
     fun takeNull(): Boolean = takeWord("null")
@@ -105,6 +109,15 @@ internal class JsonScanner(
     private fun takeWord(word: String): Boolean {
         next()
         return text.startsWith(word, at).also { if (it) at += word.length }
+    }
+
+    /** Takes [expected] only if it comes right here. */
+    private fun optional(expected: Char): Boolean = (text.getOrNull(at) == expected).also { if (it) at++ }
+
+    private fun digits() {
+        val start = at
+        while (text.getOrNull(at) in '0'..'9') at++
+        require(at > start) { "A digit is expected at $at" }
     }
 
     private fun character(): Char {
