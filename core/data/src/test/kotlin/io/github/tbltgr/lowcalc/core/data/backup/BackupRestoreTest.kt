@@ -12,6 +12,7 @@ import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.core.domain.settings.ThemeMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -99,28 +100,54 @@ class BackupRestoreTest {
         }
 
     @Test
-    fun aRestoreCancelledOnTheWayLeavesEveryRow() =
+    fun aRestoreCancelledBeforeItStartsLeavesEveryRow() =
         runTest {
             otherData()
             val backup = full()
             val before = store.everything()
-            // From the first statement that writes to the last one, just before the commit.
-            listOf("DELETE FROM saved_meal", "INTO `food`", "INTO `saved_meal_item`", "INTO `profile`").forEach { at ->
+
+            val restore =
+                launch {
+                    coroutineContext.cancel()
+                    store.backups.restore(backup)
+                }
+            restore.join()
+
+            assertTrue(restore.isCancelled)
+            assertEquals(before, store.everything())
+        }
+
+    // Thrown with the data replaced, a cancellation would say the opposite of what happened.
+    @Test
+    fun aRestoreThatHasStartedRunsToItsEndWhenCancelled() =
+        runTest {
+            val backup = full()
+            store.backups.restore(backup)
+            val after = store.everything()
+            val empty = store.backups.valid(resource("v0.2.0-empty.json"))
+            // From the first statement of the transaction to its commit.
+            listOf("BEGIN IMMEDIATE", "DELETE FROM food", "INTO `saved_meal_item`", "END TRANSACTION").forEach { at ->
+                store.backups.restore(empty)
                 var restore: Job? = null
                 var reached = false
+                var returned = false
                 driver.onStep = { sql ->
-                    if (at in sql) {
+                    if (!reached && at in sql) {
                         reached = true
                         restore?.cancel()
                     }
                 }
-                restore = launch(Dispatchers.IO) { store.backups.restore(backup) }
+                restore =
+                    launch(Dispatchers.IO) {
+                        store.backups.restore(backup)
+                        returned = true
+                    }
                 restore.join()
                 driver.onStep = {}
 
                 assertTrue(at, reached)
-                assertTrue(at, restore.isCancelled)
-                assertEquals(at, before, store.everything())
+                assertTrue("$at: it threw", returned)
+                assertEquals(at, after, store.everything())
             }
         }
 

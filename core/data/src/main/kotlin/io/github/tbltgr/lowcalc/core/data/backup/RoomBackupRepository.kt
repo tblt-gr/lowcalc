@@ -8,6 +8,9 @@ import io.github.tbltgr.lowcalc.core.domain.backup.BackupCheck
 import io.github.tbltgr.lowcalc.core.domain.backup.BackupRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import java.io.InputStream
@@ -39,15 +42,19 @@ internal class RoomBackupRepository(
     override suspend fun restore(backup: Backup) {
         require(backup is ValidBackup) { "Only a backup that was read can be restored" }
         val rows = backup.rows
-        database.withWriteTransaction {
-            // A meal keeps its foods from being deleted, and refers to them.
-            dao.deleteMeals()
-            dao.deleteFoods()
-            dao.deleteProfile()
-            dao.insertFoods(rows.foods)
-            dao.insertMeals(rows.meals)
-            dao.insertItems(rows.items)
-            dao.insertProfile(rows.profile)
+        currentCoroutineContext().ensureActive()
+        // Once started it runs to its end: cancelled at its commit, it would throw with the data replaced.
+        withContext(NonCancellable) {
+            database.withWriteTransaction {
+                // A meal keeps its foods from being deleted, and refers to them.
+                dao.deleteMeals()
+                dao.deleteFoods()
+                dao.deleteProfile()
+                dao.insertFoods(rows.foods)
+                dao.insertMeals(rows.meals)
+                dao.insertItems(rows.items)
+                dao.insertProfile(rows.profile)
+            }
         }
     }
 
