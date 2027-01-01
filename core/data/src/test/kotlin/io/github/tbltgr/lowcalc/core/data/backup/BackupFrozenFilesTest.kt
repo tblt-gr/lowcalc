@@ -46,7 +46,7 @@ class BackupFrozenFilesTest {
             listOf(
                 "a010f3288a389f69c0f5db3dc03f36647d13855c8f3d80b67e76ebbd40fb4a47",
                 "7464721182444a726742130c37f888056022bd93f4ea9d4d7be80cabb2bbd513",
-                "3e5cf9345c4f00c63bfc217c82ef4bace106f4995700ebbb6a6123fe5899df21",
+                "60c0523baf436f9e15faf615ab0b57ad045b134f109b7a960ee7491ceba005cc",
             ),
             hashes,
         )
@@ -123,15 +123,15 @@ class BackupFrozenFilesTest {
     fun theFileOfTheLimitsIsReadAndRestored() =
         runTest {
             val backup = store.backups.valid(resource(LIMITS))
-            assertEquals(BackupSummary(Instant.parse("2027-01-06T09:00:00Z"), 13, 3), backup.summary)
+            assertEquals(BackupSummary(Instant.parse("2027-01-06T09:00:00Z"), 23, 5), backup.summary)
 
             store.backups.restore(backup)
 
             assertEquals(ThemeMode.SYSTEM, store.profile.themeMode.first())
             assertEquals(BodyProfile(250.0, 0.05, 0.4, 1.15), store.profile.body.first())
             val meals = store.meals.meals().first() + store.meals.archivedMeals().first()
-            assertEquals(3, meals.size)
-            assertEquals(13, (store.repository.foods().first() + store.repository.archivedFoods().first()).size)
+            assertEquals(5, meals.size)
+            assertEquals(23, (store.repository.foods().first() + store.repository.archivedFoods().first()).size)
         }
 
     @Test

@@ -11,6 +11,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.time.Instant
 
 /** One file per rule: a value that the app could not have written. */
 @RunWith(RobolectricTestRunner::class)
@@ -105,6 +106,7 @@ class BackupRulesTest {
                 "\"Flocons\"" to "\"\\n\\u00A0\"",
                 // The database would store each of these two as a blank name.
                 "\"Flocons\"" to "\"\\uFEFF\"",
+                "\"Flocons\"" to "\" \\uFEFF\"",
                 "\"Flocons\"" to "\"\\uFEFF\\uFEFF \"",
                 "\"Flocons\"" to "\"\\uFFFE\"",
                 // The database would change each of these.
@@ -195,6 +197,10 @@ class BackupRulesTest {
                     // The database holds milliseconds.
                     "2027-01-01T08:00:00.000000001Z",
                     "2027-01-01T08:00:00.000Z",
+                    "+010000-01-01T00:00:00Z",
+                    "-0000-01-01T00:00:00Z",
+                    "+2027-01-01T08:00:00Z",
+                    "10000-01-01T00:00:00Z",
                     "+1000000000-12-31T23:59:59Z",
                 )
             assertAll(
@@ -203,6 +209,16 @@ class BackupRulesTest {
                     broken("\"createdAt\":\"2027-01-05T09:00:00Z\"", "\"createdAt\":\"now\"") +
                     broken("\"archivedAt\":null,\"items\"", "\"archivedAt\":\"never\",\"items\""),
             )
+        }
+
+    @Test
+    fun theFirstAndLastTimesAreRead() =
+        runTest {
+            listOf(Long.MIN_VALUE, Long.MAX_VALUE, -62_167_219_200_000, 253_402_300_800_000).forEach {
+                val time = Instant.ofEpochMilli(it).toString()
+
+                store.backups.valid(broken("2027-01-05T09:00:00Z", time).encodeToByteArray())
+            }
         }
 
     @Test
