@@ -2,11 +2,13 @@ package io.github.tbltgr.lowcalc.feature.settings
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
@@ -48,13 +50,15 @@ class ImportRouteTest {
     private val documents = FakeDocuments()
     private val foods = FakeFoodStore(storedFood("Biscotte", "12345678"))
     private val importer = FakeImporter(foods)
+    private val backups = FakeBackupRepository()
+    private lateinit var operations: DataOperations
     private var closed = 0
 
     private fun show(file: String = FILE) {
         documents.put(file)
-        val operations =
+        operations =
             DataOperations(
-                FakeBackupRepository(),
+                backups,
                 documents,
                 CoroutineScope(Dispatchers.Unconfined),
                 Dispatchers.Unconfined,
@@ -137,6 +141,52 @@ class ImportRouteTest {
     }
 
     @Test
+    fun whileAnotherOperationRunsTheButtonIsDisabled() {
+        backups.exportGate = CompletableDeferred()
+        show()
+
+        compose.runOnIdle { operations.export(PICKED_DOCUMENT) }
+
+        button("Importer 3\u00A0aliments").assertIsNotEnabled()
+        compose.runOnIdle { backups.exportGate?.complete(Unit) }
+        button("Importer 3\u00A0aliments").assertIsEnabled()
+    }
+
+    // The lines can be thousands: what answers the preview is not under them.
+    @Test
+    @Config(qualifiers = "+w800dp-h360dp-land")
+    fun onAShortScreenTheButtonsComeBeforeTheLines() {
+        // A food with all its values, which is in one list alone.
+        show("nom;base;energie_kcal;proteines_g;glucides_g;lipides_g\nPain;100g;330;10;50;10\n")
+
+        scrollTo("Ligne 2\u00A0: Pain")
+
+        val line = compose.onNodeWithText("Ligne 2\u00A0: Pain").getUnclippedBoundsInRoot()
+        assertTrue(button("Annuler").getUnclippedBoundsInRoot().bottom <= line.top)
+    }
+
+    private fun announced(text: String) =
+        compose.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, text))
+
+    @Test
+    fun thePreviewIsAnnouncedOnceWithItsNumberOfNewFoods() {
+        show()
+        announced("Aperçu prêt\u00A0: 3\u00A0nouveaux aliments").assertCountEquals(1)
+
+        compose.onNodeWithText(SWITCH).performClick()
+        scrollTo("Ligne 3\u00A0: Juste")
+
+        announced("Aperçu prêt\u00A0: 3\u00A0nouveaux aliments").assertCountEquals(1)
+    }
+
+    @Test
+    fun oneNewFoodIsAnnouncedInTheSingular() {
+        show("nom;base\nPain;100g\n")
+
+        announced("Aperçu prêt\u00A0: 1\u00A0nouvel aliment").assertCountEquals(1)
+    }
+
+    @Test
     fun importingClosesTheScreen() {
         show()
 
@@ -190,7 +240,7 @@ class ImportRouteTest {
             listOf(
                 "Pain;;;;;100g" to
                     "nombre de cases différent de la première ligne\u00A0; " +
-                    "termine par une colonne toujours remplie, comme «\u00A0base\u00A0»",
+                    "vérifie les virgules et termine par une colonne toujours remplie, comme «\u00A0base\u00A0»",
                 "Pain;;;;;;sac" to "la colonne «\u00A0base\u00A0» doit dire 100g, 100ml ou pièce",
                 "Pain;;;-;;;100g" to "nombre illisible ou négatif (sucre total)",
                 "Pain;;;;;3,01E+12;100g" to

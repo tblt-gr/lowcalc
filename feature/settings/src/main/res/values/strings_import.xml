@@ -22,6 +22,12 @@
         <item quantity="many">Importer %1$s\u00A0d’aliments</item>
         <item quantity="other">Importer %1$s\u00A0aliments</item>
     </plurals>
+    <!-- Said by a screen reader when the preview appears: how many foods are new. -->
+    <plurals name="import_ready">
+        <item quantity="one">Aperçu prêt\u00A0: %1$s\u00A0nouvel aliment</item>
+        <item quantity="many">Aperçu prêt\u00A0: %1$s\u00A0de nouveaux aliments</item>
+        <item quantity="other">Aperçu prêt\u00A0: %1$s\u00A0nouveaux aliments</item>
+    </plurals>
     <string name="import_changed">Tes aliments ont changé depuis l’aperçu. Vérifie-le, puis importe à nouveau.</string>
     <string name="import_unavailable">Tes aliments n’ont pas pu être lus.</string>
     <!-- A line of the file: its number, then its name or why it is refused. -->
@@ -33,7 +39,7 @@
     <string name="import_too_big">Ce fichier est trop gros.</string>
     <string name="import_unreadable">Ce fichier n’est pas un CSV lisible.</string>
 
-    <string name="import_reason_cells">nombre de cases différent de la première ligne\u00A0; termine par une colonne toujours remplie, comme «\u00A0base\u00A0»</string>
+    <string name="import_reason_cells">nombre de cases différent de la première ligne\u00A0; vérifie les virgules et termine par une colonne toujours remplie, comme «\u00A0base\u00A0»</string>
     <string name="import_reason_base">la colonne «\u00A0base\u00A0» doit dire 100g, 100ml ou pièce</string>
     <string name="import_reason_number">nombre illisible ou négatif (%1$s)</string>
     <string name="import_reason_barcode_rounded">code-barres changé en nombre par le tableur (comme 3,01E+12)\u00A0: mets la colonne au format texte</string>

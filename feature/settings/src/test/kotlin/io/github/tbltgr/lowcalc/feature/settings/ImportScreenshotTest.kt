@@ -73,8 +73,8 @@ class ImportScreenshotTest {
     fun shortScreen() = screen("import_short_light", dark = false, landscape = true)
 
     @Test
-    fun endOfAShortScreen() =
-        screen("import_short_end_dark_200", dark = true, 2f, scrollTo = "Annuler", landscape = true)
+    fun buttonsOfAShortScreen() =
+        screen("import_short_actions_dark_200", dark = true, 2f, scrollTo = "Annuler", landscape = true)
 
     @Test
     fun reading() = screen("import_reading_light", dark = false, state = ImportUiState(), spinning = true)

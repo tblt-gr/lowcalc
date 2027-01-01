@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import io.github.tbltgr.lowcalc.core.designsystem.component.FailureLine
 import io.github.tbltgr.lowcalc.core.designsystem.component.FormButton
@@ -65,7 +66,7 @@ private sealed interface PreviewItem {
         override val key = "${section.name}:${row.line}"
     }
 
-    /** On a short screen, what is otherwise below the list. */
+    /** On a short screen, what is otherwise below the list: after the counts, not after thousands of lines. */
     data object Actions : PreviewItem {
         override val key = "actions"
     }
@@ -91,10 +92,10 @@ private fun items(
                 add(PreviewItem.IncludeDuplicates)
             }
         }
+        if (scrolled) add(PreviewItem.Actions)
         for (section in Section.entries) {
             preview.rows(section).forEachIndexed { index, row -> add(PreviewItem.Line(section, row, index == 0)) }
         }
-        if (scrolled) add(PreviewItem.Actions)
     }
 
 /** The counts and the lines of the preview, on one card, and the buttons that answer it. */
@@ -110,12 +111,15 @@ internal fun ImportPreviewList(
 ) {
     val items = remember(preview, scrolled) { items(preview, scrolled) }
     val titles = Section.entries.associateWith { stringResource(it.title) }
+    val found = preview.plan.newRows.size
+    val ready = pluralStringResource(R.plurals.import_ready, found, formatFigure(found.toDouble()))
     val actions = @Composable {
         Actions(preview.imported.size, !state.busy, onConfirm, onClose)
     }
     Column(modifier.fillMaxSize()) {
         FailureLine(stringResource(R.string.import_changed), state.changes)
-        Box(Modifier.weight(1f)) {
+        // A screen reader says the title of a pane as it appears: once, whatever the list then composes again.
+        Box(Modifier.weight(1f).semantics { paneTitle = ready }) {
             ListCard(
                 items = items,
                 key = { it.key },
