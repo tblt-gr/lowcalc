@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -21,12 +22,14 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import io.github.tbltgr.lowcalc.core.designsystem.component.onRowPressed
@@ -49,7 +52,10 @@ fun LowCalcApp(modifier: Modifier = Modifier) {
     AppNavHost(navController, modifier) { tab -> TabPage(tab, navController) }
 }
 
-/** The pager and its bottom bar, whatever the pages hold. */
+/**
+ * The pager and its bottom bar, whatever the pages hold. While a keyboard is up, the bar waits under it and the
+ * page ends above it: both would leave a short window no room for what is typed.
+ */
 @Composable
 internal fun AppShell(
     modifier: Modifier = Modifier,
@@ -93,6 +99,10 @@ internal fun AppShell(
         }
     }
 
+    val density = LocalDensity.current
+    val keyboard = WindowInsets.ime
+    val typing by remember(density, keyboard) { derivedStateOf { keyboard.getBottom(density) > 0 } }
+
     // Disabled on the first tab, so that the system handles Back and can animate leaving the app.
     BackHandler(enabled = pagerState.targetPage != Tab.DAY.ordinal) { show(Tab.DAY) }
 
@@ -102,16 +112,20 @@ internal fun AppShell(
             modifier = Modifier.weight(1f).onRowPressed(::keepSettling),
             overscrollEffect = overscroll,
         ) { index ->
-            val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+            val sides = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+            val insets =
+                WindowInsets.safeDrawing.only(if (typing) sides + WindowInsetsSides.Bottom else sides)
             Box(Modifier.fillMaxSize().windowInsetsPadding(insets)) {
                 page(Tab.entries[index])
             }
         }
-        BottomBar(
-            selected = Tab.entries[pagerState.targetPage],
-            position = { pagerState.currentPage + pagerState.currentPageOffsetFraction },
-            onSelect = ::show,
-        )
+        if (!typing) {
+            BottomBar(
+                selected = Tab.entries[pagerState.targetPage],
+                position = { pagerState.currentPage + pagerState.currentPageOffsetFraction },
+                onSelect = ::show,
+            )
+        }
     }
 }
 

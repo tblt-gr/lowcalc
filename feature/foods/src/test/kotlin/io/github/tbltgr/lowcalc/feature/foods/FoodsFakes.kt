@@ -65,6 +65,13 @@ internal class FakeFoodRepository(
     /** As by another screen: the list changes without anything asked here. */
     fun add(food: Food) = stored.update { listOf(food) + it }
 
+    /** As archived by another screen, which is no write of the list. */
+    fun setArchived(id: Long) =
+        stored.update { foods -> foods.map { if (it.id == id) it.copy(archivedAt = Instant.EPOCH) else it } }
+
+    fun unarchive(id: Long) =
+        stored.update { foods -> foods.map { if (it.id == id) it.copy(archivedAt = null) else it } }
+
     val archived: List<Long>
         get() = stored.value.filter { it.archivedAt != null }.map { it.id }
 

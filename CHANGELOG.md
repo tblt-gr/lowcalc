@@ -8,9 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Aliments tab: the list of your foods with their values, a search that ignores accents and case, and archiving by swiping a food left, with a few seconds to undo.
 - The Repas tab lists the saved meals with their energy, protein, carbs and fat, and searches them by name. A swipe to the left archives a meal after a confirmation, with 5 seconds to undo.
+- Food form: add a food with the plus button, or edit one with a tap or a swipe right. It keeps what you type, asks before dropping your changes, says what is missing or impossible, warns when the energy does not match the macros, and archives the food, with the same undo.
+- A food used by a saved meal keeps its base (100 g, 100 ml or 1 piece); a copy of it can take another.
 
 ### Changed
 
+- While the keyboard is up, the bottom bar stays under it, which leaves the screen more room.
 - Releases are now signed with a permanent key: from 0.2.0 on, each version installs over the one before and keeps its data.
 - 0.2.0 does not update the 0.1.0 test version, which is a separate app: uninstall 0.1.0. Nothing is carried over from it.
 - The test build of a pull request is named "LowCalc test", to tell it from a release.

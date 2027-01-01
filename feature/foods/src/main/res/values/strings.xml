@@ -33,6 +33,8 @@
     <string name="foods_unknown_carbs">glucides inconnus</string>
     <string name="foods_unknown_fat">lipides inconnus</string>
 
+    <string name="foods_add">Ajouter un aliment</string>
+    <string name="foods_edit">Modifier</string>
     <string name="foods_archive">Archiver</string>
     <string name="foods_archive_title">Archiver «\u00A0%1$s\u00A0»\u00A0?</string>
     <string name="foods_archive_message">Il disparaît de tes aliments. Tes repas et les journées passées ne changent pas, et tu peux le restaurer depuis Réglages.</string>

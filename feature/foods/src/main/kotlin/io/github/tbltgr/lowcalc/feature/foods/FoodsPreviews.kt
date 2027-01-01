@@ -22,6 +22,8 @@ private fun FoodsScreenPreview() {
         FoodsScreen(
             state = FoodsUiState(list = FoodList.Read("", listOf(sample(1, "Flocons d’avoine", 362.0, 7.0)))),
             onQueryChange = {},
+            onAdd = {},
+            onOpen = {},
             onAskToArchive = {},
             onConfirmArchive = {},
             onDismissArchive = {},

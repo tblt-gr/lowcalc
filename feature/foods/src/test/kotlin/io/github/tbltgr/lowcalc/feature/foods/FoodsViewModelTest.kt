@@ -222,4 +222,33 @@ class FoodsViewModelTest {
     private companion object {
         const val TAG = "FoodsViewModel"
     }
+
+    @Test
+    fun theFoodTheSheetAsksAboutSurvivesTheDeathOfTheProcess() =
+        runTest(UnconfinedTestDispatcher()) {
+            viewModel(backgroundScope).askToArchive(Cream)
+
+            val restored = viewModel(backgroundScope, SavedStateHandle(handle.keys().associateWith { handle[it] }))
+
+            assertEquals(Cream, restored.state.value.toArchive)
+            restored.confirmArchive()
+            restored.confirmArchive()
+            assertEquals(listOf("archive 2"), repository.writes)
+        }
+
+    @Test
+    fun aFoodGoneMeanwhileClosesTheSheetForGood() =
+        runTest(UnconfinedTestDispatcher()) {
+            val viewModel = viewModel(backgroundScope)
+            viewModel.askToArchive(Cream)
+
+            repository.setArchived(Cream.id)
+
+            assertNull(viewModel.state.value.toArchive)
+            // Back again: the sheet does not open on its own.
+            repository.unarchive(Cream.id)
+            assertNull(viewModel.state.value.toArchive)
+            viewModel.confirmArchive()
+            assertEquals(emptyList<String>(), repository.writes)
+        }
 }

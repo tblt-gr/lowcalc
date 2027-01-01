@@ -44,12 +44,12 @@ class ThemeValuesTest {
     fun dimensions() {
         val spacing = with(Spacing) { listOf(xxs, xs, sm, md, lg, xl, xxl) }
         val sizes =
-            with(
-                Sizes,
-            ) { listOf(touchTarget, headerHeight, rowMinHeight, navHeight, icon, indicator, swipeThreshold) }
+            with(Sizes) {
+                listOf(touchTarget, headerHeight, rowMinHeight, navHeight, icon, indicator, swipeThreshold, shortScreen)
+            }
 
         assertEquals(listOf(4, 8, 12, 16, 20, 24, 32), spacing.map { it.value.toInt() })
-        assertEquals(listOf(48, 60, 60, 64, 20, 2, 96), sizes.map { it.value.toInt() })
+        assertEquals(listOf(48, 60, 60, 64, 20, 2, 96, 400), sizes.map { it.value.toInt() })
         assertEquals(1, Sizes.hairline.value.toInt())
         assertEquals(16.sp, Sizes.figureIcon)
     }
