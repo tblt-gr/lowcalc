@@ -63,5 +63,6 @@ class BodyDataTest {
         val rounded = BodyMetrics(64.05, 70.15, 1752.5, 2453.49).rounded()
 
         assertEquals(BodyMetrics(64.1, 70.2, 1753.0, 2453.0), rounded)
+        assertEquals(2454.0, BodyMetrics(64.0, 75.3, 1752.0, 2453.5).rounded().maintenanceKcal, 0.0)
     }
 }

@@ -49,6 +49,12 @@ class GoalTest {
     }
 
     @Test
+    fun `a final number of several digits is replaced whole`() {
+        assertEquals("Sèche 2", copiedGoalName("Sèche 12", listOf("Sèche 12")))
+        assertEquals("Sèche 11", copiedGoalName("Sèche 10", (2..10).map { "Sèche $it" }))
+    }
+
+    @Test
     fun `digits that are part of a word or the whole name are not a final number`() {
         assertEquals("Bloc B12 2", copiedGoalName("Bloc B12", emptyList()))
         assertEquals("2030 2", copiedGoalName("2030", emptyList()))
