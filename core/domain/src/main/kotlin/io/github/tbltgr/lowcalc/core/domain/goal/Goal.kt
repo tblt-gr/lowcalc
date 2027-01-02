@@ -6,7 +6,8 @@ import java.time.Instant
 /** The longest name of a goal, in UTF-16 units, as it is stored. */
 const val MAX_GOAL_NAME_LENGTH = 40
 
-private val FINAL_NUMBER = Regex("\\s+[0-9]+$")
+// On Android \s matches a no-break space, on the JVM it does not: \p{Z} names every separator for both.
+private val FINAL_NUMBER = Regex("[\\s\\p{Z}]+[0-9]+$")
 
 /** [archivedAt] is null for a goal that is not archived. */
 data class Goal(

@@ -55,6 +55,13 @@ class GoalTest {
     }
 
     @Test
+    fun `a no-break space separates a final number too`() {
+        for (space in listOf("\u00A0", "\u202F")) {
+            assertEquals("U+${space[0].code.toString(16)}", "Sèche 2", copiedGoalName("Sèche${space}7", emptyList()))
+        }
+    }
+
+    @Test
     fun `digits that are part of a word or the whole name are not a final number`() {
         assertEquals("Bloc B12 2", copiedGoalName("Bloc B12", emptyList()))
         assertEquals("2030 2", copiedGoalName("2030", emptyList()))
