@@ -61,6 +61,7 @@ class BackupIdAllocationTest {
             assertTrue(ids.all { it in 1..LIMIT })
             store.backups.valid(store.backups.bytes())
         }
+
     @Test
     fun whenTheTwoHighestIdsAreOccupiedCreationsFindGaps() =
         runTest {
