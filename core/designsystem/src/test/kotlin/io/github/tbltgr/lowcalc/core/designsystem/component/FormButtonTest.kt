@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
+import io.github.tbltgr.lowcalc.core.designsystem.R
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_QUALIFIERS
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_SDK
@@ -58,6 +59,19 @@ class FormButtonTest {
         compose.onNodeWithText("Archiver").assertIsNotEnabled().performClick()
 
         assertEquals(listOf("save"), calls)
+    }
+
+    @Test
+    fun aButtonWithAnIconIsNamedByItsLabelAlone() {
+        compose.setContent {
+            LowCalcTheme(darkTheme = false) {
+                FormButton("Aliment", { calls += "add" }, icon = R.drawable.ic_plus)
+            }
+        }
+
+        compose.onNodeWithText("Aliment").assertHeightIsAtLeast(48.dp).performClick()
+
+        assertEquals(listOf("add"), calls)
     }
 
     @Test
