@@ -1,5 +1,6 @@
 package io.github.tbltgr.lowcalc.core.data
 
+import io.github.tbltgr.lowcalc.core.data.di.DayModule
 import io.github.tbltgr.lowcalc.core.domain.day.Day
 import io.github.tbltgr.lowcalc.core.domain.day.DaySlot
 import io.github.tbltgr.lowcalc.core.domain.day.DayView
@@ -228,6 +229,22 @@ class RoomDayRepositoryTest {
 
             assertEquals(cleared, days.tables())
             assertEquals(change, repository.lastChange.value)
+        }
+
+    @Test
+    fun aClearAcrossMidnightStillOnlyTakesTheMealAway() =
+        runTest {
+            days.setUp()
+            // Today when the call starts, yesterday's tomorrow right after.
+            var reads = 0
+            val atMidnight =
+                DayModule.dayRepository(days.database, days.store.meals, days.history) {
+                    if (reads++ == 0) DAY_TODAY else DAY_TOMORROW
+                }
+
+            atMidnight.clear(DAY_TODAY, BREAKFAST)
+
+            assertEquals(listOf(BREAKFAST to null, LUNCH to "Soupe", DINNER to null), days.meals(DAY_TODAY))
         }
 
     @Test

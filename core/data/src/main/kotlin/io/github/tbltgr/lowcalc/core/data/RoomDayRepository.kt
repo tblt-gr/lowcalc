@@ -104,8 +104,10 @@ internal class RoomDayRepository(
         slot: String,
     ) {
         history.write(database, record = { step: SlotStep? -> step?.let(::recordClear) }) {
-            if (!holdsSomething(date, slot)) return@write null
-            val created = if (writes.isStored(date)) null else writes.create(date, today.date())
+            // Read once: a day judged as today's would else be stored as a past one after midnight.
+            val now = today.date()
+            if (!holdsSomething(date, slot, now)) return@write null
+            val created = if (writes.isStored(date)) null else writes.create(date, now)
             writes.step(date, slot, created) { before ->
                 val row = checkNotNull(before).slot
                 if (row.mealName == null) {
@@ -146,13 +148,14 @@ internal class RoomDayRepository(
     private suspend fun holdsSomething(
         date: LocalDate,
         slot: String,
+        now: LocalDate,
     ): Boolean {
         if (writes.isStored(date)) {
             val row = writes.copy(date, slot)?.slot
             return row != null && (row.mealName != null || row.added)
         }
         val key = normalizeName(slot)
-        return date >= today.date() && writes.schema().any { normalizeName(it.name) == key && it.defaultMeal != null }
+        return date >= now && writes.schema().any { normalizeName(it.name) == key && it.defaultMeal != null }
     }
 
     private fun recordClear(step: SlotStep) {
