@@ -27,29 +27,39 @@
 
 <hr>
 
-LowCalc shows at a glance whether the day fits the goal, and lets you adjust it in a few gestures. An unknown value stays unknown: it is never shown as zero.
+LowCalc is being built to show at a glance whether the day fits the goal, and to let you adjust it in a few gestures. An unknown value stays unknown: it is never shown as zero.
 
 ## Screenshots
 
+Made-up data, with the interface in French.
+
 <p align="center">
-  <img src="app/src/test/screenshots/day_light.png" alt="Journée tab in the light theme, with nothing tracked yet" width="260">
-  <img src="app/src/test/screenshots/settings_dark.png" alt="Réglages tab in the dark theme, with the theme choice" width="260">
+  <img src="feature/foods/src/test/screenshots/foods_light.png" alt="Aliments tab: a search field and a list of foods with their energy, fat, carbs and protein, some values unknown" width="200">
+  <img src="feature/foods/src/test/screenshots/food_form_warning_light.png" alt="Food form with a barcode button, the values of a yoghurt and a warning that its energy does not match its macros" width="200">
+  <img src="feature/meals/src/test/screenshots/composer_light.png" alt="Meal composer: a breakfast with its nutrient totals and the quantity of each food" width="200">
+  <img src="feature/meals/src/test/screenshots/composer_lines_dark.png" alt="Meal composer in the dark theme: quantities with their step buttons, and the buttons that add or scan a food" width="200">
 </p>
 
 ## Status
 
-Early development. `v0.1.0` is a test build with the four tabs and the theme choice: nothing can be tracked yet. Put no real data in it, and uninstall it before installing the next version ([why](CONTRIBUTING.md#releases-and-versions)).
+Early development. `v0.2.0` keeps your foods and saved meals. It does not track a day yet: the day view and the goals come with the next version.
 
 ## Features
 
-Planned for version 1:
+In `v0.2.0`:
 
-- **Day**: calories, macros, salt, free sugar and fibre against the day's goal, with meals planned several days ahead.
-- **Meals**: saved meals, and meals composed on the spot.
-- **Foods**: entered by hand, scanned by barcode or imported from a file.
-- **Goals**: free-form goals computed from body data.
+- **Foods**: typed by hand, with an unknown value kept as unknown.
+- **Meals**: saved meals made of your foods, with their totals.
+- **Barcode scan**: finds a food you have, or fills a new one from Open Food Facts.
+- **CSV import**: brings a list of foods in, after a preview ([file format](docs/food-import.md)).
+- **Backup and restore**: everything in one file.
+- **Archives**: archived foods and meals can be restored.
 - **Themes**: light, dark or system.
-- **Backup**: save and restore everything with a file.
+
+Not there yet:
+
+- **Day**: calories, macros, salt, free sugar and fibre against the day's goal, with meals planned several days ahead and meals composed on the spot.
+- **Goals**: free-form goals computed from body data.
 
 The interface is in French. LowCalc does not give medical advice.
 
@@ -59,7 +69,7 @@ The interface is in French. LowCalc does not give medical advice.
 - **One network request**: the lookup of a product on [Open Food Facts](https://world.openfoodfacts.org) after a barcode scan. No personal data is sent.
 - **Camera**: only to read a barcode, on the scan screen. The images stay on the phone, and none is kept.
 - **No account**: no server, synchronisation or advertising.
-- **Backup file**: it is not encrypted, so keep it somewhere safe.
+- **Backup file**: it is not encrypted, so keep it somewhere safe. Android's automatic backup is off: only the file you export keeps your data if the phone is lost.
 
 Details in [architecture](docs/architecture.md#network-and-privacy).
 
@@ -76,7 +86,13 @@ Reasons in [ADR 0001](docs/adr/0001-native-android-stack.md), modules in [archit
 
 ## Installation
 
-Once a version is released, its APK is attached to it in the [GitHub Releases](https://github.com/tblt-gr/lowcalc/releases) of this repository. Android 9 or later is required.
+Android 9 or later is required. Each version is in the [GitHub Releases](https://github.com/tblt-gr/lowcalc/releases) of this repository, as an APK and its SHA-256 file.
+
+1. If you have the `v0.1.0` test version, uninstall it. Nothing is carried over from it.
+2. Download both files and [check the APK against its SHA-256](CONTRIBUTING.md#making-a-release).
+3. Open the APK on the phone, and allow the installation when Android asks.
+
+From `v0.2.0` on, releases are signed with one permanent key, so a new version installs over the one before and keeps your data. The release job refuses to sign with any other [certificate](config/release-certificate.sha256).
 
 ## Development
 
