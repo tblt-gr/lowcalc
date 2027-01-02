@@ -20,7 +20,26 @@ fibre_minimum = 14 × energy_target / 1000
 
 The `1e-9` rounds up an exact half that binary floating point holds just below it: 2.0 × 116.25 kg of lean mass is 232.5 g of protein, hence a target of 235 g.
 
-If `carbs` is negative (judged before rounding), the carbs target is 0, the screen explains why and the goal cannot be followed.
+If `carbs` is negative (judged before rounding), the carbs target is 0, the screen explains why and the goal cannot be followed. New body data or a new setting can make the followed goal so: it stays followed, with a carbs target of 0.
+
+## Body data
+
+The activity levels offered are the factors 1.15, 1.25, 1.40, 1.55 and 1.70. Any factor within the bounds below stays possible.
+
+Body metrics are displayed with weights (lean mass, target weight) to 0.1 kg and energies (basal rate, maintenance) to 1 kcal, with `round(x, step)`. The targets are computed from the values before this rounding.
+
+Body fat rates and the energy adjustment are fractions, 0.29 for 29 %. They are turned into percentages, and back, by moving the point in decimal: in binary, 0.29 × 100 is 28.999999999999996.
+
+## Goals
+
+| Setting | Step |
+|---|---|
+| Energy adjustment | 1 % |
+| Protein and fat | 0.1 g per kg of lean mass |
+
+A step is computed in decimal, and none goes past a bound below.
+
+The goals proposed at the first setup have adjustments of −13 %, 0 % and +10 %, each with 2.0 g of protein and 1.0 g of fat per kg of lean mass.
 
 ## Input bounds
 
@@ -76,6 +95,16 @@ The energy eaten is rounded to the kcal before comparison, and must be finite an
 
 With no adjustment, the target is reached when the rounded energy eaten differs from it by at most 5 % of the target; this limit is not rounded. For a target of 2000 kcal that is 1900 to 2100 kcal. For 2025 kcal, where 5 % is 101.25, it is 1924 to 2126 kcal.
 
+## Progress bar
+
+A bar shows a value, rounded as displayed, against its target, with the [rule of the nutrient](#nutrient-rules). Total sugar has no target.
+
+- Above a maximum, or above a target ± 5 % by more than 5 % of it, the whole bar is the value: it is filled up to `target / value`, and the rest, `1 − target / value`, is the surplus.
+- Otherwise there is no surplus, and the bar is filled up to `value / target`, its whole length at most.
+- An unknown value gives an empty bar. With a target of 0, any value above 0 fills the whole bar.
+
+For the energy, there is a surplus exactly when the [status](#energy-status) says that there is too much.
+
 ## Quantities, unknown values and totals
 
 - A quantity must be greater than zero and at most 100,000 g, ml or pieces, otherwise it is rejected.
@@ -111,6 +140,8 @@ A value equal to a limit is accepted. The limits, free sugar against total sugar
 ## Names
 
 The name of a food or of a meal is stored without U+FEFF, U+FFFE, U+FFFF and lone surrogates, which the database would change, then trimmed. It must not be blank once stored, and has at most 200 characters, counted in UTF-16 units.
+
+The name of a goal follows the same rule, with at most 40 characters. Two goals may have the same name. A copy takes the name without its final number, one that a space separates from the rest, then the first free number from 2: "Sèche" gives "Sèche 2", and "Sèche 2" gives "Sèche 3". The part before the number is cut so that the whole keeps within 40 characters.
 
 ## Display rounding
 
