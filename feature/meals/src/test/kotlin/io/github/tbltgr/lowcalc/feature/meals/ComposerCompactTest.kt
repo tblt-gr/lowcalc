@@ -7,6 +7,10 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -14,6 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
+import io.github.tbltgr.lowcalc.core.designsystem.component.FIGURE_INPUT_TAG
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -163,9 +168,18 @@ internal class ComposerCompactTest : ComposerRouteTest() {
         val node = field(MILK_QUANTITY).fetchSemanticsNode()
         compose.runOnUiThread { node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts) }
         val layout = layouts.single()
+        // Where the text is drawn, which the unit and the sides of the box are not part of.
+        val room =
+            compose.onNode(
+                hasTestTag(FIGURE_INPUT_TAG) and
+                    hasAnyAncestor(hasSetTextAction() and hasAnyDescendant(hasText(MILK_QUANTITY))),
+                useUnmergedTree = true,
+            )
         assertEquals(text, layout.layoutInput.text.text)
-        assertTrue("$text needs ${layout.size.width} of ${node.size.width}", layout.size.width < node.size.width)
-        assertTrue("$text scrolls", !layout.didOverflowWidth)
+        val width = room.fetchSemanticsNode().size.width
+        // How far the text goes: the layout itself is as wide as its room at least.
+        val needed = layout.getLineRight(0)
+        assertTrue("$text needs $needed of $width", needed < width)
     }
 
     @Test
@@ -174,9 +188,13 @@ internal class ComposerCompactTest : ComposerRouteTest() {
     @Test
     fun noLessAtTwiceTheTextSize() = readWholeAboveTheKeyboard(2f)
 
-    // 180 dp: the shortest keyboard that leaves the buttons in place, and so the least room for the field.
+    // 180 dp: a keyboard low enough to leave the buttons in place, under the field.
     @Test
-    fun noLessAtTwiceTheTextSizeWithTheButtonsKeptInPlace() = readWholeAboveTheKeyboard(2f, keyboard = 360)
+    fun noLessAtTwiceTheTextSizeWithTheButtonsKeptInPlace() {
+        readWholeAboveTheKeyboard(2f, keyboard = 360)
+
+        compose.assertInPlace(SAVE_MEAL)
+    }
 
     @Test
     fun whenTheLineDoesNotFitTheQuantityTakesALineAndTheStepsGoUnderIt() {

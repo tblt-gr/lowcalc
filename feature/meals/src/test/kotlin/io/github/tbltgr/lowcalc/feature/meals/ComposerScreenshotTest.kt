@@ -99,6 +99,8 @@ internal class ComposerScreenshotTest : ComposerRouteTest() {
         type(MEAL_NAME, "")
         type(OATS_QUANTITY, "")
         click(SAVE_MEAL)
+        // At a large text size the error of the quantity is under what is in sight.
+        compose.onNodeWithText("Entre une quantité supérieure à 0.", useUnmergedTree = true).performScrollTo()
         capture(name)
     }
 

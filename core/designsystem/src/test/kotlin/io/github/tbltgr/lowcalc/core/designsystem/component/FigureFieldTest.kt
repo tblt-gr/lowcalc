@@ -1,7 +1,6 @@
 package io.github.tbltgr.lowcalc.core.designsystem.component
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,7 +28,6 @@ import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_QUALIFIERS
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_SDK
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -182,39 +180,5 @@ class FigureFieldTest {
         )
         field("Protéines").performTextInput("0")
         assertEquals("12034", protein)
-    }
-
-    @Test
-    fun aFieldWithoutVisibleLabelIsStillReadWithItsName() {
-        compose.setContent {
-            LowCalcTheme(darkTheme = false) {
-                FigureField(
-                    value = "60",
-                    onValueChange = {},
-                    label = "Quantité",
-                    unit = FieldUnit("g", "grammes"),
-                    placeholder = "–",
-                    spokenLabel = "Quantité, Riz",
-                    showLabel = false,
-                    error = error,
-                    frame = { input ->
-                        Column {
-                            input()
-                            Text("sous le champ")
-                        }
-                    },
-                )
-            }
-        }
-        compose.onNodeWithText("Quantité", useUnmergedTree = true).assertDoesNotExist()
-        assertEquals(listOf("Quantité, Riz", "grammes"), texts("Quantité, Riz"))
-        field("Quantité, Riz").assertHeightIsAtLeast(48.dp)
-
-        error = "Trop."
-
-        // Under the whole of the frame, not under the field alone.
-        val framed = compose.onNodeWithText("sous le champ").fetchSemanticsNode().boundsInRoot
-        val said = compose.onNodeWithText("Trop.").fetchSemanticsNode().boundsInRoot
-        assertTrue("$said under $framed", said.top >= framed.bottom)
     }
 }

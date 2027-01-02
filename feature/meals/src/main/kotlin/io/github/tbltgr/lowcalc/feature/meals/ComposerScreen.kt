@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -41,12 +42,10 @@ internal fun ComposerScreen(
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .semantics { paneTitle = title },
     ) {
-        // Too short to hold the header and the buttons in place around a field: they scroll with it. The
-        // composer has a row of buttons more than the other forms.
-        val least = LowCalcTheme.sizes.shortScreen + LowCalcTheme.sizes.touchTarget
-        val scrolled = maxHeight < least && status == ComposerStatus.READY
+        val room = rememberComposerRoom(state.failures)
+        val scrolled = room.isShort(maxHeight) && status == ComposerStatus.READY
         val header = @Composable {
-            ScreenHeader(title = title) {
+            ScreenHeader(title = title, modifier = Modifier.onSizeChanged { room.header = it.height }) {
                 CrossButton(stringResource(R.string.composer_close), onClick = actions.onClose)
             }
         }
@@ -79,9 +78,9 @@ internal fun ComposerScreen(
                                         .padding(top = LowCalcTheme.spacing.xs, bottom = LowCalcTheme.spacing.md),
                             )
                         }
-                        if (scrolled) ComposerFooter(state, actions, focus)
+                        if (scrolled) ComposerFooter(state, actions, focus, room.footerPlace)
                     }
-                    if (!scrolled) ComposerFooter(state, actions, focus)
+                    if (!scrolled) ComposerFooter(state, actions, focus, room.footerPlace)
                 }
             }
         }

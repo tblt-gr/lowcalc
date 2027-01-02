@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.error
@@ -45,6 +46,9 @@ import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
  * longer paste is cut in words, and refused whole in a figure, which a cut would turn into another.
  */
 internal const val MAX_TYPED_LENGTH = 1_000
+
+/** Marks, for the tests, the room the text of a field is drawn in. */
+const val FIGURE_INPUT_TAG = "figure_input"
 
 /** What is drawn and said around what is typed. */
 internal data class FieldDecoration(
@@ -81,17 +85,16 @@ internal fun Field(
     val input = rememberSyncedText(value)
     val report by rememberUpdatedState(onValueChange)
     var focused by remember { mutableStateOf(false) }
-    Column(
-        modifier =
-            modifier
-                .keptInView(focused, decoration.error)
-                .onFocusChanged { focused = it.hasFocus },
-    ) {
+    // The focus of the input alone: what the frame holds beside it does not light its outline.
+    Column(modifier.keptInView(focused, decoration.error)) {
         frame {
             BasicTextField(
                 state = input.field,
                 modifier =
-                    inputModifier.fillMaxWidth().semantics { decoration.error?.let { error(it) } },
+                    inputModifier
+                        .onFocusChanged { focused = it.hasFocus }
+                        .fillMaxWidth()
+                        .semantics { decoration.error?.let { error(it) } },
                 // Sees what the user types, not what the caller sets.
                 inputTransformation =
                     InputTransformation {
@@ -198,9 +201,14 @@ private fun FieldBox(
                 ),
         contentAlignment = Alignment.CenterStart,
     ) {
-        // Nothing to see: the name TalkBack reads, which no label carries.
+        // Nothing to see: the name TalkBack reads, which no label carries. It has a size, or TalkBack would not get
+        // it.
         if (!decoration.showLabel) {
-            Spacer(Modifier.clearAndSetSemantics { text = AnnotatedString(decoration.spokenLabel) })
+            Spacer(
+                Modifier
+                    .size(LowCalcTheme.sizes.hairline)
+                    .clearAndSetSemantics { text = AnnotatedString(decoration.spokenLabel) },
+            )
         }
         Row(
             horizontalArrangement =
@@ -209,7 +217,9 @@ private fun FieldBox(
                 ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.weight(1f).padding(vertical = LowCalcTheme.spacing.sm)) { textField() }
+            Box(
+                Modifier.weight(1f).padding(vertical = LowCalcTheme.spacing.sm).testTag(FIGURE_INPUT_TAG),
+            ) { textField() }
             decoration.unit?.let {
                 Text(
                     text = it.symbol,

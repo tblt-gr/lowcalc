@@ -3,8 +3,13 @@ package io.github.tbltgr.lowcalc.feature.meals
 import android.graphics.Insets
 import android.view.View
 import android.view.WindowInsets
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -37,4 +42,16 @@ internal fun ComposeTestRule.assertInSight(
     assertEquals("the height of $what left in sight", fetched.size.height.toFloat(), bounds.height)
     val top = onRoot().fetchSemanticsNode().boundsInRoot.bottom - keyboard
     assertTrue("$what ends at ${bounds.bottom}, the keyboard starts at $top", bounds.bottom <= top)
+}
+
+private val scrolls = hasAnyAncestor(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollBy))
+
+/** What says [text] stays where it is, out of the scroll. */
+internal fun ComposeTestRule.assertInPlace(text: String) {
+    onNodeWithText(text).assert(!scrolls)
+}
+
+/** What says [text] scrolls with the list. */
+internal fun ComposeTestRule.assertScrolls(text: String) {
+    onNodeWithText(text).assert(scrolls)
 }
