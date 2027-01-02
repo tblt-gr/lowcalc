@@ -34,7 +34,7 @@ private fun goal(
 @RunWith(RobolectricTestRunner::class)
 class FollowedTargetsTest {
     private val database = DataModule.database(RuntimeEnvironment.getApplication())
-    private val profile = DataModule.profileRepository(database)
+    private val profile = DataModule.profileRepository(database, DataModule.today())
     private val goals = database.goalDao()
 
     @After

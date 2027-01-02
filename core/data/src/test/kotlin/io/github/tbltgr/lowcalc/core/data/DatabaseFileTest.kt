@@ -35,7 +35,7 @@ class DatabaseFileTest {
             val database = DataModule.database(context)
             // The setting is per connection: a read that comes first must not be the only one to get it.
             database.number("PRAGMA user_version")
-            DataModule.profileRepository(database).setThemeMode(ThemeMode.DARK)
+            DataModule.profileRepository(database, DataModule.today()).setThemeMode(ThemeMode.DARK)
 
             val pragmas =
                 database.useWriterConnection { connection ->
@@ -96,7 +96,7 @@ class DatabaseFileTest {
     ) {
         val range =
             DataModule.database(context).let { database ->
-                val repository = DataModule.profileRepository(database)
+                val repository = DataModule.profileRepository(database, DataModule.today())
                 repository.setThemeMode(ThemeMode.DARK)
                 repository.setBody(BodyProfile(weightKg = 80.0, bodyFat = 0.2, targetBodyFat = 0.15, activity = 1.4))
                 damagedBytes(database).also { database.close() }
@@ -107,7 +107,7 @@ class DatabaseFileTest {
         file.writeBytes(damaged)
 
         val database = DataModule.database(context)
-        val repository = DataModule.profileRepository(database)
+        val repository = DataModule.profileRepository(database, DataModule.today())
         val read = runCatching { repository.themeMode.first() }
         val write = runCatching { repository.setThemeMode(ThemeMode.LIGHT) }
         database.close()

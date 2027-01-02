@@ -11,4 +11,7 @@ internal interface SchemaDao {
 
     @Query("SELECT * FROM schema_slot ORDER BY position, id")
     suspend fun slots(): List<SchemaSlotEntity>
+
+    @Query("DELETE FROM schema_slot")
+    suspend fun deleteSlots()
 }

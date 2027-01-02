@@ -9,6 +9,7 @@ import app.cash.turbine.test
 import io.github.tbltgr.lowcalc.core.data.db.LowCalcDatabase
 import io.github.tbltgr.lowcalc.core.data.db.ProfileDao
 import io.github.tbltgr.lowcalc.core.data.db.ProfileEntity
+import io.github.tbltgr.lowcalc.core.domain.day.SystemToday
 import io.github.tbltgr.lowcalc.core.domain.goal.BodyProfile
 import io.github.tbltgr.lowcalc.core.domain.settings.ThemeMode
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +39,7 @@ class RoomProfileRepositoryTest {
             .inMemoryDatabaseBuilder<LowCalcDatabase>(RuntimeEnvironment.getApplication())
             .setDriver(BundledSQLiteDriver())
             .build()
-    private val repository = RoomProfileRepository(database.profileDao())
+    private val repository = RoomProfileRepository(database, SystemToday)
 
     @After
     fun close() = database.close()
@@ -90,13 +91,13 @@ class RoomProfileRepositoryTest {
     @Test
     fun aThemeWriteIsNotABodyChange() =
         runTest {
-            val row = ProfileEntity(1, BODY.weightKg, BODY.bodyFat, BODY.targetBodyFat, BODY.activity, "SYSTEM")
+            val row = ProfileEntity(1, BODY.weightKg, BODY.bodyFat, BODY.targetBodyFat, BODY.activity, "SYSTEM", null)
             val dao =
                 object : ProfileDao by database.profileDao() {
                     override fun profile() = flowOf(row, row.copy(themeMode = "DARK"))
                 }
 
-            assertEquals(listOf(BODY), RoomProfileRepository(dao).body.toList())
+            assertEquals(listOf(BODY), RoomProfileRepository(database, SystemToday, dao).body.toList())
         }
 
     @Test

@@ -18,6 +18,8 @@ import io.github.tbltgr.lowcalc.core.data.db.LowCalcDatabase
 import io.github.tbltgr.lowcalc.core.data.db.MIGRATION_1_2
 import io.github.tbltgr.lowcalc.core.data.db.MIGRATION_2_3
 import io.github.tbltgr.lowcalc.core.data.db.MIGRATION_3_4
+import io.github.tbltgr.lowcalc.core.domain.day.SystemToday
+import io.github.tbltgr.lowcalc.core.domain.day.Today
 import io.github.tbltgr.lowcalc.core.domain.food.FoodRepository
 import io.github.tbltgr.lowcalc.core.domain.meal.SavedMealRepository
 import io.github.tbltgr.lowcalc.core.domain.settings.ProfileRepository
@@ -50,7 +52,13 @@ internal object DataModule {
             ).build()
 
     @Provides
-    fun profileRepository(database: LowCalcDatabase): ProfileRepository = RoomProfileRepository(database.profileDao())
+    fun today(): Today = SystemToday
+
+    @Provides
+    fun profileRepository(
+        database: LowCalcDatabase,
+        today: Today,
+    ): ProfileRepository = RoomProfileRepository(database, today)
 
     @Provides
     fun foodRepository(database: LowCalcDatabase): FoodRepository = RoomFoodRepository(database, Clock.systemUTC())
