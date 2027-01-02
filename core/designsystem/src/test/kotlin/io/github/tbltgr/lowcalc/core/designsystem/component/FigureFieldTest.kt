@@ -147,6 +147,24 @@ class FigureFieldTest {
         assertEquals("Riz complet", name)
     }
 
+    // Cut, it would be another number.
+    @Test
+    fun aPasteTooLongForAFigureChangesNothing() {
+        content()
+        field("Protéines").performTextInput("125")
+        field("Protéines").performSemanticsAction(SemanticsActions.SetSelection) { check(it(1, 1, false)) }
+
+        field("Protéines").performTextInput("9".repeat(1_000))
+
+        assertEquals("125", protein)
+        assertEquals(
+            TextRange(1),
+            field("Protéines").fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange],
+        )
+        field("Protéines").performTextInput("0")
+        assertEquals("1025", protein)
+    }
+
     @Test
     fun theTextAndTheCursorSurviveARecreation() {
         val restoration = StateRestorationTester(compose)

@@ -95,8 +95,8 @@ class FoodsListTest {
 
         compose
             .onNodeWithContentDescription(
-                "Flocons d’avoine, 1 kilocalorie, 1 gramme de protéines, 60 grammes de glucides, " +
-                    "0 gramme de lipides",
+                "Flocons d’avoine, 1 kilocalorie, 0 gramme de lipides, 60 grammes de glucides, " +
+                    "1 gramme de protéines",
             ).assertExists()
     }
 
@@ -107,7 +107,7 @@ class FoodsListTest {
         drawn("–\u00A0g")[0].assertExists()
         drawn("0\u00A0g").assertCountEquals(0)
         drawn("À compléter")[0].assertExists()
-        compose.onNodeWithContentDescription("lipides inconnus, À compléter", substring = true).assertExists()
+        compose.onNodeWithContentDescription("lipides inconnus", substring = true).assertExists()
     }
 
     @Test
@@ -117,7 +117,7 @@ class FoodsListTest {
         drawn("–\u00A0kcal")[0].assertExists()
         compose
             .onNodeWithContentDescription(
-                "Tarte, énergie inconnue, protéines inconnues, glucides inconnus, lipides inconnus, À compléter",
+                "Tarte, énergie inconnue, lipides inconnus, glucides inconnus, protéines inconnues, À compléter",
             ).assertExists()
     }
 
@@ -127,7 +127,7 @@ class FoodsListTest {
 
         drawn("pour 100\u00A0ml")[0].assertExists()
         drawn("pour 1\u00A0pièce")[0].assertExists()
-        compose.onNodeWithContentDescription("lipides, pour 100\u00A0ml", substring = true).assertExists()
+        compose.onNodeWithContentDescription("protéines, pour 100\u00A0ml", substring = true).assertExists()
     }
 
     @Test

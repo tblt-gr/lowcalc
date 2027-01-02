@@ -82,6 +82,19 @@ class FoodFormWritesTest : FoodFormViewModelSupport() {
     }
 
     @Test
+    fun leavingDuringLoadRemainsDoneWhenReadFinishes() {
+        val repository = FakeFormRepository(stored())
+        val gate = CompletableDeferred<Unit>()
+        repository.readGate = gate
+        val viewModel = formOn(repository)
+
+        viewModel.leave()
+        gate.complete(Unit)
+
+        assertEquals(FormDone.Left, viewModel.form.done)
+    }
+
+    @Test
     fun aFoodThatIsNotThereOrCannotBeReadIsSaid() {
         assertEquals(FormStatus.GONE, formOn(FakeFormRepository()).form.status)
 

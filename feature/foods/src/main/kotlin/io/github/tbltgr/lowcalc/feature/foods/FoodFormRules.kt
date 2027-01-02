@@ -157,10 +157,17 @@ internal fun FoodFormState.errors(): Map<FormTarget, FormError> {
 
 /** What a save would take of what is typed: two inputs that give the same leave nothing to lose. */
 private fun FoodInput.saved(): List<Any?> =
-    listOf(storedName(name), base, freeSugar) +
+    listOf(
+        storedName(name),
+        base,
+        freeSugar.takeUnless {
+            it == FreeSugarKind.VALUE &&
+                number(Nutrient.FREE_SUGAR).isBlank()
+        },
+    ) +
         Nutrient.entries.map { nutrient ->
             val counts = nutrient != Nutrient.FREE_SUGAR || freeSugar == FreeSugarKind.VALUE
-            number(nutrient).takeIf { counts && it.isNotBlank() }
+            number(nutrient).takeIf { counts && it.isNotBlank() }?.let { text -> number(text) ?: text }
         }
 
 /** Whether leaving the form would lose something. */

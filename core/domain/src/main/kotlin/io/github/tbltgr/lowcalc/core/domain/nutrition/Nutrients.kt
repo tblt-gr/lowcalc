@@ -1,6 +1,6 @@
 package io.github.tbltgr.lowcalc.core.domain.nutrition
 
-enum class Nutrient { ENERGY, PROTEIN, CARBS, FAT, FIBER, SALT, SUGAR, FREE_SUGAR }
+enum class Nutrient { ENERGY, FAT, CARBS, SUGAR, FREE_SUGAR, FIBER, PROTEIN, SALT }
 
 enum class FoodBase { G100, ML100, PIECE }
 

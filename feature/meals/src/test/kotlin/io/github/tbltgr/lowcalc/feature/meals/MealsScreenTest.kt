@@ -75,8 +75,8 @@ internal class MealsScreenTest : MealsRouteTest() {
             SemanticsMatcher.expectValue(
                 SemanticsProperties.ContentDescription,
                 listOf(
-                    "Porridge, 1\u202F362 kilocalories, 10 grammes de protéines, glucides inconnus, " +
-                        "5 grammes de lipides",
+                    "Porridge, 1\u202F362 kilocalories, 5 grammes de lipides, glucides inconnus, " +
+                        "10 grammes de protéines",
                 ),
             ),
         )
@@ -98,9 +98,9 @@ internal class MealsScreenTest : MealsRouteTest() {
         )
 
         listOf(
-            "Flocons, 250 kilocalories, 25 grammes de protéines, 50 grammes de glucides, 13 grammes de lipides",
-            "Lait, 500 kilocalories, 50 grammes de protéines, 100 grammes de glucides, 25 grammes de lipides",
-            "Œufs, 300 kilocalories, 30 grammes de protéines, 60 grammes de glucides, 15 grammes de lipides",
+            "Flocons, 250 kilocalories, 13 grammes de lipides, 50 grammes de glucides, 25 grammes de protéines",
+            "Lait, 500 kilocalories, 25 grammes de lipides, 100 grammes de glucides, 50 grammes de protéines",
+            "Œufs, 300 kilocalories, 15 grammes de lipides, 60 grammes de glucides, 30 grammes de protéines",
         ).forEach { compose.onNodeWithContentDescription(it).assertIsDisplayed() }
     }
 
@@ -112,7 +112,7 @@ internal class MealsScreenTest : MealsRouteTest() {
 
         compose
             .onNodeWithContentDescription(
-                "Porridge, 1 kilocalorie, 0 gramme de protéines, 1 gramme de glucides, 2 grammes de lipides",
+                "Porridge, 1 kilocalorie, 2 grammes de lipides, 1 gramme de glucides, 0 gramme de protéines",
             ).assertIsDisplayed()
     }
 
@@ -123,7 +123,7 @@ internal class MealsScreenTest : MealsRouteTest() {
 
         compose
             .onNodeWithContentDescription(
-                "Porridge, énergie inconnue, protéines inconnues, glucides inconnus, lipides inconnus",
+                "Porridge, énergie inconnue, lipides inconnus, glucides inconnus, protéines inconnues",
             ).assertIsDisplayed()
     }
 

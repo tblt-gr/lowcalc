@@ -27,14 +27,28 @@ class BackupRestoredValuesTest {
 
     private fun at(time: String) = Instant.parse(time)
 
-    /** In the order of [Nutrient], null for an unknown value. */
-    private fun values(vararg values: Double?) =
-        Nutrients(
-            Nutrient.entries
-                .zip(values)
-                .mapNotNull { (n, value) -> value?.let { n to it } }
-                .toMap(),
-        )
+    /** In an order written here, whatever that of [Nutrient]. Null for an unknown value. */
+    private fun values(
+        energy: Double?,
+        protein: Double?,
+        carbs: Double?,
+        fat: Double?,
+        fiber: Double?,
+        salt: Double?,
+        sugar: Double?,
+        freeSugar: Double?,
+    ) = Nutrients(
+        listOf(
+            Nutrient.ENERGY to energy,
+            Nutrient.PROTEIN to protein,
+            Nutrient.CARBS to carbs,
+            Nutrient.FAT to fat,
+            Nutrient.FIBER to fiber,
+            Nutrient.SALT to salt,
+            Nutrient.SUGAR to sugar,
+            Nutrient.FREE_SUGAR to freeSugar,
+        ).mapNotNull { (nutrient, value) -> value?.let { nutrient to it } }.toMap(),
+    )
 
     @Test
     fun eachFoodHasItsOwnValuesInEachField() =

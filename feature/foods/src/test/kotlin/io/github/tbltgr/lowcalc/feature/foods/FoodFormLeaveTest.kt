@@ -152,6 +152,17 @@ class FoodFormLeaveTest {
     }
 
     @Test
+    fun equivalentNumberAndEmptyValueLeaveWithoutQuestion() {
+        show()
+        compose.type(ENERGY, "362,0")
+        tap("Valeur")
+
+        cross()
+
+        assertLeft()
+    }
+
+    @Test
     fun aTextThatIsNoNumberIsAChange() {
         show()
         compose.type("Fibres", ",")

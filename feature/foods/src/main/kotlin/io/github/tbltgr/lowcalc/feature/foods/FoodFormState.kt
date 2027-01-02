@@ -14,14 +14,14 @@ internal enum class FormTarget {
     BARCODE,
     BASE,
     ENERGY,
-    PROTEIN,
-    CARBS,
     FAT,
-    FIBER,
-    SALT,
+    CARBS,
     SUGAR,
     FREE_SUGAR,
     FREE_SUGAR_VALUE,
+    FIBER,
+    PROTEIN,
+    SALT,
 }
 
 /** The field of [nutrient]; that of the free sugar is the one of its "Valeur". */

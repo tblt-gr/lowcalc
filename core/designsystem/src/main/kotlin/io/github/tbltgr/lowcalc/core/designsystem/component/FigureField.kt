@@ -50,6 +50,7 @@ fun FigureField(
         lines = TextFieldLineLimits.SingleLine,
         modifier = modifier,
         onNext = onNext,
+        refusesTooLong = true,
     )
 }
 

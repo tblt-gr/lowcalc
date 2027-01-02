@@ -16,7 +16,6 @@ A calm, precise kitchen. It must not look generated: no decorative gradient, col
 - **Active state**: accent colour and an underline for tabs and selected items. Accent colour only, with no line, fill or border, for display choices (theme, recap or breakdown); their selected state is exposed to TalkBack.
 - A bar over its limit stops at the target and continues in the surplus colour. For a minimum or a reference it stops at full width. A shortfall is read from the incomplete bar and the target shown.
 - No warning messages in the day view.
-- The composer of a meal shows its nutrients in the order of a French nutrition label: energy, fat, carbs, free sugar, fibre, protein, salt.
 - Animations are short and tied to an action.
 
 ## Navigation and gestures
@@ -52,6 +51,7 @@ Shared building blocks live in [core/designsystem/component](../core/designsyste
 - In a list, "Annuler" brings the restored row into view if it is not, and an icon beside a figure grows with the text.
 - The undo message inverts the colours of the theme, appears and goes without moving, and stays 5 s, or longer when the accessibility settings ask for it. A new message replaces the one shown. A screen that comes back, after a rotation or a change of tab, shows the message again, but not more than 10 s after the action or the failed undo, or after the accessibility timeout when that is longer. A failed undo brings the message back, unless a newer one is there. A restored backup drops the message: the row it names may now be another. A touch on the message does not reach what it covers.
 - A confirmation is a bottom sheet with two buttons side by side, stacked when a label does not fit. The confirm button has the destructive colour, or the accent colour when nothing is lost. Back and a tap outside dismiss it.
+- Nutrients follow the order of a French nutrition label: energy, fat, carbs, total sugar, free sugar, fibre, protein, salt. Screens omit those they do not show.
 - A figure is written with a comma and a narrow space between thousands; an unknown one is "–". Tabular figures apply to digits only.
 
 ## States and accessibility
