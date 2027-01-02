@@ -32,6 +32,7 @@ private val SCHEMAS =
         1 to "2d09cfe0848682e7bfdcc8fd0567a9e769a1978f9b619b09b8470413b4d331fe",
         2 to "b41d710bf1eb9f68a8a44cd08609d978412e95eb6d473cdd354a451ce74239f0",
         3 to "f074401fc409fca4dd955c66f2cbc28270209cd15f68bfeb6c57d7755193d127",
+        4 to "66f329e35eb847fe2f28420560d0c1ff7032f4a973b269ca92eb2e3728945923",
     )
 
 private val PROFILE = listOf("1", "80.0", "0.2", "0.15", "1.4", "DARK")

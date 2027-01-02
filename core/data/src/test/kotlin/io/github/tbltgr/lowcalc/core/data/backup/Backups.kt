@@ -49,7 +49,7 @@ private const val FOOD_COLUMNS =
 private const val MEAL_COLUMNS = "id, name, created_at, updated_at, archived_at"
 
 /** The values of a profile row that was never written to. */
-private val DEFAULT_PROFILE = listOf("1", null, null, null, null, "SYSTEM")
+private val DEFAULT_PROFILE = listOf("1", null, null, null, null, "SYSTEM", null)
 
 /**
  * Everything the database holds that a backup covers: not the ids of the ingredients, nor the normalized names,
