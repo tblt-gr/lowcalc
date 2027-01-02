@@ -76,12 +76,15 @@ internal class FakeDocuments : BackupFiles {
 
     /** The document is emptied, and no stream is given. */
     var emptiesWithoutAStream = false
+    var contentBeforeOpenFailure: String? = null
     var readFailure: IOException? = null
     var writeFailure: Throwable? = null
     var closeFailure: Throwable? = null
     var sizeFailure: Throwable? = null
     var deleteFailure: Throwable? = null
     var givesSize = true
+    var sizeUnknownAfterOpen = false
+    private var triedOpening = false
 
     /** The provider answers that it did not delete. */
     var keepsDocuments = false
@@ -110,6 +113,8 @@ internal class FakeDocuments : BackupFiles {
     }
 
     override fun openToWrite(document: Uri): OutputStream? {
+        triedOpening = true
+        contentBeforeOpenFailure?.let { stored[document] = it.toByteArray() }
         openFailure?.let { throw it }
         if (emptiesWithoutAStream) stored[document] = ByteArray(0)
         if (noStream || emptiesWithoutAStream) return null
@@ -131,7 +136,7 @@ internal class FakeDocuments : BackupFiles {
 
     override fun size(document: Uri): Long? {
         sizeFailure?.let { throw it }
-        return if (givesSize) stored[document]?.size?.toLong() else null
+        return if (givesSize && !(sizeUnknownAfterOpen && triedOpening)) stored[document]?.size?.toLong() else null
     }
 
     override fun delete(document: Uri): Boolean {

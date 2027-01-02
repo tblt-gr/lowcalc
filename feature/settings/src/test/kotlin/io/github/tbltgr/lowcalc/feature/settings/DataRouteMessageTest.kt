@@ -35,6 +35,19 @@ class DataRouteMessageTest {
     }
 
     @Test
+    fun anUncertainEarlierBackupIsDescribedWithoutAskingToDeleteIt() {
+        screen.documents.put("an earlier backup")
+        screen.documents.noStream = true
+        screen.show()
+        compose.runOnIdle { screen.viewModel.export(PICKED_DOCUMENT) }
+
+        screen.says(
+            "La sauvegarde n’a pas pu être enregistrée. Si ce fichier contenait une ancienne sauvegarde, " +
+                "elle pourrait être endommagée. Vérifie-la et exporte vers un nouveau fichier.",
+        )
+    }
+
+    @Test
     fun aMessageSeenIsNotSaidAgainOnceTheScreenWasLeft() {
         screen.show()
         export()
