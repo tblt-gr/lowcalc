@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -187,9 +186,17 @@ private fun FieldBox(
             focused -> colors.accent
             else -> colors.hairline
         }
+    // Without a label, the box has the name TalkBack reads: a node of its own would be left out once covered.
+    val named =
+        if (decoration.showLabel) {
+            Modifier
+        } else {
+            Modifier.semantics { text = AnnotatedString(decoration.spokenLabel) }
+        }
     Box(
         modifier =
             modifier
+                .then(named)
                 .fillMaxWidth()
                 .clip(shape)
                 .background(colors.surface)
@@ -201,15 +208,6 @@ private fun FieldBox(
                 ),
         contentAlignment = Alignment.CenterStart,
     ) {
-        // Nothing to see: the name TalkBack reads, which no label carries. It has a size, or TalkBack would not get
-        // it.
-        if (!decoration.showLabel) {
-            Spacer(
-                Modifier
-                    .size(LowCalcTheme.sizes.hairline)
-                    .clearAndSetSemantics { text = AnnotatedString(decoration.spokenLabel) },
-            )
-        }
         Row(
             horizontalArrangement =
                 Arrangement.spacedBy(

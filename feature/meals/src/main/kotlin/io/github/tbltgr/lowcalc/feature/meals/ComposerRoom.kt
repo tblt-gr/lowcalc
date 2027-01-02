@@ -8,6 +8,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -41,16 +42,22 @@ internal class ComposerRoom(
         Modifier.bringIntoViewRequester(footerView).onSizeChanged { footer = it.height }
 }
 
-/** A new failure, said in the footer, brings it into view. */
+/**
+ * A new failure, said in the footer, brings it into view. The one already shown does not, when the composer comes
+ * back from the picker or from a rotation.
+ */
 @Composable
 internal fun rememberComposerRoom(failures: Int): ComposerRoom {
     val footerView = remember { BringIntoViewRequester() }
     val room = remember { ComposerRoom(footerView) }
+    // The count last shown: a success sets it back to 0, and the next failure is new again.
+    var shown by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(failures) {
-        if (failures == 0) return@LaunchedEffect
+        val newer = failures > shown
         // Measured with its message first, then placed where that leaves it.
-        repeat(2) { withFrameNanos {} }
-        footerView.bringIntoView()
+        if (newer) repeat(2) { withFrameNanos {} }
+        shown = failures
+        if (newer) footerView.bringIntoView()
     }
     return room
 }

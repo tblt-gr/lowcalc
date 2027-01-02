@@ -1,15 +1,21 @@
 package io.github.tbltgr.lowcalc.core.designsystem.component
 
+import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityNodeProvider
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -22,6 +28,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_QUALIFIERS
@@ -103,6 +110,48 @@ class FigureFieldWithoutLabelTest {
         assertFalse("${name.boundsInRoot}", name.boundsInRoot.isEmpty)
     }
 
+    // The tree the accessibility service is given leaves out a node that others cover.
+    @Test
+    fun theNameOfAFieldWithoutLabelIsGivenToTalkBackWhateverTheFieldHolds() {
+        var value by mutableStateOf("60")
+        var top by mutableStateOf(0.dp)
+        lateinit var view: View
+        compose.setContent {
+            view = LocalView.current
+            LowCalcTheme(darkTheme = false) {
+                // Cut by the top of the list, as a field scrolled half out is.
+                Box(Modifier.clipToBounds()) {
+                    FigureField(
+                        value,
+                        {},
+                        "Quantité",
+                        grams,
+                        "–",
+                        modifier = Modifier.offset { IntOffset(0, top.roundToPx()) },
+                        error = error,
+                        spokenLabel = "Quantité, Riz",
+                        showLabel = false,
+                    )
+                }
+            }
+        }
+
+        // What is read under the edit box, in order.
+        fun offered(): List<String> {
+            compose.waitForIdle()
+            val box = compose.onNode(hasSetTextAction()).fetchSemanticsNode().id
+            return compose.runOnUiThread { view.accessibilityNodeProvider.saidUnder(box) }
+        }
+
+        assertEquals(listOf("Quantité, Riz", "grammes"), offered())
+        value = ""
+        assertEquals(listOf("Quantité, Riz", "grammes", "–"), offered())
+        error = "Trop."
+        assertEquals(listOf("Quantité, Riz", "grammes", "–"), offered())
+        top = (-12).dp
+        assertEquals(listOf("Quantité, Riz", "grammes", "–"), offered())
+    }
+
     @Test
     fun theOutlineFollowsTheFocusOfTheInputAlone() {
         compose.setContent {
@@ -130,5 +179,17 @@ class FigureFieldWithoutLabelTest {
 
         val after = field("Quantité").captureToImage().toPixelMap()
         assertEquals(atRest.buffer.toList(), after.buffer.toList())
+    }
+}
+
+// Follows the children each node declares, as TalkBack does: asked for by its id, a node that is not in the
+// tree still answers, with an empty one. The link to a child has no public getter.
+private fun AccessibilityNodeProvider.saidUnder(id: Int): List<String> {
+    val node = checkNotNull(createAccessibilityNodeInfo(id))
+    val childId = AccessibilityNodeInfo::class.java.getMethod("getChildId", Int::class.javaPrimitiveType)
+    return (0 until node.childCount).flatMap { index ->
+        val child = (childId.invoke(node, index) as Long shr Int.SIZE_BITS).toInt()
+        val info = checkNotNull(createAccessibilityNodeInfo(child))
+        listOfNotNull(info.text, info.contentDescription).map { it.toString() } + saidUnder(child)
     }
 }
