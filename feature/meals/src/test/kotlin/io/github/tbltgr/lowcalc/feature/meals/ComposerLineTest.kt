@@ -1,5 +1,6 @@
 package io.github.tbltgr.lowcalc.feature.meals
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -9,9 +10,13 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
@@ -19,8 +24,13 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeUp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+
+// Between the two taps of a double tap.
+private const val DOUBLE_TAP_MILLIS = 120L
 
 /** The lines of the composer under a finger, under TalkBack and on the keyboard. */
 internal class ComposerLineTest : ComposerRouteTest() {
@@ -151,6 +161,96 @@ internal class ComposerLineTest : ComposerRouteTest() {
             field(from).performImeAction()
             field(to).assertIsFocused().assertIsDisplayed()
         }
+    }
+
+    // The next line moves up under the finger as the first one goes.
+    @Test
+    fun aDoubleTapOnRetirerRemovesOneLineOnly() {
+        show(id = 1)
+        tapName("Flocons d’avoine")
+        tapName("Lait demi-écrémé")
+        val remove = compose.onNodeWithContentDescription("Retirer, Flocons d’avoine").performScrollTo()
+        val finger = remove.fetchSemanticsNode().boundsInRoot.center
+
+        quickly({ tapAt(finger) }, { tapAt(finger) })
+
+        field(OATS_QUANTITY).assertDoesNotExist()
+        field(MILK_QUANTITY).assertExists()
+        field(EGG_QUANTITY).assertExists()
+        val next = compose.onNodeWithContentDescription("Retirer, Lait demi-écrémé")
+        assertEquals(finger, next.fetchSemanticsNode().boundsInRoot.center)
+
+        rest()
+        tapAt(finger)
+        compose.waitForIdle()
+
+        field(MILK_QUANTITY).assertDoesNotExist()
+    }
+
+    @Test
+    fun quickTapsWhileTheSameLinesAreThereAllCount() {
+        show(id = 1)
+        val more = compose.onNodeWithContentDescription("Plus 10\u00A0g, Flocons d’avoine")
+        more.performScrollTo()
+
+        quickly({ more.performClick() }, { more.performClick() }, { more.performClick() })
+
+        assertEquals("90", typed(OATS_QUANTITY))
+        type(OATS_QUANTITY, "75")
+        more.performScrollTo()
+        quickly({ more.performClick() })
+        assertEquals("85", typed(OATS_QUANTITY))
+    }
+
+    @Test
+    fun aLineJustAddedTakesATouchOnceTheComposerIsBack() {
+        show(id = 1)
+        tapSaid("Plus 10\u00A0g, Flocons d’avoine")
+
+        onViewModel { scanned(Egg.id) }
+        rest()
+        compose.onAllNodes(hasContentDescription("Plus 1\u00A0pièce, Œuf"))[1].performScrollTo().performClick()
+        compose.waitForIdle()
+
+        val eggs = compose.onAllNodes(hasText(EGG_QUANTITY)).fetchSemanticsNodes()
+        assertEquals(listOf("2", "2"), eggs.map { it.config[SemanticsProperties.EditableText].text })
+    }
+
+    @Test
+    fun theLinesScrollUnderTheFinger() {
+        show(id = 1)
+        val name = line("Flocons d’avoine")
+        val top = name.fetchSemanticsNode().positionInRoot.y
+
+        name.performTouchInput { swipeUp(startY = bottom, endY = bottom - height * 4) }
+        compose.waitForIdle()
+
+        assertTrue(name.fetchSemanticsNode().positionInRoot.y < top)
+    }
+
+    // A TalkBack action is no touch, however close to the one before.
+    @Test
+    fun talkBackRemovesTwoLinesInARow() {
+        show(id = 1)
+
+        quickly({ talkBackRemoves("Flocons d’avoine") }, { talkBackRemoves("Lait demi-écrémé") })
+
+        field(OATS_QUANTITY).assertDoesNotExist()
+        field(MILK_QUANTITY).assertDoesNotExist()
+    }
+
+    private fun tapAt(position: Offset) = compose.onRoot().performTouchInput { click(position) }
+
+    /** Each of [actions] follows the one before as the second tap of a double tap does. */
+    private fun quickly(vararg actions: () -> Unit) {
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        actions.forEach {
+            it()
+            compose.mainClock.advanceTimeBy(DOUBLE_TAP_MILLIS)
+        }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
     }
 
     private fun tapName(name: String) {
