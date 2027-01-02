@@ -41,7 +41,7 @@ The camera is used to read the barcode of a product, while the scan screen is up
 
 ## Data
 
-Everything is stored in one Room database, profile and preferences included, so that a backup holds everything. A table or a column is added, with a migration, by the feature that needs it: the followed goal is not in `profile` yet.
+Everything is stored in one Room database, profile and preferences included, so that a backup holds everything. A table or a column is added with a migration.
 
 The database is `lowcalc.db`, opened with the SQLite bundled in the app ([ADR 0002](adr/0002-bundled-sqlite.md)). It uses a write-ahead log on one connection, with `synchronous = FULL` so that a power cut does not lose the last writes. A damaged file makes reads and writes fail and is kept as it is.
 
@@ -51,12 +51,14 @@ Schemas are exported to `core/data/schemas`. The build rewrites the file of the 
 |---|---|
 | `food` | Name, normalised name, base (`G100`, `ML100`, `PIECE`), unique or null barcode, 8 nutrients (null means unknown), origin (`MANUAL`, `IMPORT`, `OFF`), dates, `archived_at` |
 | `saved_meal`, `saved_meal_item` | Name, normalised name, dates, `archived_at`; food, quantity, order |
-| `schema_slot` | Name, order, default meal or null |
-| `goal` | Name, order, energy adjustment, coefficients, `archived_at` |
-| `profile` (one row) | Weight, body fat rates, activity, followed goal, theme |
+| `schema_slot` | Name, unique normalised name, order, default meal or null |
+| `goal` | Name, order, energy adjustment, coefficients, `archived_at`; its id is not given again |
+| `profile` (one row) | Weight, body fat rates, activity, followed goal or null, theme |
 | `day` | Date (key), goal name, energy rule and targets, **copied** |
-| `day_slot` | Date, name, order, meal name or null, source meal or null |
-| `day_item` | Slot, name, quantity, base and nutrients **copied**, source food or null |
+| `day_slot` | Date, name, normalised name (unique in its day), order, `added` (a slot that did not come from the schema), meal name or null, source meal or null |
+| `day_item` | Slot, order, name, quantity, base and nutrients (null means unknown) **copied**, source food or null |
+
+Deleting a day deletes its slots and their items. Deleting a goal, a saved meal or a food keeps the rows of `profile`, the schema and the days that referred to it, with a null link.
 
 About 12,000 `day_item` rows a year, a few megabytes: nothing is purged.
 
