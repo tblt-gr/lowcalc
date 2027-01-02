@@ -99,7 +99,7 @@ With no adjustment, the target is reached when the rounded energy eaten differs 
 
 A bar shows a value, rounded as displayed, against its target, with the [rule of the nutrient](#nutrient-rules). Total sugar has no target.
 
-- Above a maximum, or above a target ± 5 % by more than 5 % of it, the whole bar is the value: it is filled up to `target / value`, and the rest, `1 − target / value`, is the surplus.
+- Above a maximum, or more than 5 % above the target where the rule is a target ± 5 %, the whole bar is the value: it is filled up to `target / value`, and the rest, `1 − target / value`, is the surplus.
 - Otherwise there is no surplus, and the bar is filled up to `value / target`, its whole length at most.
 - An unknown value gives an empty bar. With a target of 0, any value above 0 fills the whole bar.
 
