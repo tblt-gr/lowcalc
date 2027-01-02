@@ -40,7 +40,7 @@ class FieldScreenshotTest {
         fontScale: Float = 1f,
     ) {
         // All of it in one image.
-        RuntimeEnvironment.setQualifiers(if (fontScale > 1f) "+h1800dp" else "+h1100dp")
+        RuntimeEnvironment.setQualifiers(if (fontScale > 1f) "+h2600dp" else "+h1600dp")
         captureScreenshot(name, fontScale) {
             LowCalcTheme(dark) { Board() }
         }
@@ -65,6 +65,14 @@ class FieldScreenshotTest {
                 icon = R.drawable.ic_droplet,
                 error = "Au plus 100 g pour 100 g.",
             )
+            FigureField("1250,5", {}, "Quantité", FieldUnit("ml", "millilitres"), "–", showLabel = false)
+            FormButton("Aliment", {}, icon = R.drawable.ic_plus)
+            listOf(
+                R.drawable.ic_flame,
+                R.drawable.ic_candy,
+                R.drawable.ic_leaf,
+                R.drawable.ic_salt_shaker,
+            ).forEach { FigureField("1", {}, "Valeur", grams, "inconnu", icon = it) }
             val options = listOf("Aucun", "Tout", "Valeur")
             TextChoice("Dont sucre libre", options.map { TextOption(it, it) }, "Tout", {})
             TextChoice("Valeurs pour", options.map { TextOption(it, it, enabled = false) }, "Aucun", {})

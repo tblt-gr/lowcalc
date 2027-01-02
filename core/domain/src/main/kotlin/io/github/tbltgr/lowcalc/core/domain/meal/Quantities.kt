@@ -19,27 +19,27 @@ val FoodBase.defaultQuantity: Double
             FoodBase.PIECE -> 1.0
         }
 
-/** By how much one step changes a quantity. */
-val FoodBase.quantityStep: Double
+/** The amounts a quantity can be moved by, smallest first. */
+val FoodBase.quantitySteps: List<Double>
     get() =
         when (this) {
-            FoodBase.G100, FoodBase.ML100 -> 10.0
-            FoodBase.PIECE -> 1.0
+            FoodBase.G100, FoodBase.ML100 -> listOf(1.0, 10.0)
+            FoodBase.PIECE -> listOf(1.0)
         }
 
 /**
- * [quantity] one step up, computed in decimal. The result is always a valid quantity, above 0 and at most
- * [MAX_QUANTITY], or null. From an invalid [quantity] it is the same: one step up from 0 is one step, and a
- * [quantity] that is not finite gives null.
+ * This quantity one [step] up, computed in decimal. The result is always a valid quantity, above 0 and at most
+ * [MAX_QUANTITY], or null. From an invalid quantity it is the same: one step up from 0 is one step, and a
+ * quantity that is not finite gives null.
  */
-fun FoodBase.increased(quantity: Double): Double? = stepped(quantity, quantityStep)
+fun Double.increasedBy(step: Double): Double? = stepped(this, step)
 
 /**
- * [quantity] one step down, computed in decimal. The result is always a valid quantity, above 0 and at most
- * [MAX_QUANTITY], or null. From an invalid [quantity] it is the same: one step down from just above the maximum
- * can be valid, and a [quantity] that is not finite gives null.
+ * This quantity one [step] down, computed in decimal. The result is always a valid quantity, above 0 and at most
+ * [MAX_QUANTITY], or null. From an invalid quantity it is the same: one step down from just above the maximum
+ * can be valid, and a quantity that is not finite gives null.
  */
-fun FoodBase.decreased(quantity: Double): Double? = stepped(quantity, -quantityStep)
+fun Double.decreasedBy(step: Double): Double? = stepped(this, -step)
 
 private fun stepped(
     quantity: Double,

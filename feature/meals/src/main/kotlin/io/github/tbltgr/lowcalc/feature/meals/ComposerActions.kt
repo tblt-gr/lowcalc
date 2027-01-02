@@ -20,8 +20,8 @@ internal data class ComposerActions(
 /** What a line can ask, each by its key. */
 internal data class LineActions(
     val onQuantity: (Long, String) -> Unit = { _, _ -> },
-    val onIncrease: (Long) -> Unit = {},
-    val onDecrease: (Long) -> Unit = {},
+    val onIncrease: (Long, Double) -> Unit = { _, _ -> },
+    val onDecrease: (Long, Double) -> Unit = { _, _ -> },
     val onToggle: (Long) -> Unit = {},
     val onRemove: (Long) -> Unit = {},
 )

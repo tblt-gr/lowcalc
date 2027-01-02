@@ -46,6 +46,9 @@
     <string name="composer_more_millilitres">Plus %1$s\u00A0ml</string>
     <string name="composer_less_piece">Moins %1$s\u00A0pièce</string>
     <string name="composer_more_piece">Plus %1$s\u00A0pièce</string>
+    <!-- What is written on a step: its sign, a real minus sign, then its figure. -->
+    <string name="composer_step_less">−%1$s</string>
+    <string name="composer_step_more">+%1$s</string>
     <string name="composer_remove">Retirer</string>
     <!-- A button of an ingredient, as TalkBack reads it: what it does, then the name of the food. -->
     <string name="composer_button_of">%1$s, %2$s</string>

@@ -31,12 +31,15 @@ internal class ComposerLayoutTest : ComposerRouteTest() {
         fontScale: Float,
         qualifiers: String,
         keyboard: Int,
+        inPlace: Boolean = false,
     ) {
         RuntimeEnvironment.setFontScale(fontScale)
         RuntimeEnvironment.setQualifiers(qualifiers)
         show(id = 1)
         field(EGG_QUANTITY).performScrollTo().performClick()
         compose.raiseKeyboard(view, keyboard)
+        // With the buttons in place, less room is left to the field.
+        if (inPlace) compose.assertInPlace(SAVE_MEAL)
         compose.assertInSight(field(EGG_QUANTITY), EGG_QUANTITY, keyboard)
 
         // The energy of the line and of the totals, then their dashes, then an error under the field above.
@@ -52,7 +55,7 @@ internal class ComposerLayoutTest : ComposerRouteTest() {
     fun theTypedQuantityStaysAboveTheKeyboard() = typeAboveTheKeyboard(1f, "+h640dp", KEYBOARD)
 
     @Test
-    fun noLessAtTwiceTheTextSize() = typeAboveTheKeyboard(2f, "+h740dp", TALL_KEYBOARD)
+    fun noLessAtTwiceTheTextSize() = typeAboveTheKeyboard(2f, "+h800dp", TALL_KEYBOARD, inPlace = true)
 
     // Completed, renamed at length, unfolded: what is above the field grows while it has the focus.
     @Test

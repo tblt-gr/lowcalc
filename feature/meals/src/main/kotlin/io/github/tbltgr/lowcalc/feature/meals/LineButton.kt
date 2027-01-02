@@ -9,7 +9,10 @@ import androidx.compose.ui.semantics.stateDescription
 import io.github.tbltgr.lowcalc.core.designsystem.component.FormButton
 import io.github.tbltgr.lowcalc.core.designsystem.component.FormButtonKind
 
-/** A button of an ingredient: TalkBack adds the [name] of its food, and reads [said] as it changes. */
+/**
+ * A button of an ingredient: TalkBack reads [action], then the [name] of its food, and reads [said] as it
+ * changes. [tight] is for a label that is a sign and a figure.
+ */
 @Composable
 internal fun LineButton(
     label: String,
@@ -19,8 +22,10 @@ internal fun LineButton(
     kind: FormButtonKind = FormButtonKind.OTHER,
     enabled: Boolean = true,
     said: String? = null,
+    action: String = label,
+    tight: Boolean = false,
 ) {
-    val spoken = stringResource(R.string.composer_button_of, label, name)
+    val spoken = stringResource(R.string.composer_button_of, action, name)
     FormButton(
         label = label,
         onClick = onClick,
@@ -31,5 +36,6 @@ internal fun LineButton(
             },
         kind = kind,
         enabled = enabled,
+        tight = tight,
     )
 }

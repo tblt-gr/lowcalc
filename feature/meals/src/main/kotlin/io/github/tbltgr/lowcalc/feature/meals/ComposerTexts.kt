@@ -6,7 +6,6 @@ import androidx.compose.ui.res.stringResource
 import io.github.tbltgr.lowcalc.core.designsystem.component.FieldUnit
 import io.github.tbltgr.lowcalc.core.designsystem.component.formatFigure
 import io.github.tbltgr.lowcalc.core.domain.meal.MAX_QUANTITY
-import io.github.tbltgr.lowcalc.core.domain.meal.quantityStep
 import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.core.domain.text.MAX_NAME_LENGTH
 
@@ -68,20 +67,27 @@ internal fun LineContent.unit(): FieldUnit =
         }
     }
 
-/** What the two steps of a base are called. */
+/** A step both ways: what is written on its buttons, and what TalkBack says they do. */
 internal data class StepTexts(
     val less: String,
     val more: String,
+    val lessSaid: String,
+    val moreSaid: String,
 )
 
 @Composable
-internal fun FoodBase.stepTexts(): StepTexts {
+internal fun FoodBase.stepTexts(step: Double): StepTexts {
     val (less, more) =
         when (this) {
             FoodBase.G100 -> R.string.composer_less_grams to R.string.composer_more_grams
             FoodBase.ML100 -> R.string.composer_less_millilitres to R.string.composer_more_millilitres
             FoodBase.PIECE -> R.string.composer_less_piece to R.string.composer_more_piece
         }
-    val step = formatFigure(quantityStep)
-    return StepTexts(stringResource(less, step), stringResource(more, step))
+    val figure = formatFigure(step)
+    return StepTexts(
+        less = stringResource(R.string.composer_step_less, figure),
+        more = stringResource(R.string.composer_step_more, figure),
+        lessSaid = stringResource(less, figure),
+        moreSaid = stringResource(more, figure),
+    )
 }

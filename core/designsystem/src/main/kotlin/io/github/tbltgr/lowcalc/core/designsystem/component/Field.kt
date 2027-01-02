@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.error
@@ -45,6 +46,9 @@ import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
  */
 internal const val MAX_TYPED_LENGTH = 1_000
 
+/** Marks, for the tests, the room the text of a field is drawn in. */
+const val FIGURE_INPUT_TAG = "figure_input"
+
 /** What is drawn and said around what is typed. */
 internal data class FieldDecoration(
     val label: String,
@@ -53,12 +57,15 @@ internal data class FieldDecoration(
     val unit: FieldUnit? = null,
     val placeholder: String? = null,
     val error: String? = null,
+    /** With false, [label] is not written, and the box is narrow. TalkBack still reads [spokenLabel]. */
+    val showLabel: Boolean = true,
 )
 
 /**
  * A field of a form: its label, what is typed in a box, and under it what is wrong. The whole of it takes a
  * touch, and TalkBack reads it as one. While it has the focus it stays in view, error included. [onNext] is
- * what the key "Next" of the keyboard does, in place of going to what follows.
+ * what the key "Next" of the keyboard does, in place of going to what follows. [frame] places the field among
+ * what goes with it, above the error, all of which then stays in view; [inputModifier] is for the field alone.
  */
 @Composable
 internal fun Field(
@@ -68,54 +75,62 @@ internal fun Field(
     keyboard: KeyboardOptions,
     lines: TextFieldLineLimits,
     modifier: Modifier = Modifier,
+    inputModifier: Modifier = Modifier,
     onNext: (() -> Unit)? = null,
     refusesTooLong: Boolean = false,
+    frame: @Composable (input: @Composable () -> Unit) -> Unit = { it() },
 ) {
     val colors = LowCalcTheme.colors
     val input = rememberSyncedText(value)
     val report by rememberUpdatedState(onValueChange)
     var focused by remember { mutableStateOf(false) }
-    Column(
-        modifier =
-            modifier
-                .keptInView(focused, decoration.error)
-                .onFocusChanged { focused = it.hasFocus },
-    ) {
-        BasicTextField(
-            state = input.field,
-            modifier =
-                Modifier.fillMaxWidth().semantics { decoration.error?.let { error(it) } },
-            // Sees what the user types, not what the caller sets.
-            inputTransformation =
-                InputTransformation {
-                    for (index in length - 1 downTo 0) {
-                        if (charAt(index) == '\n') replace(index, index + 1, " ")
-                    }
-                    if (refusesTooLong && length > MAX_TYPED_LENGTH) {
-                        // The caret and the selection come back with the text.
-                        revertAllChanges()
-                    } else {
-                        cut(MAX_TYPED_LENGTH)
-                        input.report(asCharSequence().toString(), report)
+    // The focus of the input alone: what the frame holds beside it does not light its outline.
+    Column(modifier.keptInView(focused, decoration.error)) {
+        frame {
+            BasicTextField(
+                state = input.field,
+                modifier =
+                    inputModifier
+                        .onFocusChanged { focused = it.hasFocus }
+                        .fillMaxWidth()
+                        .semantics { decoration.error?.let { error(it) } },
+                // Sees what the user types, not what the caller sets.
+                inputTransformation =
+                    InputTransformation {
+                        for (index in length - 1 downTo 0) {
+                            if (charAt(index) == '\n') replace(index, index + 1, " ")
+                        }
+                        if (refusesTooLong && length > MAX_TYPED_LENGTH) {
+                            // The caret and the selection come back with the text.
+                            revertAllChanges()
+                        } else {
+                            cut(MAX_TYPED_LENGTH)
+                            input.report(asCharSequence().toString(), report)
+                        }
+                    },
+                lineLimits = lines,
+                textStyle = LowCalcTheme.typography.bodyRegular.copy(color = colors.textPrimary),
+                cursorBrush = SolidColor(colors.accent),
+                keyboardOptions = keyboard,
+                onKeyboardAction = { default ->
+                    if (onNext != null && keyboard.imeAction == ImeAction.Next) onNext() else default()
+                },
+                decorator = { textField ->
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.xxs),
+                    ) {
+                        if (decoration.showLabel) FieldLabel(decoration)
+                        FieldBox(
+                            decoration,
+                            empty = input.field.text.isEmpty(),
+                            focused = focused,
+                            textField = textField,
+                        )
                     }
                 },
-            lineLimits = lines,
-            textStyle = LowCalcTheme.typography.bodyRegular.copy(color = colors.textPrimary),
-            cursorBrush = SolidColor(colors.accent),
-            keyboardOptions = keyboard,
-            onKeyboardAction = { default ->
-                if (onNext != null && keyboard.imeAction == ImeAction.Next) onNext() else default()
-            },
-            decorator = { textField ->
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.xxs),
-                ) {
-                    FieldLabel(decoration)
-                    FieldBox(decoration, empty = input.field.text.isEmpty(), focused = focused, textField = textField)
-                }
-            },
-        )
+            )
+        }
         FieldError(decoration.error, decoration.spokenLabel)
     }
 }
@@ -171,22 +186,38 @@ private fun FieldBox(
             focused -> colors.accent
             else -> colors.hairline
         }
+    // Without a label, the box has the name TalkBack reads: a node of its own would be left out once covered.
+    val named =
+        if (decoration.showLabel) {
+            Modifier
+        } else {
+            Modifier.semantics { text = AnnotatedString(decoration.spokenLabel) }
+        }
     Box(
         modifier =
             modifier
+                .then(named)
                 .fillMaxWidth()
                 .clip(shape)
                 .background(colors.surface)
                 .border(LowCalcTheme.sizes.hairline, line, shape)
                 .heightIn(min = LowCalcTheme.sizes.touchTarget)
-                .padding(horizontal = LowCalcTheme.spacing.sm),
+                .padding(
+                    horizontal =
+                        if (decoration.showLabel) LowCalcTheme.spacing.sm else LowCalcTheme.spacing.xxs,
+                ),
         contentAlignment = Alignment.CenterStart,
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.xs),
+            horizontalArrangement =
+                Arrangement.spacedBy(
+                    if (decoration.showLabel) LowCalcTheme.spacing.xs else LowCalcTheme.spacing.xxs,
+                ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.weight(1f).padding(vertical = LowCalcTheme.spacing.sm)) { textField() }
+            Box(
+                Modifier.weight(1f).padding(vertical = LowCalcTheme.spacing.sm).testTag(FIGURE_INPUT_TAG),
+            ) { textField() }
             decoration.unit?.let {
                 Text(
                     text = it.symbol,

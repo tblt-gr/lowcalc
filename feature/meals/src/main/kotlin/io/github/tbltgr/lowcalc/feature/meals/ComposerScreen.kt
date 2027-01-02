@@ -12,17 +12,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import io.github.tbltgr.lowcalc.core.designsystem.component.ConfirmSheet
 import io.github.tbltgr.lowcalc.core.designsystem.component.CrossButton
-import io.github.tbltgr.lowcalc.core.designsystem.component.FailureLine
-import io.github.tbltgr.lowcalc.core.designsystem.component.FormButton
-import io.github.tbltgr.lowcalc.core.designsystem.component.FormButtonKind
 import io.github.tbltgr.lowcalc.core.designsystem.component.NestedFields
 import io.github.tbltgr.lowcalc.core.designsystem.component.Notice
 import io.github.tbltgr.lowcalc.core.designsystem.component.ScreenHeader
+import io.github.tbltgr.lowcalc.core.designsystem.component.rememberFormFocus
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 
 @Composable
@@ -43,10 +42,10 @@ internal fun ComposerScreen(
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .semantics { paneTitle = title },
     ) {
-        // Too short to hold the header and the button in place around a field: they scroll with it.
-        val scrolled = maxHeight < LowCalcTheme.sizes.shortScreen && status == ComposerStatus.READY
+        val room = rememberComposerRoom(state.failures)
+        val scrolled = room.isShort(maxHeight) && status == ComposerStatus.READY
         val header = @Composable {
-            ScreenHeader(title = title) {
+            ScreenHeader(title = title, modifier = Modifier.onSizeChanged { room.header = it.height }) {
                 CrossButton(stringResource(R.string.composer_close), onClick = actions.onClose)
             }
         }
@@ -64,6 +63,7 @@ internal fun ComposerScreen(
                 }
 
                 ComposerStatus.READY -> {
+                    val focus = rememberFormFocus(state.attention, actions.onAttend)
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                         if (scrolled) header()
                         // A quantity is typed in a field deep in its line.
@@ -71,15 +71,16 @@ internal fun ComposerScreen(
                             ComposerFields(
                                 state = state,
                                 actions = actions,
+                                focus = focus,
                                 modifier =
                                     Modifier
                                         .padding(horizontal = LowCalcTheme.spacing.md)
                                         .padding(top = LowCalcTheme.spacing.xs, bottom = LowCalcTheme.spacing.md),
                             )
                         }
-                        if (scrolled) ComposerFooter(state = state, onSave = actions.onSave)
+                        if (scrolled) ComposerFooter(state, actions, focus, room.footerPlace)
                     }
-                    if (!scrolled) ComposerFooter(state = state, onSave = actions.onSave)
+                    if (!scrolled) ComposerFooter(state, actions, focus, room.footerPlace)
                 }
             }
         }
@@ -112,32 +113,6 @@ private fun ComposerSheets(
             dismissLabel = stringResource(R.string.composer_leave_stay),
             onConfirm = actions.onAbandon,
             onDismiss = actions.onStay,
-        )
-    }
-}
-
-/** What failed, and the button that saves. In sight under the fields, unless the screen is short. */
-@Composable
-private fun ComposerFooter(
-    state: ComposerState,
-    onSave: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier) {
-        val message =
-            when (state.failure) {
-                ComposerFailure.SAVE -> R.string.composer_save_failed
-                ComposerFailure.OPERATION, null -> R.string.meals_operation_failed
-            }
-        FailureLine(stringResource(message), state.failures)
-        FormButton(
-            label = stringResource(R.string.composer_save),
-            onClick = onSave,
-            modifier =
-                Modifier.padding(horizontal = LowCalcTheme.spacing.md, vertical = LowCalcTheme.spacing.xs),
-            kind = FormButtonKind.MAIN,
-            // Off from the tap until the screen has left.
-            enabled = !state.busy && state.done == null,
         )
     }
 }

@@ -87,13 +87,13 @@ With no adjustment, the target is reached when the rounded energy eaten differs 
 
 ## Saved meals
 
-| Food given per | Default quantity | Step |
+| Food given per | Default quantity | Steps |
 |---|---|---|
-| 100 g | 100 g | 10 g |
-| 100 ml | 100 ml | 10 ml |
+| 100 g | 100 g | 1 g and 10 g |
+| 100 ml | 100 ml | 1 ml and 10 ml |
 | Piece | 1 piece | 1 piece |
 
-A step is computed in decimal: 70.1 g less one step is 60.1 g. There is no step to 0 or below, nor above the highest quantity.
+A step is computed in decimal: 70.1 g less 10 g is 60.1 g. No step goes to 0 or below, nor above the highest quantity; each is judged on its own.
 
 - A meal needs a [name](#names) and at least one ingredient. An incomplete food cannot be in it, and a food may appear twice.
 - A meal refers to its foods and copies nothing: editing a food changes the totals of the meals that use it, and an archived food stays in them and keeps counting.

@@ -13,7 +13,7 @@ Foods and saved meals, for Android 9 or later, with the interface in French. The
 ### Added
 
 - Foods: add, edit and search your foods, with their values per 100 g, per 100 ml or per piece. An unknown value stays unknown, and is never counted as zero. The form says what is missing or impossible, and warns when the energy does not match protein, carbs and fat.
-- Meals: compose a saved meal from your foods, set each quantity and read the totals as they change. A food used by a saved meal keeps its base (100 g, 100 ml or 1 piece): a copy of it can take another.
+- Meals: compose a saved meal from your foods, set each quantity, typed or by steps of 1 and 10, and read the totals as they change. A food used by a saved meal keeps its base (100 g, 100 ml or 1 piece): a copy of it can take another.
 - Barcode scan, for a new food or while composing a meal: a food you already have is found, and another product is filled from [Open Food Facts](https://world.openfoodfacts.org) for you to check before saving. Without an answer, you type the values and the barcode stays. The label a shop prints for what it weighs is not kept. On the form of a food you already have, the scan gives it its barcode.
 - Import of foods from a [CSV file](https://github.com/tblt-gr/lowcalc/blob/v0.2.0/docs/food-import.md): before anything is added, a preview shows what is new, what you already have and what is refused, with the line and the reason.
 - Backup: Réglages saves all your data to one file and restores it, after a confirmation that shows its date and what it holds. **The file is not encrypted**: keep it somewhere safe.

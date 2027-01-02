@@ -6,9 +6,10 @@ import io.github.tbltgr.lowcalc.core.domain.meal.MAX_QUANTITY
 import io.github.tbltgr.lowcalc.core.domain.meal.MealIngredient
 import io.github.tbltgr.lowcalc.core.domain.meal.MealProblem
 import io.github.tbltgr.lowcalc.core.domain.meal.SavedMealDraft
-import io.github.tbltgr.lowcalc.core.domain.meal.decreased
-import io.github.tbltgr.lowcalc.core.domain.meal.increased
+import io.github.tbltgr.lowcalc.core.domain.meal.decreasedBy
+import io.github.tbltgr.lowcalc.core.domain.meal.increasedBy
 import io.github.tbltgr.lowcalc.core.domain.meal.problems
+import io.github.tbltgr.lowcalc.core.domain.meal.quantitySteps
 import io.github.tbltgr.lowcalc.core.domain.meal.total
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 import io.github.tbltgr.lowcalc.core.domain.nutrition.rounded
@@ -41,6 +42,13 @@ internal data class LineContent(
     val food: Food,
     val figures: Figures?,
     val error: LineError?,
+    /** The steps its food can be moved by, smallest first. */
+    val steps: List<Step>,
+)
+
+/** A step of a line, each way only while it keeps a valid quantity. */
+internal data class Step(
+    val amount: Double,
     val canDecrease: Boolean,
     val canIncrease: Boolean,
 )
@@ -89,8 +97,10 @@ internal val ComposerState.content: ComposerContent
                             index in incomplete -> LineError.INCOMPLETE_FOOD
                             else -> null
                         },
-                    canDecrease = base.decreased(quantity) != null,
-                    canIncrease = base.increased(quantity) != null,
+                    steps =
+                        base.quantitySteps.map {
+                            Step(it, quantity.decreasedBy(it) != null, quantity.increasedBy(it) != null)
+                        },
                 )
             }
         val known = invalid.isEmpty() && present.size == lines.size
