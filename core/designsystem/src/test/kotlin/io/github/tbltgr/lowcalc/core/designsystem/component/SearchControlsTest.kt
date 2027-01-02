@@ -1,9 +1,13 @@
 package io.github.tbltgr.lowcalc.core.designsystem.component
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasSetTextAction
@@ -12,11 +16,14 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_QUALIFIERS
 import io.github.tbltgr.lowcalc.screenshot.SCREENSHOT_SDK
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -87,6 +94,63 @@ class SearchControlsTest {
         compose.onNodeWithText("ri").assertExists()
         assertEquals(listOf("r", "ri"), reported)
     }
+
+    // A saved state too large for Android would end the app as it goes to the background.
+    @Test
+    fun aHugePasteIsCutAndWhatIsKeptStaysSmall() {
+        val registry = SaveableStateRegistry(restoredValues = null, canBeSaved = { true })
+        compose.setContent {
+            CompositionLocalProvider(LocalSaveableStateRegistry provides registry) {
+                LowCalcTheme(darkTheme = false) {
+                    SearchField(query, { query = it }, placeholder = "Rechercher", clearLabel = "Effacer")
+                }
+            }
+        }
+
+        compose.onNode(hasSetTextAction()).performTextInput("é".repeat(100_000))
+        compose.waitForIdle()
+
+        assertEquals("é".repeat(1_000), query)
+        assertEquals(query, typed())
+        val kept = compose.runOnIdle { registry.performSave().values.joinToString() }
+        assertTrue("${kept.length} characters are kept", kept.length < 10_000)
+        compose.onNodeWithContentDescription("Effacer").performClick()
+        compose.waitForIdle()
+        assertEquals("", query)
+        assertEquals("", typed())
+    }
+
+    @Test
+    fun theCutLeavesTheCaretAfterWhatIsTypedAndNeverHalvesACharacter() {
+        show()
+        val field = compose.onNode(hasSetTextAction())
+        field.performTextInput("a".repeat(999))
+        field.performTextInputSelection(TextRange.Zero)
+
+        field.performTextInput("é")
+        compose.waitForIdle()
+
+        assertEquals("é" + "a".repeat(999), query)
+        assertEquals(
+            TextRange(1),
+            field.fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange],
+        )
+
+        compose.runOnIdle { query = "" }
+        compose.waitForIdle()
+        // Its second half would be the 1001st.
+        field.performTextInput("a".repeat(999) + "\uD83C\uDF5E")
+        compose.waitForIdle()
+
+        assertEquals("a".repeat(999), query)
+    }
+
+    private fun typed() =
+        compose
+            .onNode(hasSetTextAction())
+            .fetchSemanticsNode()
+            .config[SemanticsProperties.EditableText]
+            .text
 
     @Test
     fun theAddButtonIsANamedTouchTarget() {

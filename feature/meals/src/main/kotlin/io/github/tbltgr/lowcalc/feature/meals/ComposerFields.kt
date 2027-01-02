@@ -16,6 +16,7 @@ import io.github.tbltgr.lowcalc.core.designsystem.component.FormButton
 import io.github.tbltgr.lowcalc.core.designsystem.component.FormButtonKind
 import io.github.tbltgr.lowcalc.core.designsystem.component.FormFocus
 import io.github.tbltgr.lowcalc.core.designsystem.component.SaidText
+import io.github.tbltgr.lowcalc.core.designsystem.component.SettledTouches
 import io.github.tbltgr.lowcalc.core.designsystem.component.SurfaceCard
 import io.github.tbltgr.lowcalc.core.designsystem.component.formPlace
 import io.github.tbltgr.lowcalc.core.designsystem.component.rememberFormFocus
@@ -45,7 +46,12 @@ internal fun ComposerFields(
             onNext = first?.let { { focus.request(ComposerTarget.Quantity(it)) } },
         )
         SurfaceCard { NutrientLines(content.totals, Modifier.padding(LowCalcTheme.spacing.md)) }
-        if (content.lines.isNotEmpty()) Ingredients(state, content.lines, focus, actions)
+        if (content.lines.isNotEmpty()) {
+            // A line that goes brings the next one under the finger, its button where the other was.
+            SettledTouches(content.lines.map { it.line.key }) {
+                Ingredients(state, content.lines, focus, actions)
+            }
+        }
         AddButtons(state, content, focus, actions)
         if (state.id != null && !state.archived) {
             FormButton(

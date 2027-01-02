@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -119,6 +120,23 @@ internal class ComposerScreenTest : ComposerRouteTest() {
         field(MILK_QUANTITY).assertIsFocused()
         assertEquals(emptyList<String>(), repository.writes)
         assertEquals(emptyList<String>(), calls)
+    }
+
+    // With no quantity there is nothing to know, which is not a value that the food lacks.
+    @Test
+    fun anUnfoldedLineWithAnInvalidQuantityShowsDashes() {
+        show(id = 1)
+        type(OATS_QUANTITY, "0")
+
+        compose.onNodeWithText("Flocons d’avoine", useUnmergedTree = true).performScrollTo().performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithContentDescription("Retirer, Flocons d’avoine").assertExists()
+        // On the line, in its values and on the total.
+        compose.onAllNodesWithText("–\u00A0kcal", useUnmergedTree = true).assertCountEquals(3)
+        // The six other values, unfolded and in total.
+        compose.onAllNodesWithText("–\u00A0g", useUnmergedTree = true).assertCountEquals(12)
+        compose.onAllNodesWithText("inconnu", useUnmergedTree = true).assertCountEquals(0)
     }
 
     @Test

@@ -14,6 +14,7 @@ import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
 import io.github.tbltgr.lowcalc.core.domain.nutrition.rounded
 import io.github.tbltgr.lowcalc.core.domain.text.DecimalInput
 import io.github.tbltgr.lowcalc.core.domain.text.parseDecimal
+import io.github.tbltgr.lowcalc.core.domain.text.storedName
 
 /** The nutrients the composer shows, in the order of a French nutrition label. */
 internal val COMPOSER_NUTRIENTS =
@@ -110,9 +111,13 @@ internal val ComposerState.content: ComposerContent
 internal val ComposerState.typed: MealContent
     get() = MealContent(name, lines.map { it.foodId to it.quantity })
 
+/** What a save would take of what is typed: two contents that give the same leave nothing to lose. */
+private fun MealContent.saved(): Pair<String, List<Pair<Long, Any>>> =
+    storedName(name) to items.map { (food, text) -> food to (text.toQuantity().takeUnless { it.isNaN() } ?: text) }
+
 /** Whether leaving would lose something. */
 internal val ComposerState.changed: Boolean
-    get() = typed != opened
+    get() = typed.saved() != opened.saved()
 
 /** The status to show: lines restored wait for their foods to be read. */
 internal val ComposerState.shownStatus: ComposerStatus
