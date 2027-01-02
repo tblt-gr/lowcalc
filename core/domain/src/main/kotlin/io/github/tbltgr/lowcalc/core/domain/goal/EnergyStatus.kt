@@ -4,7 +4,7 @@ import io.github.tbltgr.lowcalc.core.domain.roundToStep
 import kotlin.math.abs
 
 /** A range reaches one twentieth, 5 %, on each side of its target. */
-private const val RANGE_DIVISOR = 20
+internal const val RANGE_DIVISOR = 20
 
 sealed interface EnergyStatus {
     data class Remaining(
