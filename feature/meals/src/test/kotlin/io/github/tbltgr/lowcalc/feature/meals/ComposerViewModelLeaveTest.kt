@@ -2,6 +2,7 @@ package io.github.tbltgr.lowcalc.feature.meals
 
 import android.database.SQLException
 import androidx.lifecycle.SavedStateHandle
+import io.github.tbltgr.lowcalc.core.domain.meal.MealIngredient
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -55,6 +56,71 @@ internal class ComposerViewModelLeaveTest : ComposerViewModelSupport() {
         composer.leave()
 
         assertEquals(ComposerDone.Left, composer.state.value.done)
+    }
+
+    @Test
+    fun whatASaveWouldWriteAsBeforeAsksNothing() {
+        val composer = editing()
+        composer.name(" Petit-déjeuner ")
+        composer.quantity(composer.key(0), "60,0")
+        composer.quantity(composer.key(1), " 250.")
+        composer.quantity(composer.key(2), "02")
+
+        composer.leave()
+
+        assertFalse(composer.state.value.asksLeave)
+        assertEquals(ComposerDone.Left, composer.state.value.done)
+    }
+
+    @Test
+    fun aNewMealWithOnlyASpaceForItsNameAsksNothing() {
+        val composer = newMeal()
+        composer.name(" ")
+
+        composer.leave()
+
+        assertEquals(ComposerDone.Left, composer.state.value.done)
+    }
+
+    @Test
+    fun whatASaveWouldWriteOtherwiseOrCouldNotWriteStillAsks() {
+        val changes =
+            mapOf<String, ComposerViewModel.() -> Unit>(
+                "another name" to { name("Petit-déjeuner 2") },
+                "no name" to { name("") },
+                "another quantity" to { quantity(key(0), "60,5") },
+                "no quantity" to { quantity(key(0), "") },
+                "no number" to { quantity(key(0), "60x") },
+                "a line added" to { add(Oats) },
+                "a line removed" to { remove(key(2)) },
+                "lines in another order" to {
+                    remove(key(0))
+                    add(Oats)
+                    quantity(key(2), "60")
+                },
+            )
+
+        changes.forEach { (what, change) ->
+            val composer = editing()
+            composer.change()
+
+            composer.leave()
+
+            assertTrue(what, composer.state.value.asksLeave)
+        }
+    }
+
+    // A stored quantity that is no number opens as an empty field.
+    @Test
+    fun aTextTypedWhereTheStoredQuantityCouldNotBeShownStillAsks() {
+        val damaged = meal(2, "Reste", MealIngredient(Oats, Double.NaN))
+        val handle = SavedStateHandle(mapOf("id" to 2L))
+        val composer = ComposerViewModel(FakeSavedMealRepository(damaged), foods, handle)
+        composer.quantity(composer.key(0), "60x")
+
+        composer.leave()
+
+        assertTrue(composer.state.value.asksLeave)
     }
 
     @Test

@@ -43,6 +43,22 @@ internal class ComposerLeaveTest : ComposerRouteTest() {
     }
 
     @Test
+    fun aMealRetypedAsItWasAsksNothingAndSaysNothingOfChanges() {
+        show(id = 1)
+        type(MEAL_NAME, "Petit-déjeuner ")
+        type(OATS_QUANTITY, "60,0")
+        compose.onNodeWithText("Archiver").performScrollTo().performClick()
+        compose.onNodeWithText(ARCHIVE_MESSAGE).assertIsDisplayed()
+        compose.onNodeWithText("Annuler").performClick()
+        compose.waitForIdle()
+
+        close()
+
+        compose.onNodeWithText(LEAVE_TITLE).assertDoesNotExist()
+        assertEquals(listOf("close"), calls)
+    }
+
+    @Test
     fun leavingWithChangesAsksAndContinuerStays() {
         show(id = 1)
         type(MEAL_NAME, "Goûter")
