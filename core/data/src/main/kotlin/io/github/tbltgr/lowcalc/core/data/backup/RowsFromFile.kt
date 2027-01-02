@@ -63,7 +63,9 @@ private fun ProfileRecord.toEntity(): ProfileEntity {
     } else {
         require(listOf(weightKg, bodyFat, targetBodyFat, activity).all { it == null }) { "Partial body data" }
     }
-    return ProfileEntity(1, weightKg, bodyFat, targetBodyFat, activity, ThemeMode.valueOf(themeMode).name)
+    // A file of version 1 holds no goal, so none is followed.
+    val theme = ThemeMode.valueOf(themeMode).name
+    return ProfileEntity(1, weightKg, bodyFat, targetBodyFat, activity, theme, followedGoalId = null)
 }
 
 private fun FoodRecord.toEntity(): FoodEntity {
