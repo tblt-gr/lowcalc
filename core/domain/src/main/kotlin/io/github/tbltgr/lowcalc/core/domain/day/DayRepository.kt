@@ -35,7 +35,10 @@ interface DayRepository {
      */
     fun day(date: LocalDate): Flow<DayView>
 
-    /** Stores today, with the default meals, if it is not stored. Two calls, even together, create one day. */
+    /**
+     * Stores today, with the default meals, if it is not stored. Two calls, even together, create one day. On a day
+     * already stored it changes no value, but the day is then opened as today: no [undo] takes it away any more.
+     */
     suspend fun openToday()
 
     /**
@@ -69,12 +72,8 @@ interface DayRepository {
     val lastChange: StateFlow<DayUndo?>
 
     /**
-     * On each date of [change], gives the slot back what it held before, only if it still holds what the change
-     * wrote: a slot changed since is left as it is. A removed slot comes back at its place. A slot or a day that the
-     * change created goes away if nothing else was done to it since. Targets are left as they are. An older change
-     * can be undone after a newer one, without touching the newer.
-     *
-     * Then clears [lastChange] if it is still [change]. A failure writes nothing and leaves [lastChange].
+     * Undoes [change] by the undo rules of `docs/days.md`, which say for each of its dates what is put back and what
+     * is left. Then clears [lastChange] if it is still [change]. A failure writes nothing and leaves [lastChange].
      */
     suspend fun undo(change: DayUndo)
 

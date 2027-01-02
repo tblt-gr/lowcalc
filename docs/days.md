@@ -28,11 +28,12 @@ On each date, the slot of that name takes a copy of the meal, in place of what i
 
 A meal taken away, a slot removed and a meal placed can be undone.
 
-- On each date of the change, the slot gets back what it held before, if it still holds what the change wrote.
-- A removed slot comes back at the place it had.
-- A slot or a day that the change created goes away if nothing else was done to it since.
-- Targets are left as they are.
-- An older change can still be undone after a newer one, without touching the newer.
+- On each date of the change, the slot gets back what it held before, if the change is the last one still in force on that slot. What counts is the action, not the value: placing the same meal again, or editing it, is a newer change. A newer change that was itself undone no longer counts.
+- A slot that the change created goes away on the same condition.
+- A day stored only by changes that can be undone goes away once all of them are undone, in any order. A slot added, a meal edited, or the day opened as today keeps it.
+- Undoing leaves the targets as they are, and an update of them does not count.
+- Removing a slot does not move the others: undone, it is back at its place, before the slots added since.
+- An older change can still be undone after a newer one on another slot, without touching the newer.
 
 ## Order of the meals to choose
 
@@ -47,4 +48,4 @@ A saved meal comes higher the more slots hold a copy of it over the last 30 days
 
 - The same food eaten twice counts once. Two items are the same food when they come from the same food or, when neither has one, have the same normalised name. The name shown is that of the last one.
 - At most 5 foods are listed, the largest first, then by name. One whose amount [displays](calculations.md#display-rounding) as 0 is left out.
-- The number of unknown foods counts different foods, not items.
+- The number of unknown foods counts different foods, not items. A food known in one meal and unknown in another is listed with what is known, and counted as unknown too.
