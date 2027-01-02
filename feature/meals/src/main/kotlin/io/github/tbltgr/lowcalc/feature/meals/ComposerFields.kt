@@ -1,6 +1,5 @@
 package io.github.tbltgr.lowcalc.feature.meals
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -8,28 +7,24 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import io.github.tbltgr.lowcalc.core.designsystem.component.EntryField
-import io.github.tbltgr.lowcalc.core.designsystem.component.EvenRowOrStack
 import io.github.tbltgr.lowcalc.core.designsystem.component.FormButton
 import io.github.tbltgr.lowcalc.core.designsystem.component.FormButtonKind
 import io.github.tbltgr.lowcalc.core.designsystem.component.FormFocus
-import io.github.tbltgr.lowcalc.core.designsystem.component.SaidText
 import io.github.tbltgr.lowcalc.core.designsystem.component.SettledTouches
 import io.github.tbltgr.lowcalc.core.designsystem.component.SurfaceCard
 import io.github.tbltgr.lowcalc.core.designsystem.component.formPlace
-import io.github.tbltgr.lowcalc.core.designsystem.component.rememberFormFocus
 import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
 
-/** Everything of the composer that scrolls, from the name to the button that archives. */
+/** What is typed in the composer, from the name to the button that archives. */
 @Composable
 internal fun ComposerFields(
     state: ComposerState,
     actions: ComposerActions,
+    focus: FormFocus<ComposerTarget>,
     modifier: Modifier = Modifier,
 ) {
-    val focus = rememberFormFocus(state.attention, actions.onAttend)
     val content = state.content
     Column(modifier, verticalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.md)) {
         val first =
@@ -52,7 +47,6 @@ internal fun ComposerFields(
                 Ingredients(state, content.lines, focus, actions)
             }
         }
-        AddButtons(state, content, focus, actions)
         if (state.id != null && !state.archived) {
             FormButton(
                 label = stringResource(R.string.meals_archive),
@@ -93,46 +87,4 @@ private fun Ingredients(
             }
         }
     }
-}
-
-@Composable
-private fun AddButtons(
-    state: ComposerState,
-    content: ComposerContent,
-    focus: FormFocus<ComposerTarget>,
-    actions: ComposerActions,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.xs)) {
-        if (state.tried && content.hasNoIngredient) {
-            SaidText(
-                stringResource(R.string.composer_no_ingredient),
-                Modifier.formPlace(focus, ComposerTarget.Add),
-            )
-        }
-        EvenRowOrStack(spacing = LowCalcTheme.spacing.xs) {
-            FoodButton(R.string.composer_add_food, state, actions.onAddFood)
-            FoodButton(R.string.composer_scan, state, actions.onScan)
-        }
-    }
-}
-
-/** A way to add a food. It leaves the field typed in, or the keyboard would come back with the composer. */
-@Composable
-private fun FoodButton(
-    @StringRes label: Int,
-    state: ComposerState,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val focused = LocalFocusManager.current
-    FormButton(
-        label = stringResource(label),
-        onClick = {
-            focused.clearFocus()
-            onClick()
-        },
-        modifier = modifier,
-        enabled = !state.busy && state.done == null,
-    )
 }

@@ -16,7 +16,6 @@ import org.robolectric.RuntimeEnvironment
 
 private const val LARGE = 2f
 private const val ADD = "Aliment"
-private const val SCAN = "Scanner"
 private const val ARCHIVE = "Archiver"
 
 /** The composer and its picker, as recorded images. The whole screen is taken, sheets included. */
@@ -73,7 +72,9 @@ internal class ComposerScreenshotTest : ComposerRouteTest() {
         fontScale: Float = 1f,
     ) {
         open(1, dark, fontScale)
-        scrollTo(SCAN)
+        // The widest quantity a line shows whole.
+        if (!dark) type(MILK_QUANTITY, "1250,5")
+        scrollTo(ARCHIVE)
         capture(name)
     }
 

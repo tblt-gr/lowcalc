@@ -5,7 +5,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -25,7 +24,7 @@ internal class ComposerScanTest : ComposerRouteTest() {
         show()
         type(MEAL_NAME, "Goûter")
 
-        compose.onNodeWithText(SCAN).performScrollTo().performClick()
+        compose.onNodeWithText(SCAN).performClick()
         compose.waitForIdle()
 
         assertEquals(listOf("scan"), calls)

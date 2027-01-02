@@ -3,9 +3,9 @@ package io.github.tbltgr.lowcalc.feature.meals
 import io.github.tbltgr.lowcalc.core.domain.food.Food
 import io.github.tbltgr.lowcalc.core.domain.meal.MealIngredient
 import io.github.tbltgr.lowcalc.core.domain.meal.SavedMeal
-import io.github.tbltgr.lowcalc.core.domain.meal.decreased
+import io.github.tbltgr.lowcalc.core.domain.meal.decreasedBy
 import io.github.tbltgr.lowcalc.core.domain.meal.defaultQuantity
-import io.github.tbltgr.lowcalc.core.domain.meal.increased
+import io.github.tbltgr.lowcalc.core.domain.meal.increasedBy
 import io.github.tbltgr.lowcalc.core.domain.text.editableDecimal
 
 // What changes the state of the composer, apart from the view model that keeps it.
@@ -65,14 +65,14 @@ internal fun ComposerState.line(
     transform: (ComposerLine) -> ComposerLine,
 ): ComposerState = copy(lines = lines.map { if (it.key == key) transform(it) else it })
 
-/** One step up or down from what is typed, when the domain has one. */
+/** One [step] up or down from what is typed, when the domain has one. */
 internal fun ComposerState.stepped(
     key: Long,
+    step: Double,
     up: Boolean,
 ): ComposerState {
     val shown = content.lines.find { it.line.key == key } ?: return this
     val quantity = shown.line.quantity.toQuantity()
-    val base = shown.food.base
-    val next = (if (up) base.increased(quantity) else base.decreased(quantity)) ?: return this
+    val next = (if (up) quantity.increasedBy(step) else quantity.decreasedBy(step)) ?: return this
     return line(key) { it.copy(quantity = editableDecimal(next)) }
 }

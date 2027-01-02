@@ -12,7 +12,7 @@ enum class FormButtonKind { MAIN, OTHER, DESTRUCTIVE }
 
 /**
  * A button of a form, as wide as the room it is given. [icon] goes before the label. With [tight], the label has
- * less room around it, for a button that holds a sign and a figure.
+ * less room around it, for a button that shares a narrow line.
  */
 @Composable
 fun FormButton(

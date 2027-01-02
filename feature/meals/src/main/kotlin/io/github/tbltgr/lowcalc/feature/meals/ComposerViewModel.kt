@@ -49,9 +49,15 @@ class ComposerViewModel
             text: String,
         ) = type { line(key) { it.copy(quantity = text) } }
 
-        internal fun increase(key: Long) = type { stepped(key, up = true) }
+        internal fun increase(
+            key: Long,
+            step: Double,
+        ) = type { stepped(key, step, up = true) }
 
-        internal fun decrease(key: Long) = type { stepped(key, up = false) }
+        internal fun decrease(
+            key: Long,
+            step: Double,
+        ) = type { stepped(key, step, up = false) }
 
         internal fun toggle(key: Long) = type { line(key) { it.copy(expanded = !it.expanded) } }
 

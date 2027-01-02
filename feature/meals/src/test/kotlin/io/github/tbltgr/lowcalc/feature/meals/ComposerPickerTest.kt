@@ -9,7 +9,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
 import io.github.tbltgr.lowcalc.core.domain.nutrition.Nutrient
@@ -37,7 +36,7 @@ private const val SOUP_SAID =
 /** The picker that the composer opens to add a food. */
 internal class ComposerPickerTest : ComposerRouteTest() {
     private fun openPicker() {
-        compose.onNodeWithText(ADD).performScrollTo().performClick()
+        compose.onNodeWithText(ADD).performClick()
         rest()
     }
 

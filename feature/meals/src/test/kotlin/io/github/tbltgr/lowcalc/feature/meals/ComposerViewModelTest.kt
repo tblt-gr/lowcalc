@@ -42,13 +42,13 @@ internal class ComposerViewModelTest : ComposerViewModelSupport() {
         val composer = editing()
         val oats = composer.key(0)
 
-        composer.increase(oats)
+        composer.increase(oats, 10.0)
 
         assertEquals("70", composer.quantities.first())
         assertEquals(figures(519.0, 30.0, 54.0, 19.0, 0.6, 1.0, 7.0), composer.totals)
         composer.quantity(oats, "60,0")
         assertEquals(BreakfastTotals, composer.totals)
-        composer.decrease(composer.key(2))
+        composer.decrease(composer.key(2), 1.0)
         assertEquals(410.0, composer.totals[Nutrient.ENERGY])
     }
 
@@ -127,21 +127,26 @@ internal class ComposerViewModelTest : ComposerViewModelSupport() {
         composer.add(Oats)
         val key = composer.key(0)
 
-        fun steps() = composer.lines.single().let { it.canDecrease to it.canIncrease }
+        fun steps() =
+            composer.lines
+                .single()
+                .steps
+                .last()
+                .let { it.canDecrease to it.canIncrease }
         composer.quantity(key, "10")
         assertEquals(false to true, steps())
-        composer.decrease(key)
+        composer.decrease(key, 10.0)
         assertEquals("10", composer.quantities.single())
 
         composer.quantity(key, "99990")
         assertEquals(true to true, steps())
-        composer.increase(key)
+        composer.increase(key, 10.0)
         assertEquals("100000", composer.quantities.single())
         assertEquals(true to false, steps())
 
         composer.quantity(key, "")
         assertEquals(false to false, steps())
-        composer.increase(key)
+        composer.increase(key, 10.0)
         assertEquals("", composer.quantities.single())
     }
 
@@ -152,10 +157,10 @@ internal class ComposerViewModelTest : ComposerViewModelSupport() {
         val key = composer.key(0)
         composer.quantity(key, "70,1")
 
-        composer.decrease(key)
+        composer.decrease(key, 10.0)
         assertEquals("60,1", composer.quantities.single())
 
-        repeat(5) { composer.increase(key) }
+        repeat(5) { composer.increase(key, 10.0) }
         assertEquals("110,1", composer.quantities.single())
     }
 }

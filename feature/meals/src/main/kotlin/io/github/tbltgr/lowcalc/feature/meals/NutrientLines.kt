@@ -90,7 +90,7 @@ private fun spoken(
 @Composable
 private fun NutrientName(
     label: String,
-    @DrawableRes icon: Int?,
+    @DrawableRes icon: Int,
     modifier: Modifier = Modifier,
 ) {
     val color = LowCalcTheme.colors.textSecondary
@@ -99,14 +99,12 @@ private fun NutrientName(
         horizontalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = null,
-                modifier = Modifier.size(with(LocalDensity.current) { LowCalcTheme.sizes.figureIcon.toDp() }),
-                tint = color,
-            )
-        }
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = null,
+            modifier = Modifier.size(with(LocalDensity.current) { LowCalcTheme.sizes.figureIcon.toDp() }),
+            tint = color,
+        )
         Text(text = label, color = color, style = LowCalcTheme.typography.bodyRegular)
     }
 }
@@ -125,19 +123,14 @@ private val Nutrient.label: Int
         }
 
 @get:DrawableRes
-private val Nutrient.icon: Int?
+private val Nutrient.icon: Int
     get() =
         when (this) {
+            Nutrient.ENERGY -> DesignR.drawable.ic_flame
             Nutrient.PROTEIN -> DesignR.drawable.ic_drumstick
-
             Nutrient.CARBS -> DesignR.drawable.ic_wheat
-
             Nutrient.FAT -> DesignR.drawable.ic_droplet
-
-            Nutrient.ENERGY,
-            Nutrient.FIBER,
-            Nutrient.SALT,
-            Nutrient.SUGAR,
-            Nutrient.FREE_SUGAR,
-            -> null
+            Nutrient.SUGAR, Nutrient.FREE_SUGAR -> DesignR.drawable.ic_candy
+            Nutrient.FIBER -> DesignR.drawable.ic_leaf
+            Nutrient.SALT -> DesignR.drawable.ic_salt_shaker
         }

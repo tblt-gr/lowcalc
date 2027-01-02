@@ -1,8 +1,8 @@
 package io.github.tbltgr.lowcalc.feature.meals
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -21,10 +21,7 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import io.github.tbltgr.lowcalc.core.designsystem.component.EvenRowOrStack
 import io.github.tbltgr.lowcalc.core.designsystem.component.Figure
-import io.github.tbltgr.lowcalc.core.designsystem.component.FigureField
 import io.github.tbltgr.lowcalc.core.designsystem.component.FormButton
 import io.github.tbltgr.lowcalc.core.designsystem.component.FormButtonKind
 import io.github.tbltgr.lowcalc.core.designsystem.component.FormFocus
@@ -72,17 +69,7 @@ internal fun IngredientLine(
             verticalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.xs),
         ) {
             LineName(ingredient, onToggle = { actions.onToggle(key) })
-            // Apart, so that its error is not read with the name of the food.
-            Box(Modifier.semantics(mergeDescendants = true) {}) {
-                QuantityField(
-                    ingredient = ingredient,
-                    onValueChange = { actions.onQuantity(key, it) },
-                    modifier = Modifier.formPlace(focus, ComposerTarget.Quantity(key)),
-                    error = error,
-                    onNext = next?.let { { focus.request(ComposerTarget.Quantity(it)) } },
-                )
-            }
-            Steps(ingredient, actions)
+            QuantityLine(ingredient, error, focus, next, actions)
             if (ingredient.line.expanded) LineValues(ingredient, onRemove = { actions.onRemove(key) })
         }
     }
@@ -119,7 +106,8 @@ private fun LineName(
             spokenMacros(Macros(energy, null, null, null), MealMacroTexts).first(),
         ).joinToString()
     val expanded = ingredient.line.expanded
-    Column(
+    // The energy stays whole: a long name wraps beside it.
+    Row(
         modifier =
             modifier.fillMaxWidth().clearAndSetSemantics {
                 contentDescription = spoken
@@ -129,65 +117,17 @@ private fun LineName(
                 }
                 if (expanded) collapse(action = toggle) else expand(action = toggle)
             },
-        verticalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.xxs),
+        horizontalArrangement = Arrangement.spacedBy(LowCalcTheme.spacing.sm),
     ) {
         Text(
             text = ingredient.food.name,
+            modifier = Modifier.weight(1f).alignByBaseline(),
             color = LowCalcTheme.colors.textPrimary,
             style = LowCalcTheme.typography.body,
         )
-        Figure(stringResource(R.string.meals_energy, formatFigure(energy)))
-    }
-}
-
-@Composable
-private fun QuantityField(
-    ingredient: LineContent,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    error: String? = null,
-    onNext: (() -> Unit)? = null,
-) {
-    FigureField(
-        value = ingredient.line.quantity,
-        onValueChange = onValueChange,
-        label = stringResource(R.string.composer_quantity),
-        spokenLabel = stringResource(R.string.composer_quantity_of, ingredient.food.name),
-        unit = ingredient.unit(),
-        placeholder = stringResource(R.string.composer_quantity_empty),
-        modifier = modifier,
-        error = error,
-        imeAction = if (onNext == null) ImeAction.Done else ImeAction.Next,
-        onNext = onNext,
-    )
-}
-
-@Composable
-private fun Steps(
-    ingredient: LineContent,
-    actions: LineActions,
-    modifier: Modifier = Modifier,
-) {
-    val key = ingredient.line.key
-    val texts = ingredient.food.base.stepTexts()
-    // Read by TalkBack as it changes under the finger, on the button that changed it.
-    val quantity =
-        stringResource(R.string.composer_quantity_said, ingredient.line.quantity, ingredient.unit().symbol)
-    // Both as tall as the taller one, and one under the other once a word no longer fits.
-    EvenRowOrStack(modifier, spacing = LowCalcTheme.spacing.xs) {
-        LineButton(
-            label = texts.less,
-            name = ingredient.food.name,
-            onClick = { actions.onDecrease(key) },
-            enabled = ingredient.canDecrease,
-            said = quantity,
-        )
-        LineButton(
-            label = texts.more,
-            name = ingredient.food.name,
-            onClick = { actions.onIncrease(key) },
-            enabled = ingredient.canIncrease,
-            said = quantity,
+        Figure(
+            text = stringResource(R.string.meals_energy, formatFigure(energy)),
+            modifier = Modifier.alignByBaseline(),
         )
     }
 }
