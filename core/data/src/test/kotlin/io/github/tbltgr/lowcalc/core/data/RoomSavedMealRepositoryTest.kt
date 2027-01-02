@@ -234,6 +234,17 @@ class RoomSavedMealRepositoryTest {
         }
 
     @Test
+    fun anIdIsNeverReused() =
+        runTest {
+            val food = store.create(draft())
+            val removed = store.createMeal("Porridge", food)
+            store.execute("DELETE FROM saved_meal_item")
+            store.execute("DELETE FROM saved_meal")
+
+            assertTrue(store.createMeal("Porridge", food) > removed)
+        }
+
+    @Test
     fun anUnknownIdIsReadAsNothingAndRefusedByWrites() =
         runTest {
             val good = SavedMealDraft("Porridge", listOf(store.ingredient(store.create(draft()))))

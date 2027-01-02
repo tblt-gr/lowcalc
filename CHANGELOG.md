@@ -24,11 +24,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - 0.2.0 does not update the 0.1.0 test version, which is a separate app: uninstall 0.1.0. Nothing is carried over from it.
 - The test build of a pull request is named "LowCalc test", to tell it from a release.
 
-### Fixed
-
-- A failed export warns when an earlier backup may have been damaged, and keeps the file for inspection.
-- Foods and meals can still be created and backed up after restoring a file with IDs at the format’s limit.
-
 ## [0.1.0] - 2026-12-29
 
 First test version, for Android 9 or later, with the interface in French. Nothing can be tracked yet.
