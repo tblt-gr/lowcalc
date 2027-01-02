@@ -1,5 +1,6 @@
 package io.github.tbltgr.lowcalc.core.domain.goal
 
+import io.github.tbltgr.lowcalc.core.domain.scan.cutAt
 import io.github.tbltgr.lowcalc.core.domain.text.storedName
 import java.time.Instant
 
@@ -50,13 +51,7 @@ fun copiedGoalName(
     val taken = others.toSet() + name
     return generateSequence(2) { it + 1 }
         .map { " $it" }
-        .map { number -> base.cutTo(MAX_GOAL_NAME_LENGTH - number.length) + number }
+        // A single character longer than the room leaves nothing of the base, and the number alone.
+        .map { number -> (base.cutAt(MAX_GOAL_NAME_LENGTH - number.length).trimEnd() + number).trimStart() }
         .first { it !in taken }
-}
-
-/** At most [length] UTF-16 units of this text, without half of a surrogate pair or a final space. */
-private fun String.cutTo(length: Int): String {
-    if (this.length <= length) return this
-    val end = if (this[length - 1].isHighSurrogate()) length - 1 else length
-    return substring(0, end).trimEnd()
 }

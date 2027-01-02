@@ -84,4 +84,14 @@ class GoalTest {
         assertEquals("a" + apple.repeat(18) + " 2", copiedGoalName("a" + apple.repeat(19), emptyList()))
         assertEquals("a".repeat(37) + " 2", copiedGoalName("a".repeat(37) + " bc", emptyList()))
     }
+
+    @Test
+    fun `a cut keeps no part of a character made of several code points`() {
+        // A flag of two code points, then a letter with its combining accent, each across the limit.
+        val flag = "\uD83C\uDDEB\uD83C\uDDF7"
+        assertEquals("a".repeat(36) + " 2", copiedGoalName("a".repeat(36) + flag, emptyList()))
+        assertEquals("a".repeat(37) + " 2", copiedGoalName("a".repeat(37) + "e\u0301b", emptyList()))
+        // Nothing of a single character longer than the room can stay.
+        assertEquals("2", copiedGoalName("e" + "\u0301".repeat(39), emptyList()))
+    }
 }

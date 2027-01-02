@@ -52,7 +52,7 @@ fun cleanProductName(name: String): String? {
 private fun Int.isNoMark() = Character.getType(this) !in MARK_TYPES
 
 /** At most [length] long, cut between two characters as they are seen, not inside one. */
-private fun String.cutAt(length: Int): String {
+internal fun String.cutAt(length: Int): String {
     if (this.length <= length) return this
     val characters = BreakIterator.getCharacterInstance()
     characters.setText(this)
