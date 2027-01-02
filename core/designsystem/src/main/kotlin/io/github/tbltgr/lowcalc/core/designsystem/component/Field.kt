@@ -43,7 +43,7 @@ import io.github.tbltgr.lowcalc.core.designsystem.theme.LowCalcTheme
  * How much a field takes, far above what any value needs, so that what is kept to be restored stays small. A
  * longer paste is cut in words, and refused whole in a figure, which a cut would turn into another.
  */
-private const val MAX_TYPED_LENGTH = 1_000
+internal const val MAX_TYPED_LENGTH = 1_000
 
 /** What is drawn and said around what is typed. */
 internal data class FieldDecoration(
@@ -121,7 +121,7 @@ internal fun Field(
 }
 
 /** Keeps the first [length] characters, never the half of one. */
-private fun TextFieldBuffer.cut(length: Int) {
+internal fun TextFieldBuffer.cut(length: Int) {
     if (this.length <= length) return
     val end = if (charAt(length - 1).isHighSurrogate()) length - 1 else length
     replace(end, this.length, "")

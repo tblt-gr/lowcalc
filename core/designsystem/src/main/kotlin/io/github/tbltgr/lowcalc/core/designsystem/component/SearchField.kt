@@ -46,7 +46,11 @@ fun SearchField(
         state = input.field,
         modifier = modifier.fillMaxWidth(),
         // Sees what the user types, not what the caller sets.
-        inputTransformation = InputTransformation { input.report(asCharSequence().toString(), report) },
+        inputTransformation =
+            InputTransformation {
+                cut(MAX_TYPED_LENGTH)
+                input.report(asCharSequence().toString(), report)
+            },
         lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = LowCalcTheme.typography.bodyRegular.copy(color = colors.textPrimary),
         cursorBrush = SolidColor(colors.accent),
