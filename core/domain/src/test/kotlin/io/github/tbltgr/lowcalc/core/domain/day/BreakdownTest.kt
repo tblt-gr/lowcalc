@@ -49,6 +49,14 @@ class BreakdownTest {
     }
 
     @Test
+    fun `no amount is rounded before the bar is cut`() {
+        val carbs = item(Nutrient.CARBS to 33.4)
+        val day = day(slot("Matin", carbs, carbs), slot("Midi", carbs))
+
+        check(day.breakdown(Nutrient.CARBS), target = 1.0, 66.8 / 240, 33.4 / 240)
+    }
+
+    @Test
     fun `an unknown value has a part of 0`() {
         val unknown = item(Nutrient.ENERGY to 100.0)
         val day = day(slot("Matin", item(Nutrient.SALT to 1.0), unknown), slot("Midi", unknown))

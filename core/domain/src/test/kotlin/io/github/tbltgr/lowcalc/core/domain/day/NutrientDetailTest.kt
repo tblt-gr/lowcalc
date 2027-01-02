@@ -51,6 +51,13 @@ class NutrientDetailTest {
     }
 
     @Test
+    fun `an item with a food and one without stay two, even under the same name`() {
+        val detail = detail(fiber(2.0, "Invented bread", foodId = 1), fiber(3.0, "Invented bread"))
+
+        assertEquals(listOf(FoodAmount("Invented bread", 3.0), FoodAmount("Invented bread", 2.0)), detail.top)
+    }
+
+    @Test
     fun `without a food, items of the same normalised name are the same food`() {
         val detail = detail(fiber(2.0, "Pâté inventé"), fiber(3.0, "  pate  INVENTE "))
 

@@ -1,5 +1,6 @@
 package io.github.tbltgr.lowcalc.core.domain.day
 
+import io.github.tbltgr.lowcalc.core.domain.goal.EnergyRule
 import io.github.tbltgr.lowcalc.core.domain.goal.EnergyStatus
 import io.github.tbltgr.lowcalc.core.domain.meal.MAX_QUANTITY
 import io.github.tbltgr.lowcalc.core.domain.nutrition.FoodBase
@@ -81,6 +82,24 @@ class DayTotalsTest {
 
         assertEquals(EnergyStatus.Over(200), day(*slots).energyStatus())
         assertEquals(EnergyStatus.Remaining(2000), day(slot("Matin")).energyStatus())
+    }
+
+    @Test
+    fun `the status rounds the sum of the energy, not each item`() {
+        val day = day(slot("Matin", energy(33.4), energy(33.4), energy(33.4)))
+
+        assertEquals(EnergyStatus.Remaining(1900), day.energyStatus())
+    }
+
+    @Test
+    fun `the status follows the energy rule of the day`() {
+        fun status(
+            rule: EnergyRule,
+            kcal: Double,
+        ) = day(slot("Matin", energy(kcal)), targets = TARGETS.copy(energyRule = rule)).energyStatus()
+
+        assertEquals(EnergyStatus.Within, status(EnergyRule.RANGE, 2050.0))
+        assertEquals(EnergyStatus.Reached(150), status(EnergyRule.MINIMUM, 2150.0))
     }
 
     @Test

@@ -29,6 +29,15 @@ class SlotNameTest {
     }
 
     @Test
+    fun `the characters of a name are counted in UTF-16 units`() {
+        // An apple, one code point made of two units.
+        val apple = "\uD83C\uDF4E"
+
+        assertEquals(null, problem(apple.repeat(20)))
+        assertEquals(SlotNameProblem.TOO_LONG, problem(apple.repeat(21)))
+    }
+
+    @Test
     fun `names are the same whatever their case, accents and spaces`() {
         assertEquals(SlotNameProblem.TAKEN, problem("  diner ", "Dîner"))
         assertEquals(SlotNameProblem.TAKEN, problem("DÎNER", "Collation", "diner"))
