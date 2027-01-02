@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performScrollTo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 
 private const val ARCHIVE_TITLE = "Archiver «\u00A0Petit-déjeuner\u00A0»\u00A0?"
 private const val ARCHIVE_MESSAGE =
@@ -191,6 +192,18 @@ internal class ComposerLeaveTest : ComposerRouteTest() {
         killTheProcess()
 
         assertTheMealAsChanged()
+    }
+
+    // The meal is not read again: the food comes with the archived ones.
+    @Test
+    fun anArchivedIngredientIsStillThereAfterTheDeathOfTheProcess() {
+        foods.put(Egg.copy(archivedAt = Instant.EPOCH))
+        show(id = 1)
+
+        killTheProcess()
+
+        assertEquals("2", typed(EGG_QUANTITY))
+        assertTotals("Énergie\u00A0: 482 kilocalories")
     }
 
     @Test
