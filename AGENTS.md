@@ -25,6 +25,7 @@ One fact has one owner. Link to it, do not copy it.
 | [docs/calculations.md](docs/calculations.md) | Formulas, rounding, nutrient rules, reference data set |
 | [docs/backup-format.md](docs/backup-format.md) | Backup file, field by field |
 | [docs/food-import.md](docs/food-import.md) | CSV file of foods: columns, what is accepted, what happens to each line |
+| [docs/days.md](docs/days.md) | Days and meal schema: new day, slots, placing and composing, undo, breakdown and detail of a nutrient |
 | [docs/design.md](docs/design.md) | Visual rules, gestures, accessibility |
 | [docs/workflow.md](docs/workflow.md) | Life of a ticket, parallel work, merge rule |
 | [docs/orchestration.md](docs/orchestration.md) | Running a sprint with several agents: roles, waves, sprint review |
