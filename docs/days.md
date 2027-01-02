@@ -30,6 +30,7 @@ A meal taken away, a slot removed and a meal placed can be undone.
 
 - On each date of the change, the slot gets back what it held before, if the change is the last one still in force on that slot. What counts is the action, not the value: placing the same meal again, or editing it, is a newer change. A newer change that was itself undone no longer counts.
 - A slot that the change created goes away on the same condition.
+- Where the change is not the last one, undoing it does nothing and it stays in force: once the newer one is undone, it can be undone.
 - A day stored only by changes that can be undone goes away once all of them are undone, in any order. A slot added, a meal edited, or the day opened as today keeps it.
 - Undoing leaves the targets as they are, and an update of them does not count.
 - Removing a slot does not move the others: undone, it is back at its place, before the slots added since.
