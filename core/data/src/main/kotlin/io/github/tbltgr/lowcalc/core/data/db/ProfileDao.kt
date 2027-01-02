@@ -11,6 +11,14 @@ internal interface ProfileDao {
     @Query("SELECT * FROM profile WHERE id = 1")
     fun profile(): Flow<ProfileEntity?>
 
+    /** The row as it is now, for a transaction that writes after reading it. */
+    @Query("SELECT * FROM profile WHERE id = 1")
+    suspend fun current(): ProfileEntity?
+
+    /** For a row that exists. */
+    @Query("UPDATE profile SET followed_goal_id = :goalId WHERE id = 1")
+    suspend fun updateFollowedGoal(goalId: Long)
+
     @Transaction
     suspend fun setThemeMode(themeMode: String) {
         insertDefault()

@@ -86,7 +86,7 @@ class SchemaTest {
             }
 
             val database = DataModule.database(context)
-            val repository = DataModule.profileRepository(database)
+            val repository = DataModule.profileRepository(database, DataModule.today())
 
             assertEquals(ThemeMode.DARK, repository.themeMode.first())
             database.close()

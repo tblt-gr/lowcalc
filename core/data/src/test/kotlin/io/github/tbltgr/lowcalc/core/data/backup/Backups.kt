@@ -5,6 +5,7 @@ import io.github.tbltgr.lowcalc.core.data.RoomProfileRepository
 import io.github.tbltgr.lowcalc.core.domain.backup.Backup
 import io.github.tbltgr.lowcalc.core.domain.backup.BackupCheck
 import io.github.tbltgr.lowcalc.core.domain.backup.BackupRepository
+import io.github.tbltgr.lowcalc.core.domain.day.SystemToday
 import io.github.tbltgr.lowcalc.core.domain.settings.ProfileRepository
 import io.github.tbltgr.lowcalc.core.domain.text.normalizeName
 import kotlinx.serialization.json.Json
@@ -22,7 +23,7 @@ internal val FoodStore.backups: BackupRepository
     get() = RoomBackupRepository(database, clock, APP_VERSION)
 
 internal val FoodStore.profile: ProfileRepository
-    get() = RoomProfileRepository(database.profileDao())
+    get() = RoomProfileRepository(database, SystemToday)
 
 internal suspend fun BackupRepository.bytes(): ByteArray = ByteArrayOutputStream().also { export(it) }.toByteArray()
 
