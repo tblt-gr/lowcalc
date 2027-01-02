@@ -11,5 +11,10 @@ interface ProfileRepository {
 
     suspend fun setThemeMode(mode: ThemeMode)
 
+    /**
+     * In one transaction, stores [body] and, when a goal is followed, updates the targets of today and of the later
+     * days already stored, never those of a past day. A followed goal that [body] makes not feasible stays followed,
+     * with a carbs target of 0.
+     */
     suspend fun setBody(body: BodyProfile)
 }
