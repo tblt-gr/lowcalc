@@ -23,4 +23,19 @@ internal interface DayDao {
 
     @Query("SELECT * FROM day_item WHERE slot_id = :slotId ORDER BY position, id")
     suspend fun items(slotId: Long): List<DayItemEntity>
+
+    /** Its slots and their items go with it. */
+    @Query("DELETE FROM day WHERE date = :date")
+    suspend fun delete(date: String)
+
+    /** Its items go with it. */
+    @Query("DELETE FROM day_slot WHERE id = :id")
+    suspend fun deleteSlot(id: Long)
+
+    // With the next one, what tells a food or a saved meal from another that was later given its id.
+    @Query("SELECT created_at FROM food WHERE id = :id")
+    suspend fun foodCreatedAt(id: Long): Long?
+
+    @Query("SELECT created_at FROM saved_meal WHERE id = :id")
+    suspend fun mealCreatedAt(id: Long): Long?
 }
