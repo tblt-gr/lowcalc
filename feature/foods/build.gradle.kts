@@ -6,6 +6,11 @@ plugins {
 }
 
 dependencies {
+    constraints {
+        implementation(libs.patched.guava.android) {
+            because("CameraX and Media3 bring a vulnerable Guava: GitHub alert 8")
+        }
+    }
     // The back handler of the form and the permission of the camera.
     implementation(libs.activity.compose)
     // The scanner: see docs/adr/0003-barcode-scanner.md.

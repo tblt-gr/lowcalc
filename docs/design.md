@@ -16,7 +16,6 @@ A calm, precise kitchen. It must not look generated: no decorative gradient, col
 - **Active state**: accent colour and an underline for tabs and selected items. Accent colour only, with no line, fill or border, for display choices (theme, recap or breakdown); their selected state is exposed to TalkBack.
 - A bar over its limit stops at the target and continues in the surplus colour. For a minimum or a reference it stops at full width. A shortfall is read from the incomplete bar and the target shown.
 - No warning messages in the day view.
-- The composer of a meal shows its nutrients in the order of a French nutrition label: energy, fat, carbs, free sugar, fibre, protein, salt.
 - Animations are short and tied to an action.
 
 ## Navigation and gestures

@@ -101,7 +101,7 @@ class FoodFormKeyboardTest {
     }
 
     @Test
-    fun theKeyOfTheKeyboardReachesTheValueOfTheFreeSugar() {
+    fun theKeyOfTheKeyboardGoesThroughTheValueOfTheFreeSugar() {
         show()
         compose.onNodeWithText("Valeur").performScrollTo().performClick()
         compose.field(SUGAR).performScrollTo().performClick()
@@ -109,5 +109,9 @@ class FoodFormKeyboardTest {
         compose.field(SUGAR).performImeAction()
 
         compose.field("Dont sucre libre, Valeur").assertIsFocused()
+
+        compose.field("Dont sucre libre, Valeur").performImeAction()
+
+        compose.field("Fibres").assertIsFocused()
     }
 }
