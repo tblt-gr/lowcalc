@@ -90,7 +90,7 @@ class RoomProfileRepositoryTest {
     @Test
     fun aThemeWriteIsNotABodyChange() =
         runTest {
-            val row = ProfileEntity(1, BODY.weightKg, BODY.bodyFat, BODY.targetBodyFat, BODY.activity, "SYSTEM")
+            val row = ProfileEntity(1, BODY.weightKg, BODY.bodyFat, BODY.targetBodyFat, BODY.activity, "SYSTEM", null)
             val dao =
                 object : ProfileDao by database.profileDao() {
                     override fun profile() = flowOf(row, row.copy(themeMode = "DARK"))

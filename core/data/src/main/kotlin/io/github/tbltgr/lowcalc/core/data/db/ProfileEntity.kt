@@ -26,5 +26,5 @@ internal data class ProfileEntity(
     @ColumnInfo(name = "target_body_fat") val targetBodyFat: Double?,
     val activity: Double?,
     @ColumnInfo(name = "theme_mode", defaultValue = "SYSTEM") val themeMode: String,
-    @ColumnInfo(name = "followed_goal_id") val followedGoalId: Long? = null,
+    @ColumnInfo(name = "followed_goal_id") val followedGoalId: Long?,
 )
